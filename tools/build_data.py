@@ -180,6 +180,28 @@ def find_files(folder):
     return out
 
 
+IWP_ACC_COL = 34   # 0-based sheet column of "ACCESS ID" in the IWP status layout all tools are written for
+
+
+def iwp_layout(rows):
+    """IWP status: bring a changed column layout back to the layout the tools read (v4.97, 29.11.2026).
+    From the file of 27.11.2026 the client sheet has one more column, "IZOMETRI NUMBER", after the drawing number, so every
+    column after it moved one place right (ACCESS ID 34 -> 35, SITE_QTY 42 -> 43, fact 43 -> 44, company 46 -> 47 ...).
+    The added column(s) are taken out again; an unknown layout stops the build so wrong figures are never published."""
+    hdr = [[S(v).replace('\n', ' ').strip().upper() for v in r] for r in rows[:5]]
+    acc = next((j for h in hdr for j, v in enumerate(h) if v == 'ACCESS ID'), None)
+    if acc is None:
+        raise ValueError('IWP status: header "ACCESS ID" not found in the first 5 rows - layout not recognised')
+    if acc == IWP_ACC_COL:
+        return rows
+    extra = sorted({j for h in hdr for j, v in enumerate(h) if j < acc and 'IZOMETRI' in v})
+    if acc - len(extra) != IWP_ACC_COL:
+        raise ValueError(f'IWP status: ACCESS ID is in column {acc}, expected {IWP_ACC_COL} - new columns not recognised, data not built')
+    ex = set(extra)
+    log(f'  IWP status: added column(s) {extra} (IZOMETRI NUMBER) taken out - layout back to ACCESS ID in column {IWP_ACC_COL}')
+    return [[v for j, v in enumerate(r) if j not in ex] for r in rows]
+
+
 def read_sheet(path, sheet):
     t = time.time()
     if path.lower().endswith('.xlsb'):
@@ -197,6 +219,8 @@ def read_sheet(path, sheet):
         wb.close()
     while rows and not any(v not in (None, '') for v in rows[-1]):
         rows.pop()
+    if sheet == SHEETS['iwp']:
+        rows = iwp_layout(rows)
     log(f'  read {os.path.basename(path)} [{sheet or "first sheet"}]: {len(rows)} rows, {time.time() - t:.0f}s')
     return rows
 
@@ -839,6 +863,8 @@ def main():
     notes = []
     if rows.get('iwp'):
         out['items'] = build_items(rows['iwp'], prev, T)
+        if len(prev['items']) > 500 and len(out['items']) < 0.5 * len(prev['items']):
+            log(f"  !! IWP lines dropped from {len(prev['items'])} to {len(out['items'])} - check the IWP status layout")
     if rows.get('equip'):
         n, m = enrich_items_equipment(out['items'], rows['equip'], out['IK'])
         notes.append(f'equipment control: {m} CCR RFI records, {n} IWP items got RFI status in notes')

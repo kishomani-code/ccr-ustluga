@@ -87,6 +87,10 @@ def read_sheet(path, sheet):
         ws = wb[sheet] if sheet else wb.worksheets[0]
         rows = [list(r) for r in ws.iter_rows(values_only=True)]
         wb.close()
+    if sheet == SHEETS['iwp']:   # v4.97: IWP status with the added IZOMETRI NUMBER column -> layout the tools read
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from build_data import iwp_layout
+        rows = iwp_layout(rows)
     log(f'  read {os.path.basename(path)} [{sheet}]: {len(rows)} rows, {time.time() - t:.0f}s')
     return rows
 
