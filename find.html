@@ -84,6 +84,7 @@ main{padding:4px max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-ins
 .mb{font-size:11px;font-weight:700;border-radius:8px;padding:1px 7px;white-space:nowrap}.mb-res{background:#12b76a;color:#fff}.mb-wt{background:#2e90fa;color:#fff}.mb-tk{background:#98a2b3;color:#fff}
 .rsv{margin-top:8px;background:#e3fbe9;border:1px solid #6ce9a6;border-radius:8px;padding:6px 8px;font-size:12.5px;color:#05603a;overflow-wrap:anywhere}
 .tkn{margin-top:6px;background:#f2f4f7;border-radius:8px;padding:5px 8px;font-size:12px;color:#667085;overflow-wrap:anywhere}
+.prep{margin-top:6px;background:#eff8ff;border:1px solid #84caff;border-radius:8px;padding:6px 8px;font-size:12.5px;color:#175cd3;overflow-wrap:anywhere}
 .cant{margin-top:6px;background:#fef0c7;border:1px solid #fec84b;border-radius:8px;padding:6px 8px;font-size:12.5px;color:#93370d;overflow-wrap:anywhere}
 .inwh{margin-top:6px;background:#f6f8fb;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px;color:#475467;overflow-wrap:anywhere}
 .empty{text-align:center;color:var(--mut);padding:30px 10px}
@@ -152,6 +153,7 @@ const TX={
  h1:['G2 Material tracking','Учёт материалов G2','G2 Malzeme takibi'],
  ph:['Ident, words, packing list, MRF, tag…','Идент, слова, GMR, MRF, тег…','Kod, kelime, paket listesi, MRF, etiket…'],
  rsvOn:['Reserved – collect from','В резерве – забрать по','Rezerve – teslim al'],tkOn:['Already received (taken) on','Уже получено со склада по','Depodan zaten alındı'],
+ prepP:['MRF being prepared by Paul – follow-up','MRF готовит Paul – follow-up','MRF Paul tarafından hazırlanıyor – follow-up'],prepS:['MRF sent by Paul – waiting','MRF отправлен Paul – ждём','MRF Paul tarafından gönderildi – bekleniyor'],prepG:['MRF waiting Gazprom approval','MRF ждёт утверждения Газпрома','MRF Gazprom onayı bekleniyor'],sheet:['Excel sheet','Лист Excel','Excel sayfası'],
  kit:['kit part','часть комплекта','set parçası'],canT:['Can take on new MRF','Можно взять по новому MRF','Yeni MRF ile alınabilir'],inWh:['Free in warehouse','Свободно на складе','Depoda boş'],
  nHome:['Home','Главная','Ana sayfa'],
  tiSt:['Material status','Статус материалов','Malzeme durumu'],tiT:['By title','По титулам','Titreye göre'],tiA:['Quick actions','Быстрые действия','Hızlı işlemler'],app:['🏠 CCR app','🏠 Приложение CCR','🏠 CCR uygulaması'],nScan:['Photo','Фото','Fotoğraf'],nCart:['Cart','Корзина','Sepet'],nCm:['Comments','Замечания','Yorumlar'],
@@ -265,7 +267,7 @@ function card(it){
   <span class="st b-${it.c}">${ST(it.c)||esc(r[18])}</span>
   <div class="q"><div><b>${f(r[8])}</b><span>${t('qDr')} ${esc(r[7])}</span></div><div><b>${f(r[9])}</b><span>${t('qTk')}</span></div><div><b>${f(r[10])}</b><span>${t('qRs')}</span></div>
   <div><b>${f(r[11])}</b><span>${t('qOur')}</span></div><div><b>${f(r[12])}</b><span>${t('qNd')}</span></div><div><b>${f(r[13])}</b><span>${t('qFr')}</span></div></div>
-  ${r[21]?`<div class="rsv">🟢 <b>${t('rsvOn')}:</b> ${esc(r[21]).replace(/\n/g,'<br>')}</div>`:''}${r[20]?`<div class="tkn">✅ <b>${t('tkOn')}:</b> ${esc(r[20]).replace(/\n/g,'<br>')}</div>`:''}${whBox(it)}
+  ${r[21]?`<div class="rsv">🟢 <b>${t('rsvOn')}:</b> ${esc(r[21]).replace(/\n/g,'<br>')}</div>`:''}${r[20]?`<div class="tkn">✅ <b>${t('tkOn')}:</b> ${esc(r[20]).replace(/\n/g,'<br>')}</div>`:''}${prepBox(it)}${whBox(it)}
   ${cmH}${act}
   <div class="det">${r[18]?`<div class="mt"><b>${t('dSt')}:</b> ${esc(r[18])}</div>`:''}${r[15]?`<div class="mt"><b>${t('dSh')}:</b> ${esc(r[15])} ${esc(r[16])}</div>`:''}
   ${r[23]?`<h4>${t('dCl')}</h4><div class="mt">${esc(r[23]).replace(/\n/g,'<br>')}</div>`:''}
@@ -286,9 +288,13 @@ const KIT=/^(болт|шайба|гайка|комплект|km|км|соеди�
 const w1=x=>String(x||'').toLowerCase().replace(/^[\s\d.,\-*]+/,'');
 const kw=(it,p)=>{const d=w1(it.r?it.r[5]:''),m=w1(p[3]).match(KIT);return !!m&&!d.includes(m[1].slice(0,4))};
 const isKit=(it,p)=>{if(it._mk==null)it._mk=(it.pl||[]).some(q=>!kw(it,q));return it._mk&&kw(it,p)};   // kit only when the ident also has main-item lines
+// our prepared MRF sheets in the follow-up (not sent yet) – MRF made by Paul
+function prepBox(it){const P=(it.mr||[]).filter(m=>(m[6]==='not sent'||m[6]==='submitted'||m[6]==='gazprom')&&(!m[7]||m[7]===it.ti));if(!P.length)return '';
+  const by={};P.forEach(m=>{(by[m[0]]=by[m[0]]||{st:m[6],l:[]}).l.push(esc(m[3])+' · '+f(m[4])+' '+esc(m[5]))});
+  return Object.entries(by).map(([k,v])=>`<div class="prep">📝 <b>${v.st==='not sent'?t('prepP'):v.st==='gazprom'?t('prepG'):t('prepS')}:</b> ${esc(k.replace(/^sheet /,t('sheet')+' '))}<br>${v.l.join('<br>')}</div>`).join('')}
 function whBox(it){const r=it.r,P=(it.pl||[]).filter(p=>(p[8]||0)>0&&!isKit(it,p)).sort((a,b)=>b[8]-a[8]);if(!P.length)return '';
   const can=r[14]>0,tot=P.reduce((a,p)=>a+p[8],0);
-  return `<div class="${can?'cant':'inwh'}">📦 <b>${can?t('canT')+': '+r[14]+' '+esc(r[7]):t('inWh')+': '+Math.round(tot*100)/100}</b><br>${P.slice(0,3).map(p=>esc(p[1])+' · '+t('fre')+' '+p[8]+' '+esc(p[4])).join('<br>')}${P.length>3?'<br>+'+(P.length-3)+' PL':''}</div>`}
+  return `<div class="${can?'cant':'inwh'}">📦 <b>${can?t('canT')+': '+r[14]+' '+esc(r[7]):t('inWh')+': '+(r[13]!=null?r[13]:Math.round(tot*100)/100)+' '+esc(r[7])}</b><br>${P.slice(0,3).map(p=>esc(p[1])+' · '+t('fre')+' '+p[8]+' '+esc(p[4])).join('<br>')}${P.length>3?'<br>+'+(P.length-3)+' PL':''}</div>`}
 function starB(it){return `<button class="star${fav.has(it.key)?' on':''}" data-s="${esc(it.key)}" aria-label="Favourite">★</button>`}
 function plRow(p,kit){const on=!!chk[p[1]];return `<div class="row"${kit?' style="opacity:.7"':''}><div class="rt"><span class="pl">${esc(p[1])}${kit?` <span class="mb mb-tk">${t('kit')}</span>`:''}</span><button class="tick${on?' on':''}" data-p="${esc(p[1])}">${on?t('onS'):t('mark')}</button></div>
   <div>${esc(p[0])} · ${esc(!p[2]||p[2]==='n/a'?t('gen'):p[2])} · ${t('rcv')} ${f(p[5])} ${esc(p[4])} · ${t('stk')} ${f(p[6])} · ${t('rsv')} ${f(p[7])} · <b>${t('fre')} ${f(p[8])}</b></div><div class="en">${esc(p[3])}</div></div>`}
