@@ -75,6 +75,11 @@ main{padding:4px max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-ins
 .bar .del{background:#fee4e2;color:#b42318}
 .rec{display:flex;gap:6px;flex-wrap:wrap}
 .rec button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:5px 10px;font-size:12px}
+.hh{margin:12px 2px 6px;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--navy)}
+.hg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ht{display:block;text-align:left;border:0;border-left:5px solid var(--navy);background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 1px 3px rgba(16,24,40,.08);font:inherit;color:var(--fg);text-decoration:none;min-width:0}
+.ht b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.ht span{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
 .empty{text-align:center;color:var(--mut);padding:30px 10px}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:25;background:#fff;border-top:1px solid var(--line);display:flex;padding:4px max(6px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 4px) max(6px,env(safe-area-inset-left,0px))}
 nav button{flex:1;border:0;background:none;font:600 11px Inter,sans-serif;color:var(--navy);padding:6px 2px;position:relative}
@@ -124,7 +129,7 @@ nav .bd{position:absolute;top:0;left:calc(50% + 6px);background:#d92d20;color:#f
 <div class="chips" id="chips"></div>
 <main id="out"><div class="empty">Loading data…</div></main>
 <nav>
-  <button data-nav="top"><i>🔍</i><span data-t="nSearch"></span></button>
+  <button data-nav="home"><i>🏠</i><span data-t="nHome"></span></button>
   <button data-nav="scan"><i>📷</i><span data-t="nScan"></span></button>
   <button data-nav="cart"><i>🛒</i><span data-t="nCart"></span><b class="bd" id="bCart" hidden></b></button>
   <button data-nav="cm"><i>💬</i><span data-t="nCm"></span><b class="bd" id="bCm" hidden></b></button>
@@ -138,9 +143,10 @@ const MAX='https://max.ru/join/Uzm-MYH2SQPfdNrfbmVOu539Z5OC6ayzhDWzWiR20E0';
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 // EN / RU / TR
 const TX={
- h1:['G2 Material search','Поиск материалов G2','G2 Malzeme arama'],
+ h1:['G2 Material tracking','Учёт материалов G2','G2 Malzeme takibi'],
  ph:['Ident, words, packing list, MRF, tag…','Идент, слова, GMR, MRF, тег…','Kod, kelime, paket listesi, MRF, etiket…'],
- nSearch:['Search','Поиск','Ara'],nScan:['Photo','Фото','Fotoğraf'],nCart:['Cart','Корзина','Sepet'],nCm:['Comments','Замечания','Yorumlar'],
+ nHome:['Home','Главная','Ana sayfa'],
+ tiSt:['Material status','Статус материалов','Malzeme durumu'],tiT:['By title','По титулам','Titreye göre'],tiA:['Quick actions','Быстрые действия','Hızlı işlemler'],app:['🏠 CCR app','🏠 Приложение CCR','🏠 CCR uygulaması'],nScan:['Photo','Фото','Fotoğraf'],nCart:['Cart','Корзина','Sepet'],nCm:['Comments','Замечания','Yorumlar'],
  data:['Data','Данные','Veri'],nodata:['No data – open once with internet.','Нет данных – откройте один раз с интернетом.','Veri yok – bir kez internetle açın.'],
  hint:['Type an ident, a word (RU / EN / TR), DKC code, packing list (GMR…), MRF No, tag or drawing. Results come as you type. 📷 reads a label photo.','Введите идент, слово (RU / EN / TR), код DKC, упаковочный лист (GMR…), № MRF, тег или чертёж. Результаты появляются сразу. 📷 читает фото этикетки.','Kod, kelime (RU / EN / TR), DKC kodu, paket listesi (GMR…), MRF no, etiket veya çizim yazın. Sonuçlar yazarken gelir. 📷 etiket fotoğrafını okur.'],
  recent:['Recent','Недавние','Son aramalar'],exp:['Export my site checks','Экспорт моих отметок','Saha işaretlerimi gönder'],
@@ -265,10 +271,15 @@ function render(){
   if(!D)return;const q=document.getElementById('q').value,{L,fz}=search(q),o=document.getElementById('out');
   let h='';
   if(!q.trim()&&flt==='all'&&!ttl){
-    h+=`<div class="info">${t('hint')}</div>`;
-    if(recent.length)h+=`<div class="info">${t('recent')}</div><div class="rec">${recent.map(r=>`<button data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>`;
-    h+=`<div class="bar"><button id="exp">${t('exp')} (${Object.keys(chk).length})</button><button id="rep">${t('report')}</button></div>`;
-    const c={};ITEMS.forEach(i=>c[i.c]=(c[i.c]||0)+1);h+=`<div class="info">${ITEMS.length} ${t('items')} · ${Object.entries(c).map(([k,v])=>ST(k).replace(/[^\p{L}\s–\/·'-]/gu,'').trim()+' '+v).join(' · ')}</div>`;
+    const c={};ITEMS.forEach(i=>c[i.c]=(c[i.c]||0)+1);c.cm=cmKeys().size;c.free=(c.free||0)+(c.part||0)+(c.new||0);
+    const ST2=[['rec','fRec','#12b76a'],['res','fRes','#32d583'],['our','fOur','#2e90fa'],['free','fFree','#f79009'],['short','fShort','#d92d20'],['clm','fClm','#ef6820'],['eq','fEq','#98a2b3'],['cm','fCm','#fdb022']];
+    h+=`<div class="info">${t('hint')}</div><h4 class="hh">${t('tiSt')}</h4><div class="hg">${ST2.map(([k,l,col])=>`<button class="ht" data-hf="${k}" style="border-left-color:${col}"><b>${c[k]||0}</b><span>${t(l)}</span></button>`).join('')}</div>`;
+    h+=`<h4 class="hh">${t('tiA')}</h4><div class="hg"><button class="ht" data-nav="scan"><b>📷</b><span>${t('scan')}</span></button><button class="ht" data-nav="cart"><b>🛒 ${cart().items.length}</b><span>${esc(cart().name)}</span></button>
+      <button class="ht" data-nav="cm"><b>💬 ${CM.filter(x=>!x.sent).length}</b><span>${t('cms')} · ${t('notSent')}</span></button><button class="ht" id="rep"><b>📋</b><span>${t('report')}</span></button>
+      <button class="ht" id="exp"><b>✅ ${Object.keys(chk).length}</b><span>${t('exp')}</span></button><a class="ht" href="index.html"><b>🏠</b><span>${t('app')}</span></a></div>`;
+    const tc={};ITEMS.forEach(i=>{if(i.ti)tc[i.ti]=(tc[i.ti]||0)+1});
+    h+=`<h4 class="hh">${t('tiT')}</h4><div class="hg">${Object.keys(tc).sort().map(x=>`<button class="ht" data-ht="${esc(x)}"><b>${tc[x]}</b><span>${esc(x)}</span></button>`).join('')}</div>`;
+    if(recent.length)h+=`<h4 class="hh">${t('recent')}</h4><div class="rec">${recent.map(r=>`<button data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>`;
     o.innerHTML=h;return;}
   h+=`<div class="info">${L.length} ${t('res')}${fz?' ('+t('close')+')':''}</div>`;
   h+=L.slice(0,lim).map(card).join('');
@@ -432,7 +443,9 @@ document.addEventListener('click',async e=>{
   if(!cl('.sbox'))document.getElementById('sug').style.display='none';
   let b;
   if(cl('[data-x]')){closeSheet();return}
-  if(b=cl('[data-nav]')){const n=b.dataset.nav;if(n==='top'){closeSheet();window.scrollTo(0,0);qi.focus()}else if(n==='cart')showCart();else if(n==='cm')showCM();else showScan();return}
+  if(b=cl('[data-nav]')){const n=b.dataset.nav;if(n==='home'){closeSheet();goHome()}else if(n==='cart')showCart();else if(n==='cm')showCM();else showScan();return}
+  if(b=cl('[data-hf]')){flt=b.dataset.hf;lim=40;syncChips();render();window.scrollTo(0,0);return}
+  if(b=cl('[data-ht]')){ttl=b.dataset.ht;lim=40;syncChips();render();window.scrollTo(0,0);return}
   if(b=cl('[data-f]')){flt=b.dataset.f;lim=40;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));render();return}
   if(b=cl('[data-s]')){const k=b.dataset.s;fav.has(k)?fav.delete(k):fav.add(k);LS.set('g2f_fav',[...fav]);b.classList.toggle('on');return}
   if(b=cl('[data-p]')){const p=b.dataset.p;if(chk[p])delete chk[p];else chk[p]=now();LS.set('g2f_chk',chk);document.querySelectorAll(`[data-p="${CSS.escape(p)}"]`).forEach(x=>{x.classList.toggle('on',!!chk[p]);x.textContent=chk[p]?t('onS'):t('mark')});return}
@@ -472,6 +485,8 @@ document.addEventListener('change',e=>{
   if(e.target.id==='cname'){cart().name=e.target.value.trim()||cart().name;saveCarts();showCart()}
   if(e.target.dataset.cq!=null){cart().items[+e.target.dataset.cq].qty=parseFloat(e.target.value)||0;saveCarts()}
 });
+function syncChips(){document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x.dataset.f===flt));const s=document.getElementById('ti');if(s)s.value=ttl}
+function goHome(){qi.value='';flt='all';ttl='';lim=40;document.getElementById('sug').style.display='none';syncChips();render();window.scrollTo(0,0)}
 function exportChecks(){
   const ks=Object.keys(chk);if(!ks.length){toast(t('noCm'));return}
   const lines=['G2 — на площадке / on site / sahada — '+now(),'PL;Ident;RU;Marked'],byPl={};
