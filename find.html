@@ -11,16 +11,22 @@
 @font-face{font-family:Inter;src:url(fonts/inter-regular.woff) format('woff');font-weight:400}
 @font-face{font-family:Inter;src:url(fonts/inter-semibold.woff) format('woff');font-weight:600}
 @font-face{font-family:Inter;src:url(fonts/inter-bold.woff) format('woff');font-weight:700}
-:root{--navy:#1F3864;--bg:#f3f5f9;--card:#fff;--fg:#1b2230;--mut:#667085;--line:#e3e7ee;--chip:#e8edf6}
+:root{--navy:#1F3864;--bg:#f3f5f9;--card:#fff;--fg:#1b2230;--mut:#667085;--line:#e3e7ee;--chip:#e8edf6;--ok:#12b76a}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px))}
-header h1{margin:0;font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+header h1{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
 header h1 a{color:#fff;text-decoration:none;font-size:20px;line-height:1}
+header h1 span{flex:1;min-width:0}
+.lng{display:flex;gap:2px;background:rgba(255,255,255,.15);border-radius:14px;padding:2px}
+.lng button{border:0;background:none;color:#fff;font:600 11px Inter,sans-serif;padding:4px 7px;border-radius:12px}
+.lng button.on{background:#fff;color:var(--navy)}
 header .src{font-size:11px;opacity:.8;margin-top:2px}
 .sbox{position:relative;margin-top:10px}
-.sbox input{width:100%;font:16px Inter,system-ui,sans-serif;padding:12px 40px 12px 14px;border:0;border-radius:24px;outline:none;color:var(--fg);background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
-.sbox .x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:22px;color:#98a2b3;padding:4px 8px}
+.sbox input{width:100%;font:16px Inter,system-ui,sans-serif;padding:12px 76px 12px 14px;border:0;border-radius:24px;outline:none;color:var(--fg);background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.sbox .x,.sbox .mic{position:absolute;top:6px;border:0;background:none;font-size:20px;color:#98a2b3;padding:4px 8px}
+.sbox .x{right:4px;font-size:22px}.sbox .mic{right:36px}
+.sbox .mic.on{color:#d92d20}
 .sug{position:absolute;left:0;right:0;top:48px;background:#fff;color:var(--fg);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.22);overflow:hidden;display:none;max-height:60vh;overflow-y:auto}
 .sug div{padding:9px 14px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
 .sug div b{font-weight:600}
@@ -31,13 +37,14 @@ header .src{font-size:11px;opacity:.8;margin-top:2px}
 .chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 11px;font-size:12px;font-weight:600;color:var(--fg)}
 .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 select.chip{appearance:none;-webkit-appearance:none}
-main{padding:4px max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 30px) max(14px,env(safe-area-inset-left,0px))}
+main{padding:4px max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 84px) max(14px,env(safe-area-inset-left,0px))}
 .info{color:var(--mut);font-size:12px;margin:6px 2px}
 .card{background:var(--card);border-radius:12px;padding:11px 12px;margin:8px 0;box-shadow:0 1px 3px rgba(16,24,40,.08);border-left:5px solid #ccc}
 .card .t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.card .t>div{min-width:0}
 .card .id{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
 .card .ds{font-size:13px;margin-top:2px;overflow-wrap:anywhere}
-.card .en{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.card .en,.row .en{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
 .card .mt{font-size:11.5px;color:var(--mut);margin-top:4px;overflow-wrap:anywhere}
 .st{display:inline-block;margin-top:6px;padding:3px 8px;border-radius:10px;font-size:12px;font-weight:600}
 .q{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}
@@ -46,22 +53,52 @@ main{padding:4px max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-ins
 .q span{font-size:10.5px;color:var(--mut)}
 .star{border:0;background:none;font-size:20px;color:#c7ccd6;padding:0 2px}
 .star.on{color:#f5a623}
+.act{display:flex;gap:6px;margin-top:8px}
+.act button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 6px;font:600 12px Inter,sans-serif;color:var(--navy)}
+.act button.in{background:#e3fbe9;border-color:#a6f4c5;color:#05603a}
+.cmn{margin-top:6px;font-size:12px;background:#fff8e6;border-radius:8px;padding:5px 8px}
 .det{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px;display:none}
 .card.open .det{display:block}
-.det h4{margin:8px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--navy)}
-.row{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:4px 0;font-size:12.5px}
+.det h4,.pan h4{margin:8px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--navy)}
+.row{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:4px 0;font-size:12.5px;background:#fff}
 .row .en{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .row.full .en{-webkit-line-clamp:unset}
 .row .pl{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
 .row .rt{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .tick{border:1px solid var(--line);border-radius:14px;background:#fff;padding:4px 9px;font-size:12px;font-weight:600;white-space:nowrap}
-.tick.on{background:#12b76a;border-color:#12b76a;color:#fff}
+.tick.on{background:var(--ok);border-color:var(--ok);color:#fff}
 .more{display:block;width:100%;margin:10px 0;padding:10px;border:0;border-radius:10px;background:var(--chip);font-weight:600;color:var(--navy)}
 .bar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
-.bar button{border:0;border-radius:16px;padding:7px 12px;font-size:12px;font-weight:600;background:var(--chip);color:var(--navy)}
+.bar button,.bar a{border:0;border-radius:16px;padding:8px 12px;font:600 12px Inter,sans-serif;background:var(--chip);color:var(--navy);text-decoration:none}
+.bar .pri{background:var(--navy);color:#fff}
+.bar .max{background:#0b84ff;color:#fff}
+.bar .del{background:#fee4e2;color:#b42318}
 .rec{display:flex;gap:6px;flex-wrap:wrap}
 .rec button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:5px 10px;font-size:12px}
 .empty{text-align:center;color:var(--mut);padding:30px 10px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:25;background:#fff;border-top:1px solid var(--line);display:flex;padding:4px max(6px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 4px) max(6px,env(safe-area-inset-left,0px))}
+nav button{flex:1;border:0;background:none;font:600 11px Inter,sans-serif;color:var(--navy);padding:6px 2px;position:relative}
+nav button i{display:block;font-style:normal;font-size:20px;line-height:1.1}
+nav .bd{position:absolute;top:0;left:calc(50% + 6px);background:#d92d20;color:#fff;border-radius:9px;font-size:10px;padding:0 5px;min-width:16px}
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(16,24,40,.45);display:none;align-items:flex-end}
+.sheet.on{display:flex}
+.pan{background:var(--bg);width:100%;max-height:88vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px))}
+.pan h3{margin:0 0 8px;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pan h3 button{border:0;background:none;font-size:24px;color:var(--mut);padding:0 4px}
+.pan label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:10px 0 4px}
+.pan input[type=text],.pan input[type=number],.pan textarea,.pan select{width:100%;font:15px Inter,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--fg)}
+.pan textarea{min-height:64px;resize:vertical}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cats button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:7px 10px;font:600 12px Inter,sans-serif;color:var(--fg)}
+.cats button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.ci{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}
+.ci input{width:78px!important;padding:6px 8px!important}
+.ci .rm{border:0;background:none;color:#b42318;font-size:18px;padding:2px 6px}
+.ph{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ph img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);transform:translateX(-50%);background:#1b2230;color:#fff;padding:8px 14px;border-radius:18px;font-size:13px;z-index:60;max-width:90vw;display:none}
+.sent{color:var(--ok);font-weight:600}
+.ocr{font-size:11.5px;color:var(--mut);white-space:pre-wrap;max-height:120px;overflow:auto;background:#fff;border-radius:8px;padding:6px 8px;border:1px solid var(--line)}
 .c-rec{border-left-color:#12b76a}.b-rec{background:#d1fadf;color:#05603a}
 .c-res{border-left-color:#32d583}.b-res{background:#e3fbe9;color:#05603a}
 .c-our{border-left-color:#2e90fa}.b-our{background:#d1e9ff;color:#175cd3}
@@ -75,121 +112,374 @@ main{padding:4px max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-ins
 </head>
 <body>
 <header>
-  <h1><a href="index.html#/g2" aria-label="Back">‹</a> G2 Material search · Поиск материалов</h1>
+  <h1><a href="index.html#/g2" aria-label="Back">‹</a><span id="h1">G2 Material search</span><div class="lng" id="lng"><button data-l="0">EN</button><button data-l="1">RU</button><button data-l="2">TR</button></div></h1>
   <div class="src" id="src">Loading…</div>
   <div class="sbox">
-    <input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ident, words, packing list, MRF, tag… / идент, слова, GMR…">
+    <input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <button class="mic" id="mic" aria-label="Voice" hidden>🎤</button>
     <button class="x" id="clr" aria-label="Clear">×</button>
     <div class="sug" id="sug"></div>
   </div>
 </header>
 <div class="chips" id="chips"></div>
 <main id="out"><div class="empty">Loading data…</div></main>
+<nav>
+  <button data-nav="top"><i>🔍</i><span data-t="nSearch"></span></button>
+  <button data-nav="scan"><i>📷</i><span data-t="nScan"></span></button>
+  <button data-nav="cart"><i>🛒</i><span data-t="nCart"></span><b class="bd" id="bCart" hidden></b></button>
+  <button data-nav="cm"><i>💬</i><span data-t="nCm"></span><b class="bd" id="bCm" hidden></b></button>
+</nav>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<input type="file" id="cph" accept="image/*" capture="environment" hidden>
+<div class="sheet" id="sheet"><div class="pan" id="pan"></div></div>
+<div class="toast" id="toast"></div>
 <script>
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const ST={rec:'Received ✅',res:'Reserved – collect 🟢',our:'On our MRF 🔵',new:'New MRF ready 🟡',free:'Free stock – MRF possible 🟡',part:'Part free · rest CTQ 🟠',short:'Short → CTQ 🔴',clm:'Claim – other company 🟠',chk:'Check by hand (unit / data)',cab:'Cable – drum follow-up',nn:'Not needed',eq:'Tagged equipment'};
-const FIL=[['all','All / Все'],['rec','Received'],['res','Collect'],['our','On MRF'],['free','Free stock'],['short','Short / CTQ'],['clm','Claim'],['eq','Equipment'],['fav','★']];
+const MAX='https://max.ru/join/Uzm-MYH2SQPfdNrfbmVOu539Z5OC6ayzhDWzWiR20E0';
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+// EN / RU / TR
+const TX={
+ h1:['G2 Material search','Поиск материалов G2','G2 Malzeme arama'],
+ ph:['Ident, words, packing list, MRF, tag…','Идент, слова, GMR, MRF, тег…','Kod, kelime, paket listesi, MRF, etiket…'],
+ nSearch:['Search','Поиск','Ara'],nScan:['Photo','Фото','Fotoğraf'],nCart:['Cart','Корзина','Sepet'],nCm:['Comments','Замечания','Yorumlar'],
+ data:['Data','Данные','Veri'],nodata:['No data – open once with internet.','Нет данных – откройте один раз с интернетом.','Veri yok – bir kez internetle açın.'],
+ hint:['Type an ident, a word (RU / EN / TR), DKC code, packing list (GMR…), MRF No, tag or drawing. Results come as you type. 📷 reads a label photo.','Введите идент, слово (RU / EN / TR), код DKC, упаковочный лист (GMR…), № MRF, тег или чертёж. Результаты появляются сразу. 📷 читает фото этикетки.','Kod, kelime (RU / EN / TR), DKC kodu, paket listesi (GMR…), MRF no, etiket veya çizim yazın. Sonuçlar yazarken gelir. 📷 etiket fotoğrafını okur.'],
+ recent:['Recent','Недавние','Son aramalar'],exp:['Export my site checks','Экспорт моих отметок','Saha işaretlerimi gönder'],
+ items:['items','позиций','kalem'],res:['results','результатов','sonuç'],close:['close matches','похожие','yakın eşleşmeler'],
+ more:['Show more','Показать ещё','Daha fazla'],none:['Nothing found. Try fewer letters or another word.','Ничего не найдено. Введите меньше букв или другое слово.','Bulunamadı. Daha az harf veya başka kelime deneyin.'],
+ all:['All','Все','Tümü'],fRec:['Received','Получено','Alındı'],fRes:['Collect','Забрать','Teslim al'],fOur:['On MRF','В MRF','MRF\'de'],fFree:['Free stock','Свободный остаток','Boş stok'],fShort:['Short / CTQ','Нехватка / CTQ','Eksik / CTQ'],fClm:['Claim','Претензия','Talep'],fEq:['Equipment','Оборудование','Ekipman'],fCm:['💬 Commented','💬 С замечанием','💬 Yorumlu'],
+ allT:['All titles','Все титулы','Tüm titreler'],
+ qDr:['Drawing','Чертёж','Çizim'],qTk:['Taken','Взято','Alınan'],qRs:['Reserved','Резерв','Rezerve'],qOur:['On our MRF','В нашем MRF','MRF\'imizde'],qNd:['Still needed','Ещё нужно','Gereken'],qFr:['Free stock','Своб. остаток','Boş stok'],
+ qRc:['Received qty','Получено','Gelen miktar'],qSt:['Stock','Остаток','Stok'],qF:['Free','Свободно','Boş'],
+ dSt:['Status','Статус','Durum'],dSh:['Short → CTQ','Нехватка → CTQ','Eksik → CTQ'],dCl:['Claim','Претензия','Talep'],
+ dMr:['MRFs','MRF','MRF\'ler'],noMr:['No MRF yet','MRF ещё нет','Henüz MRF yok'],dPl:['Packing lists in warehouse','Упаковочные листы на складе','Depodaki paket listeleri'],noPl:['None in the warehouse lists','Нет в складских списках','Depo listelerinde yok'],
+ rcv:['received','получено','gelen'],stk:['stock','остаток','stok'],rsv:['reserved','резерв','rezerve'],fre:['free','свободно','boş'],gen:['General','Общий','Genel'],
+ mark:['Mark on site','Отметить на площадке','Sahada işaretle'],onS:['✓ On site','✓ На площадке','✓ Sahada'],
+ add:['🛒 Add to cart','🛒 В корзину','🛒 Sepete ekle'],inC:['✓ In cart','✓ В корзине','✓ Sepette'],cmB:['💬 Comment','💬 Замечание','💬 Yorum'],
+ cart:['Cart','Корзина','Sepet'],cartNm:['Cart name','Название корзины','Sepet adı'],newC:['+ New cart','+ Новая корзина','+ Yeni sepet'],delC:['Delete cart','Удалить корзину','Sepeti sil'],
+ shareC:['Send cart to MAX','Отправить в MAX','MAX\'a gönder'],emptyC:['Cart is empty – tap 🛒 on an item.','Корзина пуста – нажмите 🛒 у позиции.','Sepet boş – bir kalemde 🛒 dokunun.'],
+ qty:['Qty','Кол-во','Miktar'],save:['Save','Сохранить','Kaydet'],cancel:['Cancel','Отмена','İptal'],added:['Added to','Добавлено в','Eklendi:'],
+ cmT:['Comment on material','Замечание по материалу','Malzeme yorumu'],cat:['What is the issue?','Что случилось?','Sorun nedir?'],note:['Note','Примечание','Not'],
+ photo:['📷 Add photo','📷 Добавить фото','📷 Fotoğraf ekle'],name:['Your name','Ваше имя','Adınız'],saveCm:['Save comment','Сохранить','Yorumu kaydet'],
+ sendNow:['Save & send to MAX','Сохранить и отправить в MAX','Kaydet ve MAX\'a gönder'],
+ cms:['Comments','Замечания','Yorumlar'],noCm:['No comments yet – tap 💬 on an item.','Замечаний нет – нажмите 💬 у позиции.','Yorum yok – bir kalemde 💬 dokunun.'],
+ sendAll:['Send unsent to MAX','Отправить новые в MAX','Gönderilmeyenleri MAX\'a gönder'],openMax:['Open MAX group','Открыть группу MAX','MAX grubunu aç'],copy:['Copy text','Копировать текст','Metni kopyala'],
+ sent:['sent','отправлено','gönderildi'],notSent:['not sent','не отправлено','gönderilmedi'],del:['Delete','Удалить','Sil'],delSent:['Delete sent','Удалить отправленные','Gönderilenleri sil'],
+ copied:['Copied – paste it in the MAX group','Скопировано – вставьте в группу MAX','Kopyalandı – MAX grubuna yapıştırın'],
+ maxHelp:['In the share list choose MAX, then the group. If MAX is not in the list, the text is copied and the group opens – paste it.','В списке выберите MAX, затем группу. Если MAX нет в списке – текст скопирован, группа откроется, вставьте текст.','Paylaşım listesinde MAX\'ı, sonra grubu seçin. MAX listede yoksa metin kopyalanır ve grup açılır – yapıştırın.'],
+ pickCat:['Choose what is the issue','Выберите что случилось','Sorunu seçin'],
+ scan:['Photo search','Поиск по фото','Fotoğrafla arama'],
+ scanH:['Take a clear photo of the label / tag / packing list (ident code, GMR number or barcode). The text is read and matched with the G2 list.','Сфотографируйте этикетку / бирку / упаковочный лист (идент, номер GMR или штрих-код). Текст читается и ищется в списке G2.','Etiketin / paket listesinin net fotoğrafını çekin (kod, GMR no veya barkod). Metin okunur ve G2 listesiyle eşleştirilir.'],
+ take:['📷 Take / choose photo','📷 Сделать / выбрать фото','📷 Fotoğraf çek / seç'],
+ reading:['Reading photo…','Читаю фото…','Fotoğraf okunuyor…'],dl:['First time: downloading the text reader (internet needed)…','Первый раз: загрузка распознавания (нужен интернет)…','İlk kez: metin okuyucu indiriliyor (internet gerekli)…'],
+ off:['No internet – only barcodes can be read offline. Type the code instead.','Нет интернета – без сети читаются только штрих-коды. Введите код вручную.','İnternet yok – çevrimdışı sadece barkod okunur. Kodu yazın.'],
+ found:['Found in photo','Найдено на фото','Fotoğrafta bulunan'],nothing:['No G2 ident or packing list found in the photo. Tap a word below or type it.','На фото не найден идент или упак. лист G2. Нажмите слово ниже или введите.','Fotoğrafta G2 kodu veya paket listesi yok. Aşağıdan bir kelimeye dokunun veya yazın.'],
+ txt:['Text read','Распознанный текст','Okunan metin'],fail:['Could not read the photo.','Не удалось прочитать фото.','Fotoğraf okunamadı.'],
+ report:['📋 Site report to MAX','📋 Отчёт площадки в MAX','📋 Saha raporu MAX\'a'],
+ voiceNo:['Voice search needs internet','Голосовой поиск требует интернет','Sesli arama internet gerektirir']
+};
+const CATS=[['more','➕','Need more','Нужно больше','Daha fazla gerekli'],['miss','❗','Missing','Нет в наличии','Eksik'],['nf','🔍','Not found on site','Не найдено на площадке','Sahada bulunamadı'],['def','⚠️','Defect / damaged','Дефект / повреждено','Kusurlu / hasarlı'],['urg','🚨','Need MRF – urgent','Срочно нужен MRF','Acil MRF gerekli'],['ok','✅','Received OK','Получено, ОК','Sorunsuz alındı'],['oth','💬','Other','Другое','Diğer']];
+const STX={rec:['Received ✅','Получено ✅','Alındı ✅'],res:['Reserved – collect 🟢','В резерве – забрать 🟢','Rezerve – teslim al 🟢'],our:['On our MRF 🔵','В нашем MRF 🔵','MRF\'imizde 🔵'],new:['New MRF ready 🟡','Новый MRF готов 🟡','Yeni MRF hazır 🟡'],free:['Free stock – MRF possible 🟡','Свободный остаток – можно MRF 🟡','Boş stok – MRF mümkün 🟡'],part:['Part free · rest CTQ 🟠','Частично · остальное CTQ 🟠','Kısmen boş · kalan CTQ 🟠'],short:['Short → CTQ 🔴','Нехватка → CTQ 🔴','Eksik → CTQ 🔴'],clm:['Claim – other company 🟠','Претензия – другая компания 🟠','Talep – başka firma 🟠'],chk:['Check by hand (unit / data)','Проверить вручную','Elle kontrol edin'],cab:['Cable – drum follow-up','Кабель – по барабанам','Kablo – makara takibi'],nn:['Not needed','Не нужно','Gerekli değil'],eq:['Tagged equipment','Оборудование с тегом','Etiketli ekipman']};
+let LG=LS.get('g2f_lang',null);if(LG==null){const n=(navigator.language||'').slice(0,2);LG=n==='ru'?1:n==='tr'?2:0}
+const t=k=>(TX[k]||[k])[LG];
+const ST=c=>(STX[c]||['','',''])[LG];
+const cat3=c=>{const x=CATS.find(z=>z[0]===c)||CATS[6];return x[1]+' '+x[2]+' / '+x[3]+' / '+x[4]};
+const catL=c=>{const x=CATS.find(z=>z[0]===c)||CATS[6];return x[1]+' '+x[2+LG]};
 const CY={'а':'a','в':'b','е':'e','ё':'e','к':'k','м':'m','н':'h','о':'o','р':'p','с':'c','т':'t','у':'y','х':'x'};
-const norm=t=>String(t||'').toLowerCase().replace(/[авеёкмнорстух]/g,c=>CY[c]).replace(/[\s\-–_/.,;:()"'«»№#]+/g,'');
+const norm=s=>String(s||'').toLowerCase().replace(/[авеёкмнорстух]/g,c=>CY[c]).replace(/[\s\-–_/.,;:()"'«»№#]+/g,'');
 let D=null,ITEMS=[],flt='all',ttl='',lim=40,fav=new Set(LS.get('g2f_fav',[])),chk=LS.get('g2f_chk',{}),recent=LS.get('g2f_rec',[]);
-const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let CARTS=LS.get('g2f_carts',null)||{cur:'c1',list:[{id:'c1',name:'Cart 1',items:[]}]};
+let CM=LS.get('g2f_cm',[]),ME=LS.get('g2f_me','');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const f=v=>v==null||v===''?'–':v;
-function load(){fetch('find.json').then(r=>r.json()).then(d=>{D=d;build();}).catch(()=>{document.getElementById('out').innerHTML='<div class="empty">No data – open once with internet.</div>'});}
+const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())};
+function toast(m){const x=document.getElementById('toast');x.textContent=m;x.style.display='block';clearTimeout(x._t);x._t=setTimeout(()=>x.style.display='none',2600)}
+function load(){fetch('find.json').then(r=>r.json()).then(d=>{D=d;build();}).catch(()=>{document.getElementById('out').innerHTML='<div class="empty">'+t('nodata')+'</div>'});}
+// item helpers – key by title + ident so carts / comments survive data updates
+const keyOf=it=>it.ti+'|'+it.id;
+const dsOf=it=>it.r?((LG===2&&it.r[25])||(LG===0&&it.r[6])||it.r[5]):(it.e[3]);
+const ds2Of=it=>it.r?(LG===1?(it.r[6]||it.r[25]):it.r[5]):(it.e[9]);
+const unitOf=it=>it.r?it.r[7]:it.e[4];
 function build(){
-  document.getElementById('src').textContent='Data '+D.v+' · '+(D.src.fu||'')+' · '+D.src.wh;
   ITEMS=D.it.map((r,i)=>{const pl=D.pl[r[3]]||[],mr=D.mr[r[3]]||[];
-    const blob=[r[0],r[1],r[3],r[4],r[5],r[6],r[16],r[17],r[24],pl.map(p=>p[1]+' '+p[2]+' '+p[3]).join(' '),mr.map(m=>m[0]+' '+m[3]).join(' ')].join(' ');
-    return {k:'i'+i,r,pl,mr,c:r[19],ti:r[0],id:r[3],b:norm(blob),w:blob.toLowerCase()};});
-  D.eq.forEach((e,i)=>{const blob=[e[1],e[2],e[3],e[9]].join(' ');ITEMS.push({k:'e'+i,e,c:'eq',ti:(e[2].match(/G2-[A-Z0-9]+/)||[''])[0],id:e[2],b:norm(blob),w:blob.toLowerCase()});});
+    const blob=[r[0],r[1],r[3],r[4],r[5],r[6],r[25],r[16],r[17],r[24],pl.map(p=>p[1]+' '+p[2]+' '+p[3]).join(' '),mr.map(m=>m[0]+' '+m[3]).join(' ')].join(' ');
+    return {k:'i'+i,r,pl,mr,c:r[19],ti:r[0],id:r[3],b:norm(blob)};});
+  D.eq.forEach((e,i)=>{const blob=[e[1],e[2],e[3],e[9]].join(' ');ITEMS.push({k:'e'+i,e,c:'eq',ti:(e[2].match(/G2-[A-Z0-9]+/)||[''])[0],id:e[2],b:norm(blob)});});
+  ITEMS.forEach(it=>it.key=keyOf(it));
+  BYKEY=new Map(ITEMS.map(it=>[it.key,it]));
+  IDN=new Map();PLS=new Set();ITEMS.forEach(it=>{if(it.r)IDN.set(norm(it.id),it.id);(it.pl||(it.e?[it.e]:[])).forEach(p=>p[1]&&PLS.add(String(p[1]).toUpperCase().replace(/\s/g,'')))});
+  lang();
+}
+let BYKEY=new Map(),IDN=new Map(),PLS=new Set();
+function lang(){
+  document.documentElement.lang=['en','ru','tr'][LG];
+  document.querySelectorAll('#lng button').forEach(b=>b.classList.toggle('on',+b.dataset.l===LG));
+  document.getElementById('h1').textContent=t('h1');document.getElementById('q').placeholder=t('ph');
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  if(!D)return;
+  document.getElementById('src').textContent=t('data')+' '+D.v+' · '+(D.src.fu||'');
+  const FIL=[['all',t('all')],['rec',t('fRec')],['res',t('fRes')],['our',t('fOur')],['free',t('fFree')],['short',t('fShort')],['clm',t('fClm')],['eq',t('fEq')],['cm',t('fCm')],['fav','★']];
   const tis=[...new Set(D.it.map(r=>r[0]))].sort();
   document.getElementById('chips').innerHTML=FIL.map(([k,l])=>`<button class="chip${k===flt?' on':''}" data-f="${k}">${l}</button>`).join('')+
-    `<select class="chip" id="ti"><option value="">All titles</option>${tis.map(t=>`<option>${t}</option>`).join('')}</select>`;
-  render();
+    `<select class="chip" id="ti"><option value="">${t('allT')}</option>${tis.map(x=>`<option${x===ttl?' selected':''}>${x}</option>`).join('')}</select>`;
+  badges();render();
 }
-function match(it,toks){for(const t of toks){if(!it.b.includes(t))return false}return true}
+function match(it,toks){for(const x of toks){if(!it.b.includes(x))return false}return true}
 function lev1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
-function near(it,t){const ids=[it.id].concat(it.pl?it.pl.map(p=>p[1]):[]);return ids.some(x=>lev1(norm(x),t))}
-function dels(t){const o=[];for(let i=0;i<t.length;i++)o.push(t.slice(0,i)+t.slice(i+1));return o}
+function near(it,x){const ids=[it.id].concat(it.pl?it.pl.map(p=>p[1]):[]);return ids.some(y=>lev1(norm(y),x))}
+function dels(x){const o=[];for(let i=0;i<x.length;i++)o.push(x.slice(0,i)+x.slice(i+1));return o}
+const cmKeys=()=>new Set(CM.map(c=>c.key));
 function search(q){
-  const raw=q.trim().split(/\s+/).filter(Boolean),toks=raw.map(norm).filter(Boolean);
-  let L=ITEMS.filter(it=>(flt==='all'||(flt==='fav'?fav.has(it.k):flt==='free'?(it.c==='free'||it.c==='part'||it.c==='new'):flt==='our'?(it.c==='our'||it.c==='new'):it.c===flt))&&(!ttl||it.ti===ttl));
+  const toks=q.trim().split(/\s+/).filter(Boolean).map(norm).filter(Boolean),ck=flt==='cm'?cmKeys():null;
+  let L=ITEMS.filter(it=>(flt==='all'||(flt==='fav'?fav.has(it.key):flt==='cm'?ck.has(it.key):flt==='free'?(it.c==='free'||it.c==='part'||it.c==='new'):flt==='our'?(it.c==='our'||it.c==='new'):it.c===flt))&&(!ttl||it.ti===ttl));
   if(!toks.length)return {L,fz:false};
   let R=L.filter(it=>match(it,toks)),fz=false;
-  if(!R.length){fz=true;R=L.filter(it=>toks.every(t=>it.b.includes(t)||(t.length>=5&&(dels(t).some(d=>it.b.includes(d))||near(it,t)))));}
+  if(!R.length){fz=true;R=L.filter(it=>toks.every(x=>it.b.includes(x)||(x.length>=5&&(dels(x).some(d=>it.b.includes(d))||near(it,x)))));}
   const t0=toks[0],sc=it=>{const n=norm(it.id);return n===t0?3:n.startsWith(t0)?2:(fz&&lev1(n,t0))?2:0};R.sort((a,b)=>sc(b)-sc(a));
   return {L:R,fz};
 }
+const cart=()=>CARTS.list.find(c=>c.id===CARTS.cur)||CARTS.list[0];
+const inCart=k=>cart().items.some(x=>x.key===k);
 function card(it){
-  if(it.e){const e=it.e;return `<div class="card c-eq" data-k="${it.k}"><div class="t"><div><div class="id">${esc(e[2])}</div><div class="ds">${esc(e[3])}</div><div class="en">${esc(e[9])}</div></div>${starB(it)}</div>
-    <span class="st b-eq">${ST.eq} · ${esc(e[0])}</span><div class="q"><div><b>${f(e[5])}</b><span>Received qty</span></div><div><b>${f(e[6])}</b><span>Stock</span></div><div><b>${f(e[8])}</b><span>Free</span></div></div>
-    <div class="det"><h4>Packing list</h4>${plRow(e)}</div></div>`}
+  const cms=CM.filter(c=>c.key===it.key),cmH=cms.length?`<div class="cmn">💬 ${cms.slice(-2).map(c=>esc(catL(c.cat))+(c.qty?' · '+esc(c.qty):'')+(c.note?' – '+esc(c.note):'')).join('<br>💬 ')}</div>`:'';
+  const act=`<div class="act"><button data-add="${esc(it.key)}" class="${inCart(it.key)?'in':''}">${inCart(it.key)?t('inC'):t('add')}</button><button data-cm="${esc(it.key)}">${t('cmB')}</button></div>`;
+  if(it.e){const e=it.e;return `<div class="card c-eq"><div class="t"><div><div class="id">${esc(e[2])}</div><div class="ds">${esc(dsOf(it))}</div><div class="en">${esc(ds2Of(it))}</div></div>${starB(it)}</div>
+    <span class="st b-eq">${ST('eq')} · ${esc(e[0])}</span><div class="q"><div><b>${f(e[5])}</b><span>${t('qRc')}</span></div><div><b>${f(e[6])}</b><span>${t('qSt')}</span></div><div><b>${f(e[8])}</b><span>${t('qF')}</span></div></div>
+    ${cmH}${act}<div class="det"><h4>${t('dPl')}</h4>${plRow(e)}</div></div>`}
   const r=it.r;
-  return `<div class="card c-${it.c}" data-k="${it.k}"><div class="t"><div><div class="id">${esc(r[3])}</div><div class="ds">${esc(r[5])}</div>${r[6]?`<div class="en">${esc(r[6])}</div>`:''}</div>${starB(it)}</div>
+  return `<div class="card c-${it.c}"><div class="t"><div><div class="id">${esc(r[3])}</div><div class="ds">${esc(dsOf(it))}</div>${ds2Of(it)?`<div class="en">${esc(ds2Of(it))}</div>`:''}</div>${starB(it)}</div>
   <div class="mt">${esc(r[0])} · ${esc(r[1])} ${esc(r[2])}${r[4]?' · '+esc(r[4]):''}</div>
-  <span class="st b-${it.c}">${ST[it.c]||esc(r[18])}</span>
-  <div class="q"><div><b>${f(r[8])}</b><span>Drawing ${esc(r[7])}</span></div><div><b>${f(r[9])}</b><span>Taken</span></div><div><b>${f(r[10])}</b><span>Reserved</span></div>
-  <div><b>${f(r[11])}</b><span>On our MRF</span></div><div><b>${f(r[12])}</b><span>Still needed</span></div><div><b>${f(r[13])}</b><span>Free stock</span></div></div>
-  <div class="det">${r[18]?`<div class="mt"><b>Status:</b> ${esc(r[18])}</div>`:''}${r[15]?`<div class="mt"><b>Short → CTQ:</b> ${esc(r[15])} ${esc(r[16])}</div>`:''}
-  ${r[23]?`<h4>Claim</h4><div class="mt">${esc(r[23]).replace(/\n/g,'<br>')}</div>`:''}
+  <span class="st b-${it.c}">${ST(it.c)||esc(r[18])}</span>
+  <div class="q"><div><b>${f(r[8])}</b><span>${t('qDr')} ${esc(r[7])}</span></div><div><b>${f(r[9])}</b><span>${t('qTk')}</span></div><div><b>${f(r[10])}</b><span>${t('qRs')}</span></div>
+  <div><b>${f(r[11])}</b><span>${t('qOur')}</span></div><div><b>${f(r[12])}</b><span>${t('qNd')}</span></div><div><b>${f(r[13])}</b><span>${t('qFr')}</span></div></div>
+  ${cmH}${act}
+  <div class="det">${r[18]?`<div class="mt"><b>${t('dSt')}:</b> ${esc(r[18])}</div>`:''}${r[15]?`<div class="mt"><b>${t('dSh')}:</b> ${esc(r[15])} ${esc(r[16])}</div>`:''}
+  ${r[23]?`<h4>${t('dCl')}</h4><div class="mt">${esc(r[23]).replace(/\n/g,'<br>')}</div>`:''}
   ${r[17]?`<div class="mt"><b>IWP:</b> ${esc(r[17])}</div>`:''}
-  <h4>MRFs (${it.mr.length})</h4>${it.mr.length?it.mr.map(m=>`<div class="row"><div class="rt"><span><b>${esc(m[0])}</b> · ${esc(m[1])}</span><span>${esc(m[6])}</span></div><div>${esc(m[3])} · ${f(m[4])} ${esc(m[5])} · ${esc(m[2])}</div></div>`).join(''):'<div class="mt">No MRF yet</div>'}
-  <h4>Packing lists in warehouse (${it.pl.length})</h4>${it.pl.length?it.pl.map(plRow).join(''):'<div class="mt">None in the warehouse lists</div>'}</div></div>`;
+  <h4>${t('dMr')} (${it.mr.length})</h4>${it.mr.length?it.mr.map(m=>`<div class="row"><div class="rt"><span><b>${esc(m[0])}</b> · ${esc(m[1])}</span><span>${esc(m[6])}</span></div><div>${esc(m[3])} · ${f(m[4])} ${esc(m[5])} · ${esc(m[2])}</div></div>`).join(''):`<div class="mt">${t('noMr')}</div>`}
+  <h4>${t('dPl')} (${it.pl.length})</h4>${it.pl.length?it.pl.map(plRow).join(''):`<div class="mt">${t('noPl')}</div>`}</div></div>`;
 }
-function starB(it){return `<button class="star${fav.has(it.k)?' on':''}" data-s="${it.k}" aria-label="Favourite">★</button>`}
-function plRow(p){const on=!!chk[p[1]];return `<div class="row"><div class="rt"><span class="pl">${esc(p[1])}</span><button class="tick${on?' on':''}" data-p="${esc(p[1])}">${on?'✓ On site':'Mark on site'}</button></div>
-  <div>${esc(p[0])} · ${esc(!p[2]||p[2]==='n/a'?'General':p[2])} · received ${f(p[5])} ${esc(p[4])} · stock ${f(p[6])} · reserved ${f(p[7])} · <b>free ${f(p[8])}</b></div><div class="en">${esc(p[3])}</div></div>`}
+function starB(it){return `<button class="star${fav.has(it.key)?' on':''}" data-s="${esc(it.key)}" aria-label="Favourite">★</button>`}
+function plRow(p){const on=!!chk[p[1]];return `<div class="row"><div class="rt"><span class="pl">${esc(p[1])}</span><button class="tick${on?' on':''}" data-p="${esc(p[1])}">${on?t('onS'):t('mark')}</button></div>
+  <div>${esc(p[0])} · ${esc(!p[2]||p[2]==='n/a'?t('gen'):p[2])} · ${t('rcv')} ${f(p[5])} ${esc(p[4])} · ${t('stk')} ${f(p[6])} · ${t('rsv')} ${f(p[7])} · <b>${t('fre')} ${f(p[8])}</b></div><div class="en">${esc(p[3])}</div></div>`}
 function render(){
   if(!D)return;const q=document.getElementById('q').value,{L,fz}=search(q),o=document.getElementById('out');
   let h='';
   if(!q.trim()&&flt==='all'&&!ttl){
-    h+=`<div class="info">Type an ident, a word (RU / EN), DKC code, packing list (GMR…), MRF No, tag or drawing. Results come as you type.</div>`;
-    if(recent.length)h+=`<div class="info">Recent</div><div class="rec">${recent.map(r=>`<button data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>`;
-    h+=`<div class="bar"><button id="exp">Export my site checks (${Object.keys(chk).length})</button></div>`;
-    const c={};ITEMS.forEach(i=>c[i.c]=(c[i.c]||0)+1);h+=`<div class="info">${ITEMS.length} items · ${Object.entries(c).map(([k,v])=>(ST[k]||k).replace(/[^\w\s–\/·-]/g,'').trim()+' '+v).join(' · ')}</div>`;
+    h+=`<div class="info">${t('hint')}</div>`;
+    if(recent.length)h+=`<div class="info">${t('recent')}</div><div class="rec">${recent.map(r=>`<button data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>`;
+    h+=`<div class="bar"><button id="exp">${t('exp')} (${Object.keys(chk).length})</button><button id="rep">${t('report')}</button></div>`;
+    const c={};ITEMS.forEach(i=>c[i.c]=(c[i.c]||0)+1);h+=`<div class="info">${ITEMS.length} ${t('items')} · ${Object.entries(c).map(([k,v])=>ST(k).replace(/[^\p{L}\s–\/·'-]/gu,'').trim()+' '+v).join(' · ')}</div>`;
     o.innerHTML=h;return;}
-  h+=`<div class="info">${L.length} result${L.length===1?'':'s'}${fz?' (close matches)':''}</div>`;
+  h+=`<div class="info">${L.length} ${t('res')}${fz?' ('+t('close')+')':''}</div>`;
   h+=L.slice(0,lim).map(card).join('');
-  if(L.length>lim)h+=`<button class="more" id="more">Show more (${L.length-lim})</button>`;
-  if(!L.length)h+='<div class="empty">Nothing found. Try fewer letters or another word.</div>';
+  if(L.length>lim)h+=`<button class="more" id="more">${t('more')} (${L.length-lim})</button>`;
+  if(!L.length)h+=`<div class="empty">${t('none')}</div>`;
   o.innerHTML=h;
 }
 function sug(){
   const q=document.getElementById('q').value,s=document.getElementById('sug');
   if(q.trim().length<2||!D){s.style.display='none';return}
   const {L}=search(q),seen=new Set(),out=[];
-  for(const it of L){const key=it.id+(it.r?it.r[5]:it.e[3]);if(seen.has(key))continue;seen.add(key);out.push(it);if(out.length>=8)break}
-  s.innerHTML=out.map(it=>`<div data-id="${esc(it.id)}"><b>${esc(it.id)}</b> <span class="st b-${it.c}" style="margin:0;padding:0 6px;font-size:10.5px">${(ST[it.c]||'').replace(/ [^ ]*$/,'')}</span><small>${esc(it.r?it.r[5]:it.e[3])}</small></div>`).join('');
+  for(const it of L){const key=it.id+dsOf(it);if(seen.has(key))continue;seen.add(key);out.push(it);if(out.length>=8)break}
+  s.innerHTML=out.map(it=>`<div data-id="${esc(it.id)}"><b>${esc(it.id)}</b> <span class="st b-${it.c}" style="margin:0;padding:0 6px;font-size:10.5px">${ST(it.c).replace(/ [^ ]*$/,'')}</span><small>${esc(dsOf(it))}</small></div>`).join('');
   s.style.display=out.length?'block':'none';
 }
 function remember(q){q=q.trim();if(q.length<2)return;recent=[q,...recent.filter(x=>x!==q)].slice(0,8);LS.set('g2f_rec',recent)}
+function setQ(v,open){qi.value=v;remember(v);document.getElementById('sug').style.display='none';lim=40;render();if(open){const c=document.querySelector('.card');if(c)c.classList.add('open')}window.scrollTo(0,0)}
+function badges(){const n=cart().items.length,m=CM.filter(c=>!c.sent).length;
+  const a=document.getElementById('bCart'),b=document.getElementById('bCm');a.hidden=!n;a.textContent=n;b.hidden=!m;b.textContent=m}
+// ---------- sheet ----------
+const sheet=document.getElementById('sheet'),pan=document.getElementById('pan');
+function openSheet(h){pan.innerHTML=h;sheet.classList.add('on');pan.scrollTop=0}
+function closeSheet(){sheet.classList.remove('on');pan.innerHTML=''}
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+const hd=title=>`<h3><span>${title}</span><button data-x aria-label="Close">×</button></h3>`;
+// ---------- cart ----------
+function saveCarts(){LS.set('g2f_carts',CARTS);badges()}
+function addCart(key){
+  const it=BYKEY.get(key);if(!it)return;
+  const c=cart(),ex=c.items.find(x=>x.key===key);
+  const def=ex?ex.qty:(it.r&&it.r[12]>0?it.r[12]:1);
+  openSheet(hd(t('add'))+`<div class="row"><b>${esc(it.id)}</b> · ${esc(dsOf(it))}</div>
+   <label>${t('cart')}</label><select id="acart">${CARTS.list.map(x=>`<option value="${x.id}"${x.id===CARTS.cur?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
+   <label>${t('qty')} (${esc(unitOf(it))})</label><input type="number" id="aqty" inputmode="decimal" min="0" step="any" value="${def}">
+   <div class="bar" style="margin-top:12px"><button class="pri" data-acok="${esc(key)}">${t('save')}</button><button data-x>${t('cancel')}</button></div>`);
+}
+function cartItem(it,qty){const pls=(it.pl||(it.e?[it.e]:[])).filter(p=>(p[8]||0)>0).map(p=>p[1]+' ('+t('fre')+' '+p[8]+')');
+  return {key:it.key,id:it.id,ti:it.ti,dw:it.r?it.r[1]:'',ru:it.r?it.r[5]:it.e[3],en:it.r?it.r[6]:it.e[9],tr:it.r?it.r[25]:'',unit:unitOf(it),qty,pl:pls.slice(0,3).join(', ')}}
+function showCart(){
+  const c=cart();
+  openSheet(hd('🛒 '+t('cart'))+
+   `<div class="bar">${CARTS.list.map(x=>`<button class="${x.id===c.id?'pri':''}" data-cs="${x.id}">${esc(x.name)} (${x.items.length})</button>`).join('')}<button data-cnew>${t('newC')}</button></div>
+    <label>${t('cartNm')}</label><input type="text" id="cname" value="${esc(c.name)}" maxlength="40">
+    ${c.items.length?c.items.map((x,i)=>`<div class="row"><div class="ci"><div style="min-width:0"><b>${esc(x.id)}</b> <span class="en">${esc(x.ti)} ${esc(x.dw)}</span><div>${esc([x.en,x.ru,x.tr][LG]||x.ru)}</div>${x.pl?`<div class="en">${esc(x.pl)}</div>`:''}</div>
+      <div style="text-align:right"><input type="number" inputmode="decimal" step="any" min="0" value="${x.qty}" data-cq="${i}"> <span class="en">${esc(x.unit)}</span><br><button class="rm" data-crm="${i}" aria-label="${t('del')}">🗑</button></div></div></div>`).join(''):`<div class="empty">${t('emptyC')}</div>`}
+    <div class="bar" style="margin-top:12px">${c.items.length?`<button class="max" data-csend>${t('shareC')}</button><button data-ccopy>${t('copy')}</button>`:''}<a class="max" href="${MAX}" target="_blank" rel="noopener">${t('openMax')}</a>${CARTS.list.length>1||c.items.length?`<button class="del" data-cdel>${t('delC')}</button>`:''}</div>
+    <div class="info">${t('maxHelp')}</div>`);
+}
+function cartText(c){
+  const L=[`🛒 ${c.name} — G2 · ${now()}${ME?' · '+ME:''}`,'Ident · RU / EN / TR · '+['Qty','Кол-во','Miktar'].join('/')+' · PL',''];
+  c.items.forEach((x,i)=>{L.push(`${i+1}) ${x.id} — ${x.qty} ${x.unit} — ${x.ti} ${x.dw}`);L.push('   '+x.ru);if(x.en)L.push('   '+x.en);if(x.tr)L.push('   '+x.tr);if(x.pl)L.push('   PL: '+x.pl)});
+  return L.join('\n');
+}
+// ---------- comments ----------
+let draft=null;
+function saveCM(){if(!LS.set('g2f_cm',CM)){CM.forEach(c=>{if(c.sent)c.img=[]});LS.set('g2f_cm',CM)}badges()}
+function cmForm(key){
+  const it=BYKEY.get(key);if(!it)return;draft={key,cat:'',img:[]};
+  openSheet(hd('💬 '+t('cmT'))+`<div class="row"><b>${esc(it.id)}</b> · ${esc(dsOf(it))}<div class="en">${esc(it.ti)} ${it.r?esc(it.r[1]):''}</div></div>
+   <label>${t('cat')}</label><div class="cats">${CATS.map(c=>`<button data-cat="${c[0]}">${c[1]} ${esc(c[2+LG])}</button>`).join('')}</div>
+   <label>${t('qty')} (${esc(unitOf(it))})</label><input type="number" id="cqty" inputmode="decimal" step="any" min="0">
+   <label>${t('note')}</label><textarea id="cnote" maxlength="400"></textarea>
+   <div class="bar"><button data-cph>${t('photo')}</button></div><div class="ph" id="phs"></div>
+   <label>${t('name')}</label><input type="text" id="cme" value="${esc(ME)}" maxlength="40">
+   <div class="bar" style="margin-top:12px"><button class="max" data-csave="1">${t('sendNow')}</button><button class="pri" data-csave="0">${t('saveCm')}</button></div>`);
+}
+function shrink(file,max,q){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL('image/jpeg',q))};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+function cmLine(c,i){
+  const L=[`${i+1}) ${cat3(c.cat)}`,`   ${c.id}${c.qty?' — '+c.qty+' '+(c.unit||''):''} — ${c.ti} ${c.dw||''}`,`   ${c.ru}`];
+  if(c.en)L.push('   '+c.en);if(c.note)L.push('   📝 '+c.note);if(c.img&&c.img.length)L.push('   📷 '+c.img.length);
+  return L.join('\n');
+}
+function cmText(list){return [`💬 G2 материалы / materials / malzemeler — ${now()}${ME?' — '+ME:''}`,''].concat(list.map(cmLine)).join('\n')}
+function showCM(){
+  const un=CM.filter(c=>!c.sent).length;
+  openSheet(hd('💬 '+t('cms'))+(CM.length?CM.map((c,i)=>`<div class="row"><div class="rt"><b>${esc(catL(c.cat))}</b><span class="${c.sent?'sent':'en'}">${c.sent?'✓ '+t('sent'):t('notSent')}</span></div>
+     <div><b data-go="${esc(c.id)}" style="text-decoration:underline">${esc(c.id)}</b>${c.qty?' · '+esc(c.qty)+' '+esc(c.unit||''):''} · <span class="en">${esc(c.ti)} · ${esc(c.t)}</span></div><div class="en">${esc(c.ru)}</div>${c.note?`<div>📝 ${esc(c.note)}</div>`:''}
+     ${c.img&&c.img.length?`<div class="ph">${c.img.map(s=>`<img src="${s}" alt="">`).join('')}</div>`:''}
+     <div class="bar"><button class="max" data-c1="${i}">MAX</button><button class="del" data-cd="${i}">${t('del')}</button></div></div>`).reverse().join(''):`<div class="empty">${t('noCm')}</div>`)+
+   `<div class="bar" style="margin-top:12px">${un?`<button class="max" data-call>${t('sendAll')} (${un})</button>`:''}${CM.length?`<button data-ccp>${t('copy')}</button>`:''}<a class="max" href="${MAX}" target="_blank" rel="noopener">${t('openMax')}</a>${CM.some(c=>c.sent)?`<button class="del" data-cds>${t('delSent')}</button>`:''}</div>
+   <div class="info">${t('maxHelp')}</div>`);
+}
+async function copyT(txt){try{await navigator.clipboard.writeText(txt);toast(t('copied'));return true}catch(e){const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();toast(ok?t('copied'):txt.slice(0,120));return ok}}
+async function toMax(text,imgs){
+  imgs=imgs||[];let files=[];
+  try{for(let i=0;i<imgs.length;i++){const b=await (await fetch(imgs[i])).blob();files.push(new File([b],'G2_'+(i+1)+'.jpg',{type:'image/jpeg'}))}}catch(e){files=[]}
+  try{
+    if(files.length&&navigator.canShare&&navigator.canShare({files})){await navigator.share({text,files});return true}
+    if(navigator.share){await navigator.share({text});return true}
+  }catch(e){if(e&&e.name==='AbortError')return false}
+  await copyT(text);window.open(MAX,'_blank','noopener');return true;
+}
+// ---------- photo search ----------
+function showScan(){openSheet(hd('📷 '+t('scan'))+`<div class="info">${t('scanH')}</div><div class="bar"><button class="pri" data-shot>${t('take')}</button></div><div id="scs"></div>`)}
+let TESS=null;
+function loadTess(){if(window.Tesseract)return Promise.resolve();if(TESS)return TESS;
+  TESS=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=res;s.onerror=()=>{TESS=null;rej()};document.head.appendChild(s)});return TESS}
+function hits(text){
+  const up=String(text||'').toUpperCase(),out=new Map();
+  // packing lists: exact GMR12345/6-7, or GMR12345/6 -> all its lines
+  (up.match(/G[EMI][RI]\s?\d{3,6}\s?\/\s?\d+(\s?-\s?\d+)?/g)||[]).forEach(x=>{const r=x.replace(/\s/g,'');
+    PLS.forEach(p=>{if(p===r||p.startsWith(r+'-'))out.set(p,1)})});
+  const toks=up.split(/[^A-Z0-9А-ЯЁ]+/).filter(x=>x.length>=4),cand=toks.slice();
+  for(let i=0;i+1<toks.length;i++)cand.push(toks[i]+toks[i+1]);
+  for(const c of cand){const n=norm(c);if(n.length<8||n.length>12)continue;
+    const v=n.slice(0,5)+n.slice(5).replace(/o/g,'0').replace(/[il]/g,'1').replace(/s/g,'5').replace(/b/g,'8');
+    if(IDN.has(n)){out.set(IDN.get(n),1);continue}if(IDN.has(v)){out.set(IDN.get(v),1);continue}
+    for(const [k,id] of IDN)if(lev1(k,v))out.set(id,1);
+  }
+  return [...out.keys()].slice(0,15);
+}
+async function scan(file){
+  const box=()=>document.getElementById('scs');
+  box().innerHTML=`<div class="info">${t('reading')}</div>`;
+  let text='';
+  try{if('BarcodeDetector' in window){const bd=new BarcodeDetector();const r=await bd.detect(await createImageBitmap(file));text=r.map(x=>x.rawValue).join(' ')}}catch(e){}
+  let H=hits(text);
+  if(!H.length){
+    if(!navigator.onLine){box().innerHTML=`<div class="info">${t('off')}</div>`;return}
+    try{
+      box().innerHTML=`<div class="info">${t('dl')}</div>`;
+      await loadTess();
+      const img=await shrink(file,1800,.85);
+      const w=await Tesseract.createWorker(['eng','rus'],1,{logger:m=>{if(m.status==='recognizing text'&&box())box().innerHTML=`<div class="info">${t('reading')} ${Math.round(m.progress*100)}%</div>`}});
+      const r=await w.recognize(img);await w.terminate();
+      text+=' '+r.data.text;H=hits(text);
+    }catch(e){box().innerHTML=`<div class="info">${t('fail')} ${t('off')}</div>`;return}
+  }
+  const words=[...new Set(String(text).split(/\s+/).filter(x=>x.replace(/[^\p{L}\p{N}]/gu,'').length>=4))].slice(0,30);
+  box().innerHTML=(H.length?`<h4>${t('found')} (${H.length})</h4>`+H.map(id=>{const it=ITEMS.find(x=>x.id===id)||ITEMS.find(x=>(x.pl||[]).some(p=>p[1]===id));
+      return `<div class="row" data-go="${esc(id)}"><b>${esc(id)}</b> ${it?`<span class="st b-${it.c}" style="margin:0;font-size:10.5px">${ST(it.c)}</span><div class="en">${esc(dsOf(it))}</div>`:''}</div>`}).join('')
+    :`<div class="info">${t('nothing')}</div>`)+
+    (words.length?`<h4>${t('txt')}</h4><div class="rec">${words.map(w=>`<button data-go="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:'');
+  if(H.length===1){closeSheet();setQ(H[0],true)}
+}
+// ---------- site report (checks + unsent comments) ----------
+function siteReport(){
+  const ks=Object.keys(chk),un=CM.filter(c=>!c.sent);
+  const L=[`📋 G2 — отчёт площадки / site report / saha raporu — ${now()}${ME?' — '+ME:''}`,''];
+  if(ks.length){L.push('✅ На площадке / On site / Sahada: '+ks.length);ks.forEach(p=>L.push('   '+p+' ('+chk[p]+')'));L.push('')}
+  if(un.length){L.push('💬 Замечания / Comments / Yorumlar: '+un.length);un.forEach((c,i)=>L.push(cmLine(c,i)))}
+  if(!ks.length&&!un.length){toast(t('noCm'));return}
+  toMax(L.join('\n'),un.flatMap(c=>c.img||[]).slice(0,10)).then(ok=>{if(ok){un.forEach(c=>c.sent=true);saveCM();render()}});
+}
+// ---------- events ----------
 const qi=document.getElementById('q');let tmr;
 qi.addEventListener('input',()=>{lim=40;clearTimeout(tmr);tmr=setTimeout(()=>{sug();render()},120)});
 qi.addEventListener('keydown',e=>{if(e.key==='Enter'){document.getElementById('sug').style.display='none';remember(qi.value);qi.blur();render()}});
 document.getElementById('clr').onclick=()=>{qi.value='';document.getElementById('sug').style.display='none';render();qi.focus()};
-document.getElementById('sug').addEventListener('click',e=>{const d=e.target.closest('[data-id]');if(!d)return;qi.value=d.dataset.id;remember(qi.value);document.getElementById('sug').style.display='none';render();const c=document.querySelector('.card');if(c)c.classList.add('open')});
-document.addEventListener('click',e=>{
-  if(!e.target.closest('.sbox'))document.getElementById('sug').style.display='none';
-  const ch=e.target.closest('[data-f]');if(ch){flt=ch.dataset.f;lim=40;document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b===ch));render();return}
-  const st=e.target.closest('[data-s]');if(st){const k=st.dataset.s;fav.has(k)?fav.delete(k):fav.add(k);LS.set('g2f_fav',[...fav]);st.classList.toggle('on');return}
-  const tk=e.target.closest('[data-p]');if(tk){const p=tk.dataset.p;if(chk[p])delete chk[p];else chk[p]=new Date().toISOString().slice(0,16).replace('T',' ');LS.set('g2f_chk',chk);document.querySelectorAll(`[data-p="${CSS.escape(p)}"]`).forEach(b=>{b.classList.toggle('on',!!chk[p]);b.textContent=chk[p]?'✓ On site':'Mark on site'});return}
-  const rc=e.target.closest('[data-r]');if(rc){qi.value=rc.dataset.r;render();return}
-  if(e.target.id==='more'){lim+=40;render();return}
-  if(e.target.id==='exp'){exportChecks();return}
-  const rw=e.target.closest('.det .row');if(rw){rw.classList.toggle('full');return}
-  const c=e.target.closest('.card');if(c&&!e.target.closest('button'))c.classList.toggle('open');
+document.getElementById('sug').addEventListener('click',e=>{const d=e.target.closest('[data-id]');if(d)setQ(d.dataset.id,true)});
+document.getElementById('lng').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;LG=+b.dataset.l;LS.set('g2f_lang',LG);lang()});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=document.getElementById('mic');
+if(SR){mic.hidden=false;mic.onclick=()=>{if(!navigator.onLine){toast(t('voiceNo'));return}const r=new SR();r.lang=['en-US','ru-RU','tr-TR'][LG];r.interimResults=false;mic.classList.add('on');
+  r.onresult=e=>{qi.value=e.results[0][0].transcript;sug();render()};r.onend=()=>mic.classList.remove('on');r.onerror=()=>mic.classList.remove('on');try{r.start()}catch(e){mic.classList.remove('on')}}}
+document.getElementById('cam').addEventListener('change',e=>{const fl=e.target.files[0];e.target.value='';if(fl)scan(fl)});
+document.getElementById('cph').addEventListener('change',async e=>{const fl=[...e.target.files];e.target.value='';if(!draft)return;
+  for(const x of fl){if(draft.img.length>=3)break;try{draft.img.push(await shrink(x,900,.6))}catch(_){}}
+  const p=document.getElementById('phs');if(p)p.innerHTML=draft.img.map(s=>`<img src="${s}" alt="">`).join('')});
+document.addEventListener('click',async e=>{
+  const T=e.target,cl=s=>T.closest(s);
+  if(!cl('.sbox'))document.getElementById('sug').style.display='none';
+  let b;
+  if(cl('[data-x]')){closeSheet();return}
+  if(b=cl('[data-nav]')){const n=b.dataset.nav;if(n==='top'){closeSheet();window.scrollTo(0,0);qi.focus()}else if(n==='cart')showCart();else if(n==='cm')showCM();else showScan();return}
+  if(b=cl('[data-f]')){flt=b.dataset.f;lim=40;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));render();return}
+  if(b=cl('[data-s]')){const k=b.dataset.s;fav.has(k)?fav.delete(k):fav.add(k);LS.set('g2f_fav',[...fav]);b.classList.toggle('on');return}
+  if(b=cl('[data-p]')){const p=b.dataset.p;if(chk[p])delete chk[p];else chk[p]=now();LS.set('g2f_chk',chk);document.querySelectorAll(`[data-p="${CSS.escape(p)}"]`).forEach(x=>{x.classList.toggle('on',!!chk[p]);x.textContent=chk[p]?t('onS'):t('mark')});return}
+  if(b=cl('[data-add]')){addCart(b.dataset.add);return}
+  if(b=cl('[data-acok]')){const it=BYKEY.get(b.dataset.acok),q=parseFloat(document.getElementById('aqty').value)||1;CARTS.cur=document.getElementById('acart').value;const c=cart(),ex=c.items.find(x=>x.key===it.key);
+    if(ex)ex.qty=q;else c.items.push(cartItem(it,q));saveCarts();closeSheet();toast(t('added')+' '+c.name);render();return}
+  if(b=cl('[data-cs]')){CARTS.cur=b.dataset.cs;saveCarts();showCart();render();return}
+  if(cl('[data-cnew]')){const n=CARTS.list.length+1,id='c'+Date.now();CARTS.list.push({id,name:t('cart')+' '+n,items:[]});CARTS.cur=id;saveCarts();showCart();setTimeout(()=>{const x=document.getElementById('cname');x&&x.select()},50);render();return}
+  if(b=cl('[data-crm]')){cart().items.splice(+b.dataset.crm,1);saveCarts();showCart();render();return}
+  if(cl('[data-cdel]')){const c=cart();if(T.dataset.sure!=='1'){T.dataset.sure='1';T.textContent='❗ '+t('delC')+' ?';return}
+    CARTS.list=CARTS.list.filter(x=>x.id!==c.id);if(!CARTS.list.length)CARTS.list=[{id:'c1',name:t('cart')+' 1',items:[]}];CARTS.cur=CARTS.list[0].id;saveCarts();showCart();render();return}
+  if(cl('[data-csend]')){toMax(cartText(cart()));return}
+  if(cl('[data-ccopy]')){copyT(cartText(cart()));return}
+  if(b=cl('[data-cm]')){cmForm(b.dataset.cm);return}
+  if(b=cl('[data-cat]')){draft.cat=b.dataset.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('on',x===b));return}
+  if(cl('[data-cph]')){document.getElementById('cph').click();return}
+  if(b=cl('[data-csave]')){if(!draft.cat){toast(t('pickCat'));return}const it=BYKEY.get(draft.key);ME=document.getElementById('cme').value.trim();LS.set('g2f_me',ME);
+    const c={key:it.key,id:it.id,ti:it.ti,dw:it.r?it.r[1]:'',ru:it.r?it.r[5]:it.e[3],en:it.r?it.r[6]:it.e[9],unit:unitOf(it),cat:draft.cat,qty:document.getElementById('cqty').value,note:document.getElementById('cnote').value.trim(),img:draft.img,t:now(),sent:false};
+    CM.push(c);saveCM();closeSheet();render();
+    if(b.dataset.csave==='1'){const ok=await toMax(cmText([c]),c.img);if(ok){c.sent=true;saveCM();render()}}return}
+  if(b=cl('[data-c1]')){const c=CM[+b.dataset.c1];const ok=await toMax(cmText([c]),c.img);if(ok){c.sent=true;saveCM();showCM();render()}return}
+  if(b=cl('[data-cd]')){CM.splice(+b.dataset.cd,1);saveCM();showCM();render();return}
+  if(cl('[data-cds]')){CM=CM.filter(c=>!c.sent);saveCM();showCM();render();return}
+  if(cl('[data-call]')){const un=CM.filter(c=>!c.sent);const ok=await toMax(cmText(un),un.flatMap(c=>c.img||[]).slice(0,10));if(ok){un.forEach(c=>c.sent=true);saveCM();showCM();render()}return}
+  if(cl('[data-ccp]')){copyT(cmText(CM));return}
+  if(cl('[data-shot]')){document.getElementById('cam').click();return}
+  if(b=cl('[data-go]')){closeSheet();setQ(b.dataset.go,true);return}
+  if(b=cl('[data-r]')){setQ(b.dataset.r);return}
+  if(T.id==='more'){lim+=40;render();return}
+  if(T.id==='exp'){exportChecks();return}
+  if(T.id==='rep'){siteReport();return}
+  if(b=cl('.det .row')){b.classList.toggle('full');return}
+  const c=cl('.card');if(c&&!cl('button'))c.classList.toggle('open');
 });
-document.addEventListener('change',e=>{if(e.target.id==='ti'){ttl=e.target.value;lim=40;render()}});
+document.addEventListener('change',e=>{
+  if(e.target.id==='ti'){ttl=e.target.value;lim=40;render()}
+  if(e.target.id==='cname'){cart().name=e.target.value.trim()||cart().name;saveCarts();showCart()}
+  if(e.target.dataset.cq!=null){cart().items[+e.target.dataset.cq].qty=parseFloat(e.target.value)||0;saveCarts()}
+});
 function exportChecks(){
-  const ks=Object.keys(chk);if(!ks.length){alertBox('No site checks yet.');return}
-  const lines=['G2 material – marked on site','Packing list;Ident;Description;Marked']; const byPl={};
+  const ks=Object.keys(chk);if(!ks.length){toast(t('noCm'));return}
+  const lines=['G2 — на площадке / on site / sahada — '+now(),'PL;Ident;RU;Marked'],byPl={};
   ITEMS.forEach(it=>(it.pl||(it.e?[it.e]:[])).forEach(p=>{if(chk[p[1]]&&!byPl[p[1]])byPl[p[1]]=[it.id,p[3]]}));
   ks.forEach(p=>lines.push([p,(byPl[p]||['',''])[0],(byPl[p]||['',''])[1],chk[p]].join(';')));
-  const txt=lines.join('\n');
-  if(navigator.share){navigator.share({title:'G2 site checks',text:txt}).catch(()=>{})}
-  else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>alertBox('Copied – paste it in MAX / WhatsApp.'),()=>alertBox(txt))}
-  else alertBox(txt);
+  toMax(lines.join('\n'));
 }
-function alertBox(t){const o=document.getElementById('out');o.insertAdjacentHTML('afterbegin',`<div class="row" style="background:#fff">${esc(t).replace(/\n/g,'<br>')}</div>`)}
+lang();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 load();
 </script>
