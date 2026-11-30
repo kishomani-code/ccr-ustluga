@@ -263,13 +263,15 @@ function card(it){
   <div class="det">${r[18]?`<div class="mt"><b>${t('dSt')}:</b> ${esc(r[18])}</div>`:''}${r[15]?`<div class="mt"><b>${t('dSh')}:</b> ${esc(r[15])} ${esc(r[16])}</div>`:''}
   ${r[23]?`<h4>${t('dCl')}</h4><div class="mt">${esc(r[23]).replace(/\n/g,'<br>')}</div>`:''}
   ${r[17]?`<div class="mt"><b>IWP:</b> ${esc(r[17])}</div>`:''}
-  <h4>${t('dMr')} (${it.mr.length})</h4>${it.mr.length?mrSort(it.mr).map(m=>{const g=mrG(m[6]);return `<div class="row mr-${g}"><div class="rt"><span><b>${esc(m[0])}</b> · ${esc(m[1])}</span><span class="mb mb-${g}">${esc(mrL(m[6]))}</span></div><div>${esc(m[3])} · ${f(m[4])} ${esc(m[5])} · ${esc(m[2])}</div></div>`}).join(''):`<div class="mt">${t('noMr')}</div>`}
+  <h4>${t('dMr')} (${mrSort(it.mr).length})</h4>${it.mr.length?mrSort(it.mr).map(m=>{const g=mrG(m[6]);return `<div class="row mr-${g}"><div class="rt"><span><b>${esc(m[0])}</b> · ${esc(m[1])}</span><span class="mb mb-${g}">${esc(mrL(m[6]))}</span></div><div>${esc(m[3])} · ${f(m[4])} ${esc(m[5])} · ${esc(m[2])}</div></div>`}).join(''):`<div class="mt">${t('noMr')}</div>`}
   <h4>${t('dPl')} (${it.pl.length})</h4>${it.pl.length?it.pl.map(plRow).join(''):`<div class="mt">${t('noPl')}</div>`}</div></div>`;
 }
 // MRF order: reserved (green) first, then sent / waiting, taken last (grey)
 const mrG=st=>st==='open'||st==='approved'?'res':st==='taken'?'tk':'wt';
 const MRO={res:0,wt:1,tk:2};
-const mrSort=a=>a.slice().sort((x,y)=>MRO[mrG(x[6])]-MRO[mrG(y[6])]);
+const mrSort=a=>{const M=new Map();a.forEach(m=>{const k=m[0]+'|'+m[3],o=M.get(k);   // same MRF + PL from register and our sheet = one row
+  if(!o){M.set(k,m.slice());return}if(m[6]==='taken'||o[6]==='taken')o[6]='taken';else if(m[6]==='approved'||o[6]==='approved')o[6]='approved';});
+  return [...M.values()].sort((x,y)=>MRO[mrG(x[6])]-MRO[mrG(y[6])])};
 const MRS={open:['Reserved – collect','Резерв – забрать','Rezerve – teslim al'],approved:['Approved – reserved','Утверждено – резерв','Onaylandı – rezerve'],taken:['Taken','Получено','Alındı'],submitted:['Sent – waiting','Отправлено – ждём','Gönderildi – bekliyor'],gazprom:['Waiting Gazprom','Ждём Газпром','Gazprom bekleniyor'],'not sent':['Not sent yet','Ещё не отправлено','Henüz gönderilmedi']};
 const mrL=st=>(MRS[st]||[st,st,st])[LG];
 function starB(it){return `<button class="star${fav.has(it.key)?' on':''}" data-s="${esc(it.key)}" aria-label="Favourite">★</button>`}
