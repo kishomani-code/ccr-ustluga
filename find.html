@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1F3864">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>G2 Material Search</title>
+<style>
+@font-face{font-family:Inter;src:url(fonts/inter-regular.woff) format('woff');font-weight:400}
+@font-face{font-family:Inter;src:url(fonts/inter-semibold.woff) format('woff');font-weight:600}
+@font-face{font-family:Inter;src:url(fonts/inter-bold.woff) format('woff');font-weight:700}
+:root{--navy:#1F3864;--bg:#f3f5f9;--card:#fff;--fg:#1b2230;--mut:#667085;--line:#e3e7ee;--chip:#e8edf6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px))}
+header h1{margin:0;font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+header h1 a{color:#fff;text-decoration:none;font-size:20px;line-height:1}
+header .src{font-size:11px;opacity:.8;margin-top:2px}
+.sbox{position:relative;margin-top:10px}
+.sbox input{width:100%;font:16px Inter,system-ui,sans-serif;padding:12px 40px 12px 14px;border:0;border-radius:24px;outline:none;color:var(--fg);background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.sbox .x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:22px;color:#98a2b3;padding:4px 8px}
+.sug{position:absolute;left:0;right:0;top:48px;background:#fff;color:var(--fg);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.22);overflow:hidden;display:none;max-height:60vh;overflow-y:auto}
+.sug div{padding:9px 14px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer}
+.sug div b{font-weight:600}
+.sug div small{color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sug div.on,.sug div:active{background:#eef3ff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px max(14px,env(safe-area-inset-right,0px)) 4px max(14px,env(safe-area-inset-left,0px));scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:16px;padding:6px 11px;font-size:12px;font-weight:600;color:var(--fg)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+select.chip{appearance:none;-webkit-appearance:none}
+main{padding:4px max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 30px) max(14px,env(safe-area-inset-left,0px))}
+.info{color:var(--mut);font-size:12px;margin:6px 2px}
+.card{background:var(--card);border-radius:12px;padding:11px 12px;margin:8px 0;box-shadow:0 1px 3px rgba(16,24,40,.08);border-left:5px solid #ccc}
+.card .t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.card .id{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.card .ds{font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.card .en{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.card .mt{font-size:11.5px;color:var(--mut);margin-top:4px;overflow-wrap:anywhere}
+.st{display:inline-block;margin-top:6px;padding:3px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.q{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}
+.q div{background:#f6f8fb;border-radius:8px;padding:4px 6px;text-align:center}
+.q b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.q span{font-size:10.5px;color:var(--mut)}
+.star{border:0;background:none;font-size:20px;color:#c7ccd6;padding:0 2px}
+.star.on{color:#f5a623}
+.det{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px;display:none}
+.card.open .det{display:block}
+.det h4{margin:8px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--navy)}
+.row{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:4px 0;font-size:12.5px}
+.row .en{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row.full .en{-webkit-line-clamp:unset}
+.row .pl{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.row .rt{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.tick{border:1px solid var(--line);border-radius:14px;background:#fff;padding:4px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.tick.on{background:#12b76a;border-color:#12b76a;color:#fff}
+.more{display:block;width:100%;margin:10px 0;padding:10px;border:0;border-radius:10px;background:var(--chip);font-weight:600;color:var(--navy)}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.bar button{border:0;border-radius:16px;padding:7px 12px;font-size:12px;font-weight:600;background:var(--chip);color:var(--navy)}
+.rec{display:flex;gap:6px;flex-wrap:wrap}
+.rec button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:5px 10px;font-size:12px}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.c-rec{border-left-color:#12b76a}.b-rec{background:#d1fadf;color:#05603a}
+.c-res{border-left-color:#32d583}.b-res{background:#e3fbe9;color:#05603a}
+.c-our{border-left-color:#2e90fa}.b-our{background:#d1e9ff;color:#175cd3}
+.c-new{border-left-color:#fdb022}.b-new{background:#fef0c7;color:#93370d}
+.c-free{border-left-color:#f79009}.b-free{background:#fef0c7;color:#93370d}
+.c-part{border-left-color:#f97066}.b-part{background:#fee4e2;color:#b42318}
+.c-short{border-left-color:#d92d20}.b-short{background:#fee4e2;color:#b42318}
+.c-clm{border-left-color:#ef6820}.b-clm{background:#fde6d7;color:#b93815}
+.c-chk,.c-cab,.c-nn,.c-eq{border-left-color:#98a2b3}.b-chk,.b-cab,.b-nn,.b-eq{background:#eaecf0;color:#344054}
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="index.html#/g2" aria-label="Back">‹</a> G2 Material search · Поиск материалов</h1>
+  <div class="src" id="src">Loading…</div>
+  <div class="sbox">
+    <input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ident, words, packing list, MRF, tag… / идент, слова, GMR…">
+    <button class="x" id="clr" aria-label="Clear">×</button>
+    <div class="sug" id="sug"></div>
+  </div>
+</header>
+<div class="chips" id="chips"></div>
+<main id="out"><div class="empty">Loading data…</div></main>
+<script>
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ST={rec:'Received ✅',res:'Reserved – collect 🟢',our:'On our MRF 🔵',new:'New MRF ready 🟡',free:'Free stock – MRF possible 🟡',part:'Part free · rest CTQ 🟠',short:'Short → CTQ 🔴',clm:'Claim – other company 🟠',chk:'Check by hand (unit / data)',cab:'Cable – drum follow-up',nn:'Not needed',eq:'Tagged equipment'};
+const FIL=[['all','All / Все'],['rec','Received'],['res','Collect'],['our','On MRF'],['free','Free stock'],['short','Short / CTQ'],['clm','Claim'],['eq','Equipment'],['fav','★']];
+const CY={'а':'a','в':'b','е':'e','ё':'e','к':'k','м':'m','н':'h','о':'o','р':'p','с':'c','т':'t','у':'y','х':'x'};
+const norm=t=>String(t||'').toLowerCase().replace(/[авеёкмнорстух]/g,c=>CY[c]).replace(/[\s\-–_/.,;:()"'«»№#]+/g,'');
+let D=null,ITEMS=[],flt='all',ttl='',lim=40,fav=new Set(LS.get('g2f_fav',[])),chk=LS.get('g2f_chk',{}),recent=LS.get('g2f_rec',[]);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f=v=>v==null||v===''?'–':v;
+function load(){fetch('find.json').then(r=>r.json()).then(d=>{D=d;build();}).catch(()=>{document.getElementById('out').innerHTML='<div class="empty">No data – open once with internet.</div>'});}
+function build(){
+  document.getElementById('src').textContent='Data '+D.v+' · '+(D.src.fu||'')+' · '+D.src.wh;
+  ITEMS=D.it.map((r,i)=>{const pl=D.pl[r[3]]||[],mr=D.mr[r[3]]||[];
+    const blob=[r[0],r[1],r[3],r[4],r[5],r[6],r[16],r[17],r[24],pl.map(p=>p[1]+' '+p[2]+' '+p[3]).join(' '),mr.map(m=>m[0]+' '+m[3]).join(' ')].join(' ');
+    return {k:'i'+i,r,pl,mr,c:r[19],ti:r[0],id:r[3],b:norm(blob),w:blob.toLowerCase()};});
+  D.eq.forEach((e,i)=>{const blob=[e[1],e[2],e[3],e[9]].join(' ');ITEMS.push({k:'e'+i,e,c:'eq',ti:(e[2].match(/G2-[A-Z0-9]+/)||[''])[0],id:e[2],b:norm(blob),w:blob.toLowerCase()});});
+  const tis=[...new Set(D.it.map(r=>r[0]))].sort();
+  document.getElementById('chips').innerHTML=FIL.map(([k,l])=>`<button class="chip${k===flt?' on':''}" data-f="${k}">${l}</button>`).join('')+
+    `<select class="chip" id="ti"><option value="">All titles</option>${tis.map(t=>`<option>${t}</option>`).join('')}</select>`;
+  render();
+}
+function match(it,toks){for(const t of toks){if(!it.b.includes(t))return false}return true}
+function lev1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
+function near(it,t){const ids=[it.id].concat(it.pl?it.pl.map(p=>p[1]):[]);return ids.some(x=>lev1(norm(x),t))}
+function dels(t){const o=[];for(let i=0;i<t.length;i++)o.push(t.slice(0,i)+t.slice(i+1));return o}
+function search(q){
+  const raw=q.trim().split(/\s+/).filter(Boolean),toks=raw.map(norm).filter(Boolean);
+  let L=ITEMS.filter(it=>(flt==='all'||(flt==='fav'?fav.has(it.k):flt==='free'?(it.c==='free'||it.c==='part'||it.c==='new'):flt==='our'?(it.c==='our'||it.c==='new'):it.c===flt))&&(!ttl||it.ti===ttl));
+  if(!toks.length)return {L,fz:false};
+  let R=L.filter(it=>match(it,toks)),fz=false;
+  if(!R.length){fz=true;R=L.filter(it=>toks.every(t=>it.b.includes(t)||(t.length>=5&&(dels(t).some(d=>it.b.includes(d))||near(it,t)))));}
+  const t0=toks[0],sc=it=>{const n=norm(it.id);return n===t0?3:n.startsWith(t0)?2:(fz&&lev1(n,t0))?2:0};R.sort((a,b)=>sc(b)-sc(a));
+  return {L:R,fz};
+}
+function card(it){
+  if(it.e){const e=it.e;return `<div class="card c-eq" data-k="${it.k}"><div class="t"><div><div class="id">${esc(e[2])}</div><div class="ds">${esc(e[3])}</div><div class="en">${esc(e[9])}</div></div>${starB(it)}</div>
+    <span class="st b-eq">${ST.eq} · ${esc(e[0])}</span><div class="q"><div><b>${f(e[5])}</b><span>Received qty</span></div><div><b>${f(e[6])}</b><span>Stock</span></div><div><b>${f(e[8])}</b><span>Free</span></div></div>
+    <div class="det"><h4>Packing list</h4>${plRow(e)}</div></div>`}
+  const r=it.r;
+  return `<div class="card c-${it.c}" data-k="${it.k}"><div class="t"><div><div class="id">${esc(r[3])}</div><div class="ds">${esc(r[5])}</div>${r[6]?`<div class="en">${esc(r[6])}</div>`:''}</div>${starB(it)}</div>
+  <div class="mt">${esc(r[0])} · ${esc(r[1])} ${esc(r[2])}${r[4]?' · '+esc(r[4]):''}</div>
+  <span class="st b-${it.c}">${ST[it.c]||esc(r[18])}</span>
+  <div class="q"><div><b>${f(r[8])}</b><span>Drawing ${esc(r[7])}</span></div><div><b>${f(r[9])}</b><span>Taken</span></div><div><b>${f(r[10])}</b><span>Reserved</span></div>
+  <div><b>${f(r[11])}</b><span>On our MRF</span></div><div><b>${f(r[12])}</b><span>Still needed</span></div><div><b>${f(r[13])}</b><span>Free stock</span></div></div>
+  <div class="det">${r[18]?`<div class="mt"><b>Status:</b> ${esc(r[18])}</div>`:''}${r[15]?`<div class="mt"><b>Short → CTQ:</b> ${esc(r[15])} ${esc(r[16])}</div>`:''}
+  ${r[23]?`<h4>Claim</h4><div class="mt">${esc(r[23]).replace(/\n/g,'<br>')}</div>`:''}
+  ${r[17]?`<div class="mt"><b>IWP:</b> ${esc(r[17])}</div>`:''}
+  <h4>MRFs (${it.mr.length})</h4>${it.mr.length?it.mr.map(m=>`<div class="row"><div class="rt"><span><b>${esc(m[0])}</b> · ${esc(m[1])}</span><span>${esc(m[6])}</span></div><div>${esc(m[3])} · ${f(m[4])} ${esc(m[5])} · ${esc(m[2])}</div></div>`).join(''):'<div class="mt">No MRF yet</div>'}
+  <h4>Packing lists in warehouse (${it.pl.length})</h4>${it.pl.length?it.pl.map(plRow).join(''):'<div class="mt">None in the warehouse lists</div>'}</div></div>`;
+}
+function starB(it){return `<button class="star${fav.has(it.k)?' on':''}" data-s="${it.k}" aria-label="Favourite">★</button>`}
+function plRow(p){const on=!!chk[p[1]];return `<div class="row"><div class="rt"><span class="pl">${esc(p[1])}</span><button class="tick${on?' on':''}" data-p="${esc(p[1])}">${on?'✓ On site':'Mark on site'}</button></div>
+  <div>${esc(p[0])} · ${esc(!p[2]||p[2]==='n/a'?'General':p[2])} · received ${f(p[5])} ${esc(p[4])} · stock ${f(p[6])} · reserved ${f(p[7])} · <b>free ${f(p[8])}</b></div><div class="en">${esc(p[3])}</div></div>`}
+function render(){
+  if(!D)return;const q=document.getElementById('q').value,{L,fz}=search(q),o=document.getElementById('out');
+  let h='';
+  if(!q.trim()&&flt==='all'&&!ttl){
+    h+=`<div class="info">Type an ident, a word (RU / EN), DKC code, packing list (GMR…), MRF No, tag or drawing. Results come as you type.</div>`;
+    if(recent.length)h+=`<div class="info">Recent</div><div class="rec">${recent.map(r=>`<button data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>`;
+    h+=`<div class="bar"><button id="exp">Export my site checks (${Object.keys(chk).length})</button></div>`;
+    const c={};ITEMS.forEach(i=>c[i.c]=(c[i.c]||0)+1);h+=`<div class="info">${ITEMS.length} items · ${Object.entries(c).map(([k,v])=>(ST[k]||k).replace(/[^\w\s–\/·-]/g,'').trim()+' '+v).join(' · ')}</div>`;
+    o.innerHTML=h;return;}
+  h+=`<div class="info">${L.length} result${L.length===1?'':'s'}${fz?' (close matches)':''}</div>`;
+  h+=L.slice(0,lim).map(card).join('');
+  if(L.length>lim)h+=`<button class="more" id="more">Show more (${L.length-lim})</button>`;
+  if(!L.length)h+='<div class="empty">Nothing found. Try fewer letters or another word.</div>';
+  o.innerHTML=h;
+}
+function sug(){
+  const q=document.getElementById('q').value,s=document.getElementById('sug');
+  if(q.trim().length<2||!D){s.style.display='none';return}
+  const {L}=search(q),seen=new Set(),out=[];
+  for(const it of L){const key=it.id+(it.r?it.r[5]:it.e[3]);if(seen.has(key))continue;seen.add(key);out.push(it);if(out.length>=8)break}
+  s.innerHTML=out.map(it=>`<div data-id="${esc(it.id)}"><b>${esc(it.id)}</b> <span class="st b-${it.c}" style="margin:0;padding:0 6px;font-size:10.5px">${(ST[it.c]||'').replace(/ [^ ]*$/,'')}</span><small>${esc(it.r?it.r[5]:it.e[3])}</small></div>`).join('');
+  s.style.display=out.length?'block':'none';
+}
+function remember(q){q=q.trim();if(q.length<2)return;recent=[q,...recent.filter(x=>x!==q)].slice(0,8);LS.set('g2f_rec',recent)}
+const qi=document.getElementById('q');let tmr;
+qi.addEventListener('input',()=>{lim=40;clearTimeout(tmr);tmr=setTimeout(()=>{sug();render()},120)});
+qi.addEventListener('keydown',e=>{if(e.key==='Enter'){document.getElementById('sug').style.display='none';remember(qi.value);qi.blur();render()}});
+document.getElementById('clr').onclick=()=>{qi.value='';document.getElementById('sug').style.display='none';render();qi.focus()};
+document.getElementById('sug').addEventListener('click',e=>{const d=e.target.closest('[data-id]');if(!d)return;qi.value=d.dataset.id;remember(qi.value);document.getElementById('sug').style.display='none';render();const c=document.querySelector('.card');if(c)c.classList.add('open')});
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.sbox'))document.getElementById('sug').style.display='none';
+  const ch=e.target.closest('[data-f]');if(ch){flt=ch.dataset.f;lim=40;document.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',b===ch));render();return}
+  const st=e.target.closest('[data-s]');if(st){const k=st.dataset.s;fav.has(k)?fav.delete(k):fav.add(k);LS.set('g2f_fav',[...fav]);st.classList.toggle('on');return}
+  const tk=e.target.closest('[data-p]');if(tk){const p=tk.dataset.p;if(chk[p])delete chk[p];else chk[p]=new Date().toISOString().slice(0,16).replace('T',' ');LS.set('g2f_chk',chk);document.querySelectorAll(`[data-p="${CSS.escape(p)}"]`).forEach(b=>{b.classList.toggle('on',!!chk[p]);b.textContent=chk[p]?'✓ On site':'Mark on site'});return}
+  const rc=e.target.closest('[data-r]');if(rc){qi.value=rc.dataset.r;render();return}
+  if(e.target.id==='more'){lim+=40;render();return}
+  if(e.target.id==='exp'){exportChecks();return}
+  const rw=e.target.closest('.det .row');if(rw){rw.classList.toggle('full');return}
+  const c=e.target.closest('.card');if(c&&!e.target.closest('button'))c.classList.toggle('open');
+});
+document.addEventListener('change',e=>{if(e.target.id==='ti'){ttl=e.target.value;lim=40;render()}});
+function exportChecks(){
+  const ks=Object.keys(chk);if(!ks.length){alertBox('No site checks yet.');return}
+  const lines=['G2 material – marked on site','Packing list;Ident;Description;Marked']; const byPl={};
+  ITEMS.forEach(it=>(it.pl||(it.e?[it.e]:[])).forEach(p=>{if(chk[p[1]]&&!byPl[p[1]])byPl[p[1]]=[it.id,p[3]]}));
+  ks.forEach(p=>lines.push([p,(byPl[p]||['',''])[0],(byPl[p]||['',''])[1],chk[p]].join(';')));
+  const txt=lines.join('\n');
+  if(navigator.share){navigator.share({title:'G2 site checks',text:txt}).catch(()=>{})}
+  else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(()=>alertBox('Copied – paste it in MAX / WhatsApp.'),()=>alertBox(txt))}
+  else alertBox(txt);
+}
+function alertBox(t){const o=document.getElementById('out');o.insertAdjacentHTML('afterbegin',`<div class="row" style="background:#fff">${esc(t).replace(/\n/g,'<br>')}</div>`)}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+load();
+</script>
+</body>
+</html>
