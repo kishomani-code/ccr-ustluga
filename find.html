@@ -80,6 +80,8 @@ main{padding:4px max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-ins
 .ht{display:block;text-align:left;border:0;border-left:5px solid var(--navy);background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 1px 3px rgba(16,24,40,.08);font:inherit;color:var(--fg);text-decoration:none;min-width:0}
 .ht b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
 .ht span{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.mr-res{background:#e3fbe9;border-color:#6ce9a6}.mr-wt{background:#eff8ff;border-color:#b2ddff}.mr-tk{background:#f2f4f7;border-color:#e3e7ee;color:#667085}
+.mb{font-size:11px;font-weight:700;border-radius:8px;padding:1px 7px;white-space:nowrap}.mb-res{background:#12b76a;color:#fff}.mb-wt{background:#2e90fa;color:#fff}.mb-tk{background:#98a2b3;color:#fff}
 .empty{text-align:center;color:var(--mut);padding:30px 10px}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:25;background:#fff;border-top:1px solid var(--line);display:flex;padding:4px max(6px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 4px) max(6px,env(safe-area-inset-left,0px))}
 nav button{flex:1;border:0;background:none;font:600 11px Inter,sans-serif;color:var(--navy);padding:6px 2px;position:relative}
@@ -261,9 +263,15 @@ function card(it){
   <div class="det">${r[18]?`<div class="mt"><b>${t('dSt')}:</b> ${esc(r[18])}</div>`:''}${r[15]?`<div class="mt"><b>${t('dSh')}:</b> ${esc(r[15])} ${esc(r[16])}</div>`:''}
   ${r[23]?`<h4>${t('dCl')}</h4><div class="mt">${esc(r[23]).replace(/\n/g,'<br>')}</div>`:''}
   ${r[17]?`<div class="mt"><b>IWP:</b> ${esc(r[17])}</div>`:''}
-  <h4>${t('dMr')} (${it.mr.length})</h4>${it.mr.length?it.mr.map(m=>`<div class="row"><div class="rt"><span><b>${esc(m[0])}</b> · ${esc(m[1])}</span><span>${esc(m[6])}</span></div><div>${esc(m[3])} · ${f(m[4])} ${esc(m[5])} · ${esc(m[2])}</div></div>`).join(''):`<div class="mt">${t('noMr')}</div>`}
+  <h4>${t('dMr')} (${it.mr.length})</h4>${it.mr.length?mrSort(it.mr).map(m=>{const g=mrG(m[6]);return `<div class="row mr-${g}"><div class="rt"><span><b>${esc(m[0])}</b> · ${esc(m[1])}</span><span class="mb mb-${g}">${esc(mrL(m[6]))}</span></div><div>${esc(m[3])} · ${f(m[4])} ${esc(m[5])} · ${esc(m[2])}</div></div>`}).join(''):`<div class="mt">${t('noMr')}</div>`}
   <h4>${t('dPl')} (${it.pl.length})</h4>${it.pl.length?it.pl.map(plRow).join(''):`<div class="mt">${t('noPl')}</div>`}</div></div>`;
 }
+// MRF order: reserved (green) first, then sent / waiting, taken last (grey)
+const mrG=st=>st==='open'||st==='approved'?'res':st==='taken'?'tk':'wt';
+const MRO={res:0,wt:1,tk:2};
+const mrSort=a=>a.slice().sort((x,y)=>MRO[mrG(x[6])]-MRO[mrG(y[6])]);
+const MRS={open:['Reserved – collect','Резерв – забрать','Rezerve – teslim al'],approved:['Approved – reserved','Утверждено – резерв','Onaylandı – rezerve'],taken:['Taken','Получено','Alındı'],submitted:['Sent – waiting','Отправлено – ждём','Gönderildi – bekliyor'],gazprom:['Waiting Gazprom','Ждём Газпром','Gazprom bekleniyor'],'not sent':['Not sent yet','Ещё не отправлено','Henüz gönderilmedi']};
+const mrL=st=>(MRS[st]||[st,st,st])[LG];
 function starB(it){return `<button class="star${fav.has(it.key)?' on':''}" data-s="${esc(it.key)}" aria-label="Favourite">★</button>`}
 function plRow(p){const on=!!chk[p[1]];return `<div class="row"><div class="rt"><span class="pl">${esc(p[1])}</span><button class="tick${on?' on':''}" data-p="${esc(p[1])}">${on?t('onS'):t('mark')}</button></div>
   <div>${esc(p[0])} · ${esc(!p[2]||p[2]==='n/a'?t('gen'):p[2])} · ${t('rcv')} ${f(p[5])} ${esc(p[4])} · ${t('stk')} ${f(p[6])} · ${t('rsv')} ${f(p[7])} · <b>${t('fre')} ${f(p[8])}</b></div><div class="en">${esc(p[3])}</div></div>`}
