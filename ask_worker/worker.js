@@ -1,3 +1,4 @@
+// G2 Crew Ask server v2.4 – deployed by Cloudflare Workers Builds from GitHub (ask_worker/)
 // G2 Crew Ask worker v2.2 (01.12.2026) – free AI model fallback list
 // G2 Crew Ask – Cloudflare Worker (server part), v2 01.12.2026
 // One file for both modes:
