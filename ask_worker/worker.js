@@ -1,4 +1,4 @@
-// G2 Crew Ask server v2.4 – deployed by Cloudflare Workers Builds from GitHub (ask_worker/)
+// G2 Crew Ask server v2.5 (translations by Llama 70B) – deployed by Cloudflare Workers Builds from GitHub (ask_worker/)
 // G2 Crew Ask worker v2.2 (01.12.2026) – free AI model fallback list
 // G2 Crew Ask – Cloudflare Worker (server part), v2 01.12.2026
 // One file for both modes:
@@ -89,6 +89,11 @@ Return ONLY a JSON array of objects {"i":<same i>,"q":"<question translated>","a
 // ---------- free Workers AI ----------
 function protect(t){ const keep=[]; const s=t.replace(/(GMR\d+\/[\d\-]+|GER\d+\/[\d\-]+|MRF-[A-Z0-9\-]+|[A-Z]{4,5}\d{5,6}|G\d-[A-Z]\d{4}[A-Z0-9]*|\d+(?:[.,]\d+)?)/g, m=>{keep.push(m); return '[['+(keep.length-1)+']]';}); return [s,keep]; }
 const restore = (s,keep) => s.replace(/\[\[\s*(\d+)\s*\]\]/g,(m,i)=>keep[+i] ?? m);
+async function trLlm(env, text, from, to){
+  if(!text || from===to || !env.AI) return text;
+  try{ const r=await llm(env,[{role:'system',content:'Translate the user text from '+LANGS[from]+' to '+LANGS[to]+' for construction site workers. Keep idents, packing list numbers (GMR…), MRF numbers, tags, units and numbers exactly. Return ONLY the translation.'},{role:'user',content:text}],600);
+    const t=clean(r.text,2000).replace(/^["“]|["”]$/g,''); return t||await trFree(env,text,from,to); }catch(e){ return await trFree(env,text,from,to); }
+}
 async function trFree(env, text, from, to){
   if(!text || from===to || !env.AI) return text;
   try{ const [s,keep]=protect(text); let r=null;
@@ -117,6 +122,7 @@ Rules: copy idents, GMR packing lists, MRF numbers, quantities and units exactly
 
 // ---------- translation of the message list for one reader language ----------
 async function translateFor(env, list, lang){
+  for(const m of list) if(m.trv!==2){ m.tr={}; m.trv=2; }   // old small-model translations are redone once
   const need = list.filter(m => { const t=(m.tr||{})[lang]; return !t || t.q===undefined || (m.a && !t.a); });
   if(!need.length) return 0;
   if(env.ANTHROPIC_KEY && lang!=='en'){
@@ -126,11 +132,20 @@ async function translateFor(env, list, lang){
     need.forEach((m,i)=>{ const o=by.get(i)||{}; m.tr=m.tr||{};
       m.tr[lang]={q: m.lang===lang ? m.orig : (o.q||m.en), a: m.a ? (m.a.lang===lang ? m.a.orig : (o.a||m.a.en)) : ''}; });
   } else {
+    // free: Llama 70B translates the list in batches (JSON), small translator only as backup
+    const fu = m => m.a && m.a.eng==='Follow-up data';   // exact data answers: labels are translated on the page
+    const items = need.map((m,i)=>({i, q: m.lang===lang ? '' : m.en, a: (m.a && !fu(m)) ? (m.a.lang===lang ? '' : m.a.en) : ''})).filter(x=>x.q||x.a);
+    const by = new Map();
+    for(let k=0;k<items.length && k<40;k+=8){
+      const part=items.slice(k,k+8);
+      try{ const r=await llm(env,[{role:'system',content:TR_SYS},{role:'user',content:`Target language: ${LANGS[lang]}\n`+JSON.stringify(part)}],1800);
+        const j=String(r.text).match(/\[[\s\S]*\]/); if(j) for(const o of JSON.parse(j[0])) if(o&&o.i!==undefined) by.set(o.i,o); }catch(e){}
+    }
     let n=0;
-    for(const m of need){ m.tr=m.tr||{}; const t=m.tr[lang]||{};
-      if(t.q===undefined){ t.q = m.lang===lang ? m.orig : await trFree(env, m.en, 'en', lang); n++; }
-      if(m.a && !t.a){ t.a = m.a.lang===lang ? m.a.orig : await trFree(env, m.a.en, 'en', lang); n++; }
-      m.tr[lang]=t; if(n>25) break; }
+    for(const [i,m] of need.entries()){ const o=by.get(i)||{}; m.tr=m.tr||{}; const t=m.tr[lang]||{};
+      if(t.q===undefined){ t.q = m.lang===lang ? m.orig : (o.q || (n<10 ? (n++, await trFree(env, m.en, 'en', lang)) : m.en)); }
+      if(m.a && !t.a){ t.a = m.a.lang===lang ? m.a.orig : (fu(m) ? m.a.en : (o.a || (n<10 ? (n++, await trFree(env, m.a.en, 'en', lang)) : m.a.en))); }
+      m.tr[lang]=t; }
   }
   return need.length;
 }
@@ -172,7 +187,7 @@ export default {
         const m = {id: now.toString(36)+Math.random().toString(36).slice(2,6), no:'Q-'+String(seq).padStart(4,'0'), t:now, name, lang:ulang, orig:text, en:text, st:'waiting', tr:{}, src};
         const pre = clean(b.pre, 4000);
         if(pre){   // exact details found in our follow-up data – show them, no AI guess
-          m.en = env.ANTHROPIC_KEY ? text : await trFree(env, text, ulang, 'en');
+          m.en = env.ANTHROPIC_KEY ? text : await trLlm(env, text, ulang, 'en');
           m.a={by:'AI', eng:'Follow-up data', t:now, en:pre, orig:pre, lang:ulang, used:src.refs.slice(0,6)}; m.st='answered';
         } else if(env.ANTHROPIC_KEY){
           try{ const r = await claude(env, ASK_SYS, `Question from ${name} (chosen language: ${LANGS[ulang]}):\n${text}\n\nDATA:\n${ctx || '(no matching lines)'}`);
@@ -180,9 +195,9 @@ export default {
             if(r.answerable && r.a_en){ m.a={by:'AI', eng:'Claude', t:now, en:clean(r.a_en,2000), orig:clean(r.a_own,2000)||clean(r.a_en,2000), lang:m.lang, used:(Array.isArray(r.used)?r.used:[]).slice(0,10).map(x=>clean(x,80))}; m.st='answered'; }
           }catch(e){ m.err = String(e.message||e).slice(0,80); }
         } else if(!pre){
-          m.en = await trFree(env, text, ulang, 'en');
+          m.en = await trLlm(env, text, ulang, 'en');
           const ans = await answerFree(env, m.en, ctx);
-          if(ans){ const used = src.refs.filter(r=>ans.includes(String(r).split(' ')[0])); m.a={by:'AI', eng:'Workers AI', t:now, en:ans, orig:await trFree(env, ans, 'en', ulang), lang:ulang, used}; m.st='answered'; }
+          if(ans){ const used = src.refs.filter(r=>ans.includes(String(r).split(' ')[0])); m.a={by:'AI', eng:'Workers AI', t:now, en:ans, orig:await trLlm(env, ans, 'en', ulang), lang:ulang, used}; m.st='answered'; }
         }
         const a = await load(env); a.push(m); await save(env, a);
         await audit(env, {ev:'ask', id:m.id, no:m.no, name, st:m.st});
