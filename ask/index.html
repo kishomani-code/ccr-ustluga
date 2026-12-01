@@ -270,6 +270,7 @@ function cardsFor(text){
 async function loadData(){ if(data) return data;
   try{ data=await (await fetch('../find.json',{cache:'no-cache'})).json(); }catch(e){ data={it:[],pl:{},mr:{}}; }
   try{ data.K=((await (await fetch('know.json',{cache:'no-cache'})).json()).k)||[]; }catch(e){ data.K=[]; }
+  try{ data.HO=await (await fetch('../g2ho.json',{cache:'no-cache'})).json(); }catch(e){ data.HO=null; }
   try{ const m=await (await fetch('../mrfg2.json',{cache:'no-cache'})).json(); data.MR=m.M||[]; data.M=(m.M||[]).map(x=>({sheet:x.s,MRF:x.no,MRF_date:x.dt,status:x.st,answer:x.ans,answer_date:x.ad,note:x.cm,type:x.ty,title:x.to,drawing:x.sf,lines:(x.L||[]).length})); }catch(e){ data.M=[]; }
   status(); return data; }
 const F=['title','drawing','rev','ident','type','desc_ru','desc_en','unit','drawing_qty','taken','reserved_for_RHI','on_our_MRF','still_needed','free_stock','can_take_new_MRF','short_CTQ','CTQ_ref','note','status','status_code','old_MRF','reserved_MRF','our_MRF','reserved_by_others','iwp','desc_tr'];
@@ -371,6 +372,14 @@ function lookup(q){
       if(T2&&!ex.length) out.push(`No separate ${sy} ${T2.toLowerCase()} MRF for title ${tn}. ${sy} ${tn} MRFs in our follow-up: ${cand.length? cand.map(x=>x.s+' ('+(x.no||'no number')+' – '+st(x)+')').join('; '):'none'}.`);
       (ex.length?ex:cand).slice().sort((a,b)=>(a.L||[]).length-(b.L||[]).length).slice(0,4).forEach(full);
     }
+  }
+  // tags / access IDs / drums: MRF lines, priority cables, handover 20.12
+  const tg=[...new Set(U.match(/\bG\d-[A-Z0-9][A-Z0-9\-\/().]{6,}\b/g)||[])].concat((U.match(/\b\d{5,6}\b/g)||[])).slice(0,3);
+  for(const k of tg){ const has=x=>String(x||'').toUpperCase().includes(k), L2=[];
+    for(const x of R) for(const l of (x.L||[])) if(has(l[6])) L2.push(`${x.s} – ${x.no||'no MRF number yet'} – ${st(x)} – ${l[8]} ${l[9]||''} – ${l[2]}`);
+    if(L2.length&&L2.length<=10) det.push(`■ ${k} on MRF sheets:\n`+L2.join('\n'));
+    if(d.HO){ for(const r of d.HO.pc.filter(r=>has(r[1])).slice(0,3)) det.push(`■ Priority cable ${r[1]} (${r[0]}) – ${r[6]} m – ${r[4]==='C'?'completed':'remaining'}\nDrum: ${r[5]||'—'}\nStatus: ${r[14]}\nMRF: ${r[11]||'—'}\nIWP: ${r[9]}\nResponsible: ${r[7]} · site ${r[8]}`);
+      for(const r of d.HO.ho.filter(r=>has(r[7])||String(r[6])===k).slice(0,4)) det.push(`■ Handover 20.12 – ${r[7]} (${r[5]}${r[6]?', access ID '+r[6]:''})\nSubsystem: ${r[1]} ${r[2]||''} · ${r[3]||''}\nStatus: ${r[17]==='C'?'Completed':'Open – '+r[18]}${r[17]==='O'&&r[20]?'\nPlan: '+r[20]+' · '+(r[22]||'')+'–'+(r[23]||'')+' · '+(r[24]||'')+'\n'+(r[21]||''):''}`); }
   }
   // MRF number not in our follow-up (old / other MRF): lines from the client MRF register
   for(const mn of [...new Set(U.match(/MRF-[A-Z]+-[A-Z]+-\d{4,5}/g)||[])].slice(0,2)){

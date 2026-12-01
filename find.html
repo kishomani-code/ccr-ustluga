@@ -226,7 +226,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const f=v=>v==null||v===''?'–':v;
 const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())};
 function toast(m){const x=document.getElementById('toast');x.textContent=m;x.style.display='block';clearTimeout(x._t);x._t=setTimeout(()=>x.style.display='none',2600)}
-let MG=[];function load(){fetch('mrfg2.json',{cache:'no-cache'}).then(r=>r.json()).then(m=>{MG=m.M||[];if(D)render()}).catch(()=>{});fetch('find.json').then(r=>r.json()).then(d=>{D=d;build();const u=new URLSearchParams(location.search).get('q');if(u)setTimeout(()=>setQ(u,true),50);}).catch(()=>{document.getElementById('out').innerHTML='<div class="empty">'+t('nodata')+'</div>'});}
+let MG=[],HO=null;function load(){fetch('g2ho.json',{cache:'no-cache'}).then(r=>r.json()).then(h=>{HO=h;if(D)render()}).catch(()=>{});fetch('mrfg2.json',{cache:'no-cache'}).then(r=>r.json()).then(m=>{MG=m.M||[];if(D)render()}).catch(()=>{});fetch('find.json').then(r=>r.json()).then(d=>{D=d;build();const u=new URLSearchParams(location.search).get('q');if(u)setTimeout(()=>setQ(u,true),50);}).catch(()=>{document.getElementById('out').innerHTML='<div class="empty">'+t('nodata')+'</div>'});}
 // item helpers – key by title + ident so carts / comments survive data updates
 const keyOf=it=>it.ti+'|'+it.id;
 const dsOf=it=>it.r?((LG===2&&it.r[25])||(LG===0&&it.r[6])||it.r[5]):(it.e[3]);
@@ -368,6 +368,23 @@ function mrfBox(q){const U=String(q||'').toUpperCase().trim();if(U.length<4)retu
   if(!hit.length){const mn=(U.match(/MRF-[A-Z]+-[A-Z]+-\d{4,5}/)||[])[0];if(mn&&D&&D.mr){const R=[];for(const k in D.mr)for(const m of D.mr[k])if(m[0]===mn)R.push([k,m]);
     if(R.length)h=`<div class="card"><div class="id">🧾 ${esc(mn)}</div><div class="mt">client MRF register · ${esc(R[0][1][1])} · ${esc(R[0][1][2]||'')} · ${esc(R[0][1][7]||'')}</div><div class="det" style="display:block"><h4>${R.length} lines</h4>${R.map(([k,m])=>`<div class="row"><div class="rt"><span class="pl">${esc(k)}</span><span>${f(m[4])} ${esc(m[5])}</span></div><div>${esc(m[3])} · ${esc(mrL(m[6]))}</div></div>`).join('')}</div></div>`}}
   return h}
+// everything else the search can find: cable / equipment tags, subsystems, access IDs, packing lists on MRF lines, drawings
+function otherBox(q){const U=String(q||'').toUpperCase().trim();if(U.length<4)return '';
+  const has=x=>String(x||'').toUpperCase().includes(U);const h=[];
+  // MRF lines that carry this tag / ident / packing list
+  const ml=[];for(const x of MG)for(const l of (x.L||[]))if(has(l[6])||has(l[2])||has(l[4]))ml.push([x,l]);
+  if(ml.length&&ml.length<=60)h.push(`<div class="card"><div class="id">🧾 On MRF sheets (${ml.length})</div>${ml.slice(0,20).map(([x,l])=>`<div class="row"><div class="rt"><span class="pl">${esc(l[6])}</span><span>${f(l[8])} ${esc(l[9])}</span></div><div><b>${esc(x.s)}</b> · ${esc(x.no||'no MRF No yet')} · ${esc(String(x.st||'').split(' / ')[LG===1?1:0]||x.st)}</div><div>${esc(l[2])}</div></div>`).join('')}${ml.length>20?`<div class="mt">+${ml.length-20}</div>`:''}</div>`);
+  if(HO){
+    // priority cables (Alp 01.12): tag, drum packing list, subsystem
+    const pc=HO.pc.filter(r=>has(r[1])||has(r[5])||(U.length>=8&&has(r[0])));
+    if(pc.length&&pc.length<=40)h.push(`<div class="card"><div class="id">🔥 Priority cables (${pc.length})</div>${pc.slice(0,15).map(r=>`<div class="row"><div class="rt"><span class="pl">${esc(r[1])}</span><span>${f(r[6])} m · ${r[4]==='C'?'✅':'⏳'}</span></div><div>${esc(r[0])} · drum ${esc(r[5]||'—')}</div><div>${esc(r[14])}</div><div class="en">${esc(r[11]||'')}</div><div class="en">👷 ${esc(r[7])} · ${esc(r[8])}</div></div>`).join('')}</div>`);
+    // G0/G1 subsystem handover 20.12: tag, access ID, subsystem, drawing
+    const ho=HO.ho.filter(r=>has(r[7])||String(r[6])===U||(U.length>=8&&(has(r[1])||has(r[8]))));
+    if(ho.length&&ho.length<=60)h.push(`<div class="card"><div class="id">🏁 Handover 20.12 lines (${ho.length})</div>${ho.slice(0,15).map(r=>`<div class="row"><div class="rt"><span class="pl">${esc(r[7])}</span><span>${r[17]==='C'?'✅ done':'⏳ open'}</span></div><div>${esc(r[5])}${r[6]?' · ID '+r[6]:''} · ${esc(r[1])} (${esc(r[2]||'')})</div>${r[17]==='O'?`<div>➡ ${esc(r[18])}</div><div class="en">📅 ${esc(r[20]||'')} ${esc(r[22]||'')}–${esc(r[23]||'')} · ${esc(r[24]||'')}</div>`:''}</div>`).join('')}${ho.length>15?`<div class="mt">+${ho.length-15} – open the handover page in the app</div>`:''}</div>`);
+  }
+  // IWP lines in the G2 app (access ID, tag, IWP, drawing)
+  if(U.length>=5)h.push(`<a class="card" style="display:block;text-decoration:none" href="index.html#/g2/l/${encodeURIComponent('|||'+q.trim()+'||')}"><div class="id">📋 Search IWP lines for “${esc(q.trim())}” →</div><div class="mt">access ID · tag · drawing · IWP name – progress and material status</div></a>`);
+  return h.join('')}
 function render(){
   if(!D)return;const q=document.getElementById('q').value,{L,fz}=search(q),o=document.getElementById('out');
   let h='';
@@ -382,7 +399,7 @@ function render(){
     h+=`<h4 class="hh">${t('tiT')}</h4><div class="hg">${Object.keys(tc).sort().map(x=>`<button class="ht" data-ht="${esc(x)}"><b>${tc[x]}</b><span>${esc(x)}</span></button>`).join('')}</div>`;
     if(recent.length)h+=`<h4 class="hh">${t('recent')}</h4><div class="rec">${recent.map(r=>`<button data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>`;
     o.innerHTML=h;return;}
-  const mb=mrfBox(q);h+=mb+fActive()+`<div class="info">${L.length} ${t('res')}${fz?' ('+t('close')+')':''}</div>`;
+  const mb=mrfBox(q)+otherBox(q);h+=mb+fActive()+(L.length||!mb?`<div class="info">${L.length} ${t('res')}${fz?' ('+t('close')+')':''}</div>`:'');
   h+=L.slice(0,lim).map(card).join('');
   if(L.length>lim)h+=`<button class="more" id="more">${t('more')} (${L.length-lim})</button>`;
   if(!L.length&&!mb)h+=`<div class="empty">${t('none')}</div>`;
