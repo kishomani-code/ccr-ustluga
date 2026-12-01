@@ -155,7 +155,10 @@ document.addEventListener('click',async e=>{
 function alertBox(t){ $('hint').textContent=t; $('hint').style.color='#d92d20'; setTimeout(()=>{$('hint').style.color='';texts();},6000); }
 
 // ---- search the G2 data on the phone, send only the matching lines to the server
-async function loadData(){ if(data) return data; try{ data = await (await fetch('../find.json',{cache:'no-cache'})).json(); }catch(e){ data={it:[],pl:{},mr:{}}; } return data; }
+async function loadData(){ if(data) return data;
+  try{ data = await (await fetch('../find.json',{cache:'no-cache'})).json(); }catch(e){ data={it:[],pl:{},mr:{}}; }
+  try{ const m = await (await fetch('../mrfg2.json',{cache:'no-cache'})).json(); data.M = (m.M||[]).map(x=>({sheet:x.s,MRF:x.no,MRF_date:x.dt,status:x.st,answer:x.ans,answer_date:x.ad,note:x.cm,type:x.ty,title:x.to,drawing:x.sf,lines:(x.L||[]).length})); data.Mdate=m.date||''; }catch(e){ data.M=[]; }
+  return data; }
 const F = ['title','drawing','rev','ident','type','desc_ru','desc_en','unit','drawing_qty','taken','reserved_for_RHI','on_our_MRF','still_needed','free_stock','can_take_new_MRF','short_CTQ','CTQ_ref','note','status','status_code','old_MRF','reserved_MRF','our_MRF','reserved_by_others','iwp','desc_tr'];
 function context(q){
   const d=data; if(!d||!d.it) return '';
@@ -178,7 +181,18 @@ function context(q){
     out.push(JSON.stringify(o));
   }
   for(const c of codes){ if(d.pl[c]&&!top.some(r=>r[3]===c)) out.push(JSON.stringify({ident:c,packing_lists:d.pl[c].slice(0,8)})); }
-  return ('data date '+(d.v||'')+'\n'+out.join('\n')).slice(0,13500);
+  // our MRF sheets (follow-up MRF list): match MRF number, sheet number or title words
+  const mo=[]; const Qn=(Q.match(/\d{3,5}/g)||[]).map(x=>x.replace(/^0+/,''));
+  for(const m of (d.M||[])){
+    let s=0; const hay=(m.sheet+' '+m.MRF+' '+m.drawing+' '+m.title).toUpperCase();
+    for(const n of Qn) if(n.length>=3 && (String(m.MRF).replace(/\D/g,'').replace(/^0+/,'').endsWith(n) || hay.includes(n))) s+=10;
+    const sn=String(m.sheet).split(' ')[0]; if(new RegExp('(^|\\D)'+sn.replace(/[^\w]/g,'')+'(\\D|$)').test(Q) && /\d/.test(sn)) s+=4;
+    for(const w of words){ if(w.length>=4 && hay.includes(w.toUpperCase())) s+=2; }
+    if(s>=8) mo.push([s,m]);
+  }
+  mo.sort((a,b)=>b[0]-a[0]);
+  const mt=mo.slice(0,6).map(x=>'OUR MRF SHEET '+JSON.stringify(x[1]));
+  return ('data date '+(d.v||'')+'\n'+mt.join('\n')+'\n'+out.join('\n')).slice(0,13500);
 }
 $('go').onclick=async()=>{
   const v=$('tx').value.trim(); if(!v||busy) return;
