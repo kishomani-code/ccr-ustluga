@@ -61,7 +61,7 @@ textarea{resize:none;flex:1;min-height:44px;max-height:120px}
 </div></div>
 <script>
 // Server link (Cloudflare Worker). Paul: set once after deploy – or open this page with ?w=https://…workers.dev
-const DEFAULT_W = '';
+const DEFAULT_W = 'https://proud-paper-b708.kishomani.workers.dev';
 const LS = (k,v)=>{try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null}};
 const qp = new URLSearchParams(location.search);
 if(qp.get('w')) LS('ask_w', qp.get('w').replace(/\/$/,''));
