@@ -383,7 +383,12 @@ function otherBox(q){const U=String(q||'').toUpperCase().trim();if(U.length<4)re
     if(ho.length&&ho.length<=60)h.push(`<div class="card"><div class="id">🏁 Handover 20.12 lines (${ho.length})</div>${ho.slice(0,15).map(r=>`<div class="row"><div class="rt"><span class="pl">${esc(r[7])}</span><span>${r[17]==='C'?'✅ done':'⏳ open'}</span></div><div>${esc(r[5])}${r[6]?' · ID '+r[6]:''} · ${esc(r[1])} (${esc(r[2]||'')})</div>${r[17]==='O'?`<div>➡ ${esc(r[18])}</div><div class="en">📅 ${esc(r[20]||'')} ${esc(r[22]||'')}–${esc(r[23]||'')} · ${esc(r[24]||'')}</div>`:''}</div>`).join('')}${ho.length>15?`<div class="mt">+${ho.length-15} – open the handover page in the app</div>`:''}</div>`);
   }
   // IWP lines in the G2 app (access ID, tag, IWP, drawing)
-  if(U.length>=5)h.push(`<a class="card" style="display:block;text-decoration:none" href="index.html#/g2/l/${encodeURIComponent('|||'+q.trim()+'||')}"><div class="id">📋 Search IWP lines for “${esc(q.trim())}” →</div><div class="mt">access ID · tag · drawing · IWP name – progress and material status</div></a>`);
+  // IWP lines: for a material ident → the IWP lines of its drawings; otherwise search access ID / tag / drawing / IWP name
+  const iw=(k,lab,sub)=>`<a class="card" style="display:block;text-decoration:none" href="index.html#/g2/l/${encodeURIComponent('|||'+k+'||')}?p=G2-B1301FX0"><div class="id">📋 ${esc(lab)} →</div><div class="mt">${esc(sub)}</div></a>`;
+  const idr=D?D.it.filter(r=>String(r[3]).toUpperCase()===U):[];
+  if(idr.length){const ds=[...new Set(idr.map(r=>String(r[1]).replace(/^GLE-\(/,'').replace(/\)-/,')-').replace(/-SF-\d{3}$/,'')))];
+    ds.slice(0,6).forEach(d=>h.push(iw(d,'IWP lines of '+d.replace(')-',' '),'progress of the work that uses this material')));}
+  else if(U.length>=5)h.push(iw(q.trim(),'Search IWP lines for “'+q.trim()+'”','access ID · tag · drawing · IWP name – progress and material status'));
   return h.join('')}
 function render(){
   if(!D)return;const q=document.getElementById('q').value,{L,fz}=search(q),o=document.getElementById('out');
