@@ -94,6 +94,23 @@ nav button i{display:block;font-style:normal;font-size:20px;line-height:1.1}
 nav .bd{position:absolute;top:0;left:calc(50% + 6px);background:#d92d20;color:#fff;border-radius:9px;font-size:10px;padding:0 5px;min-width:16px}
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(16,24,40,.45);display:none;align-items:flex-end}
 .sheet.on{display:flex}
+.fs{background:#fff;border:1px solid var(--line);border-radius:12px;margin:8px 0;overflow:hidden}
+.fs>summary{list-style:none;padding:11px 12px;font-weight:700;font-size:14px;display:flex;justify-content:space-between;gap:8px;cursor:pointer}
+.fs>summary::-webkit-details-marker{display:none}
+.fs>summary small{font-weight:600;color:var(--mut)}.fs[open]>summary{border-bottom:1px solid var(--line)}
+.fs .fq{display:flex;gap:6px;padding:8px 10px}.fs .fq input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:14px Inter,sans-serif}
+.fs .fq button{border:0;border-radius:8px;background:var(--chip);color:var(--navy);font:600 12px Inter,sans-serif;padding:0 10px}
+.fs .fl{max-height:240px;overflow-y:auto;padding:0 6px 8px}
+.fs .fl label{display:flex;align-items:center;gap:10px;margin:0;padding:8px 6px;font-size:13.5px;font-weight:500;color:var(--fg);border-radius:8px}
+.fs .fl label:active{background:var(--chip)}.fs .fl input{width:18px;height:18px;accent-color:var(--navy);flex:0 0 auto}
+.fs .fl label span{flex:1;min-width:0;overflow-wrap:anywhere}.fs .fl label b{font-weight:600;color:var(--mut);font-size:12px}
+.fs .fl label.z{opacity:.45}.fs .fl label[hidden]{display:none}
+.fsrt{display:flex;flex-wrap:wrap;gap:6px;padding:10px}.fsrt button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:7px 11px;font:600 12px Inter,sans-serif;color:var(--fg)}
+.fsrt button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.fbar{position:sticky;bottom:0;display:flex;gap:8px;padding-top:10px;background:var(--bg)}
+.fbar button{flex:1;border:0;border-radius:10px;padding:13px;font:700 14px Inter,sans-serif}
+.fbar .cl{background:var(--chip);color:var(--navy)}.fbar .go{background:var(--navy);color:#fff}
+.afl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.afl button{border:0;border-radius:14px;background:#dbe4f3;color:var(--navy);font:600 12px Inter,sans-serif;padding:5px 10px}
 .pan{background:var(--bg);width:100%;max-height:88vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px))}
 .pan h3{margin:0 0 8px;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pan h3 button{border:0;background:none;font-size:24px;color:var(--mut);padding:0 4px}
@@ -202,7 +219,7 @@ const cat3=c=>{const x=CATS.find(z=>z[0]===c)||CATS[6];return x[1]+' '+x[2]+' / 
 const catL=c=>{const x=CATS.find(z=>z[0]===c)||CATS[6];return x[1]+' '+x[2+LG]};
 const CY={'а':'a','в':'b','е':'e','ё':'e','к':'k','м':'m','н':'h','о':'o','р':'p','с':'c','т':'t','у':'y','х':'x'};
 const norm=s=>String(s||'').toLowerCase().replace(/[авеёкмнорстух]/g,c=>CY[c]).replace(/[\s\-–_/.,;:()"'«»№#]+/g,'');
-let D=null,ITEMS=[],flt='all',ttl='',lim=40,fav=new Set(LS.get('g2f_fav',[])),chk=LS.get('g2f_chk',{}),recent=LS.get('g2f_rec',[]);
+let D=null,ITEMS=[],flt='all',lim=40,fav=new Set(LS.get('g2f_fav',[])),chk=LS.get('g2f_chk',{}),recent=LS.get('g2f_rec',[]);
 let CARTS=LS.get('g2f_carts',null)||{cur:'c1',list:[{id:'c1',name:'Cart 1',items:[]}]};
 let CM=LS.get('g2f_cm',[]),ME=LS.get('g2f_me','');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -234,9 +251,7 @@ function lang(){
   if(!D)return;
   document.getElementById('src').textContent=t('data')+' '+D.v+' · '+(D.src.fu||'');
   const FIL=[['all',t('all')],['rec',t('fRec')],['res',t('fRes')],['our',t('fOur')],['free',t('fFree')],['short',t('fShort')],['clm',t('fClm')],['eq',t('fEq')],['cm',t('fCm')],['fav','★']];
-  const tis=[...new Set(D.it.map(r=>r[0]))].sort();
-  document.getElementById('chips').innerHTML=FIL.map(([k,l])=>`<button class="chip${k===flt?' on':''}" data-f="${k}">${l}</button>`).join('')+
-    `<select class="chip" id="ti"><option value="">${t('allT')}</option>${tis.map(x=>`<option${x===ttl?' selected':''}>${x}</option>`).join('')}</select>`;
+  document.getElementById('chips').innerHTML=`<button class="chip${nFS()||SORT?' on':''}" id="fbtn">⚙ ${FW('flt')}${nFS()?' ('+nFS()+')':''}</button>`+FIL.map(([k,l])=>`<button class="chip${k===flt?' on':''}" data-f="${k}">${l}</button>`).join('');
   badges();render();
 }
 function match(it,toks){for(const x of toks){if(!it.b.includes(x))return false}return true}
@@ -244,14 +259,53 @@ function lev1(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0
 function near(it,x){const ids=[it.id].concat(it.pl?it.pl.map(p=>p[1]):[]);return ids.some(y=>lev1(norm(y),x))}
 function dels(x){const o=[];for(let i=0;i<x.length;i++)o.push(x.slice(0,i)+x.slice(i+1));return o}
 const cmKeys=()=>new Set(CM.map(c=>c.key));
+function chipOK(it,ck){return flt==='all'||(flt==='fav'?fav.has(it.key):flt==='cm'?ck.has(it.key):flt==='free'?(it.c==='free'||it.c==='part'||it.c==='new'):flt==='our'?(it.c==='our'||it.c==='new'):it.c===flt)}
+// ---------- Excel-style filter: Title / Type of material / Drawing / Status + sort ----------
+const FWX={flt:['Filter','Фильтр','Filtre'],ti:['Title','Титул','Titre'],ty:['Type of material','Тип материала','Malzeme türü'],dw:['Drawing','Чертёж','Çizim'],st:['Status','Статус','Durum'],
+  srt:['Sort','Сортировка','Sırala'],s0:['Default','По умолчанию','Varsayılan'],sid:['Ident A→Z','Идент А→Я','Ident A→Z'],sti:['Title, ident','Титул, идент','Titre, ident'],sneed:['Still needed ↓','Ещё нужно ↓','Gereken ↓'],sfree:['Free stock ↓','Свободно ↓','Boş stok ↓'],
+  all:['All','Все','Tümü'],none:['None','Ничего','Hiçbiri'],srch:['Search…','Поиск…','Ara…'],sel:['selected','выбрано','seçili'],clr:['Clear all','Сбросить всё','Tümünü temizle'],show:['Show','Показать','Göster'],res:['results','результатов','sonuç'],eq:['Equipment','Оборудование','Ekipman']};
+const FW=k=>(FWX[k]||[k])[LG];
+const FCOL=['ti','ty','dw','st'];
+let FS=(()=>{const o=LS.get('g2f_fs',{}),r={};FCOL.forEach(k=>r[k]=new Set(o[k]||[]));return r})(),SORT=LS.get('g2f_sort','');
+const saveFS=()=>{const o={};FCOL.forEach(k=>o[k]=[...FS[k]]);LS.set('g2f_fs',o);LS.set('g2f_sort',SORT)};
+const fv=(it,k)=>k==='ti'?(it.ti||'–'):k==='ty'?(it.r?it.r[4]||'–':'EQ'):k==='dw'?(it.r?it.r[1]||'–':(it.e[1]||'–')):it.c;
+function fLabel(k,v){if(k==='st')return ST(v)||v;if(k!=='ty')return v;if(v==='EQ')return FW('eq');const p=String(v).split(' / ');if(p.length<3)return v;return [p.slice(0,p.length-2).join(' / '),p[p.length-2],p[p.length-1]][LG]}
+const nFS=()=>FCOL.filter(k=>FS[k].size).length;
+function passFS(it,skip){for(const k of FCOL){if(k===skip)continue;if(FS[k].size&&!FS[k].has(fv(it,k)))return false}return true}
+function sortL(L){if(!SORT)return L;const n=x=>+x||0,A=L.slice();
+  if(SORT==='id')A.sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+  else if(SORT==='ti')A.sort((a,b)=>String(a.ti).localeCompare(String(b.ti))||String(a.id).localeCompare(String(b.id)));
+  else if(SORT==='need')A.sort((a,b)=>n(b.r&&b.r[12])-n(a.r&&a.r[12]));
+  else if(SORT==='free')A.sort((a,b)=>n(b.r&&b.r[13])-n(a.r&&a.r[13]));
+  return A}
+let FV={};
+function fCounts(k){const ck=flt==='cm'?cmKeys():null,c=new Map();ITEMS.forEach(it=>{if(chipOK(it,ck)&&passFS(it,k)){const v=fv(it,k);c.set(v,(c.get(v)||0)+1)}});return c}
+const fOn=(k,v)=>!FS[k].size||FS[k].has(v);
+function showFilter(){
+  FV={};FCOL.forEach(k=>{FV[k]=[...new Set(ITEMS.map(it=>fv(it,k)))].sort((a,b)=>String(fLabel(k,a)).localeCompare(String(fLabel(k,b))))});
+  const SO=[['','s0'],['id','sid'],['ti','sti'],['need','sneed'],['free','sfree']];
+  openSheet(hd('⚙ '+FW('flt'))+FCOL.map(k=>`<details class="fs" data-fk="${k}"${FS[k].size||k==='ti'||k==='ty'?' open':''}><summary><span>${FW(k)}</span><small data-fsum="${k}"></small></summary>
+    <div class="fq"><input type="search" data-fsq="${k}" placeholder="${FW('srch')}"><button data-fa="${k}">${FW('all')}</button><button data-fn="${k}">${FW('none')}</button></div>
+    <div class="fl">${FV[k].map((v,i)=>`<label data-fl="${k}" data-i="${i}"><input type="checkbox" data-fc="${k}" data-i="${i}"${fOn(k,v)?' checked':''}><span>${esc(fLabel(k,v))}</span><b></b></label>`).join('')}</div></details>`).join('')+
+    `<details class="fs"${SORT?' open':''}><summary><span>${FW('srt')}</span><small>${FW(SO.find(x=>x[0]===SORT)[1])}</small></summary><div class="fsrt">${SO.map(([v,l])=>`<button data-srt="${v}" class="${v===SORT?'on':''}">${FW(l)}</button>`).join('')}</div></details>
+    <div class="fbar"><button class="cl" id="fclr">${FW('clr')}</button><button class="go" data-x id="fgo"></button></div>`);
+  fUpd()}
+function fUpd(){FCOL.forEach(k=>{const c=fCounts(k);
+    pan.querySelectorAll(`[data-fl="${k}"]`).forEach(l=>{const v=FV[k][+l.dataset.i],n=c.get(v)||0;l.querySelector('b').textContent=n;l.classList.toggle('z',!n);l.querySelector('input').checked=fOn(k,v)});
+    const s=pan.querySelector(`[data-fsum="${k}"]`);if(s)s.textContent=FS[k].size?(FS[k].has('\u0000none')?0:FS[k].size)+' '+FW('sel'):FW('all')});
+  const g=document.getElementById('fgo');if(g){const ck=flt==='cm'?cmKeys():null;g.textContent=FW('show')+' '+ITEMS.filter(it=>chipOK(it,ck)&&passFS(it)).length+' '+FW('res')}}
+function fSet(k,vals,on){const all=FV[k];let cur=FS[k].size?new Set([...FS[k]].filter(v=>v!=='\u0000none')):new Set(all);vals.forEach(v=>on?cur.add(v):cur.delete(v));
+  if(cur.size===all.length&&all.every(v=>cur.has(v)))cur=new Set();else if(!cur.size)cur=new Set(['\u0000none']);FS[k]=cur;saveFS();fUpd();lim=40;lang()}
+const fShown=k=>[...pan.querySelectorAll(`[data-fl="${k}"]`)].filter(l=>!l.hidden).map(l=>FV[k][+l.dataset.i]);
+function fActive(){if(!nFS())return '';return `<div class="afl">${FCOL.filter(k=>FS[k].size).map(k=>`<button data-fx="${k}">${FW(k)}: ${FS[k].has('\u0000none')?'0':[...FS[k]].slice(0,2).map(v=>esc(fLabel(k,v))).join(', ')+(FS[k].size>2?' +'+(FS[k].size-2):'')} ✕</button>`).join('')}</div>`}
 function search(q){
   const toks=q.trim().split(/\s+/).filter(Boolean).map(norm).filter(Boolean),ck=flt==='cm'?cmKeys():null;
-  let L=ITEMS.filter(it=>(flt==='all'||(flt==='fav'?fav.has(it.key):flt==='cm'?ck.has(it.key):flt==='free'?(it.c==='free'||it.c==='part'||it.c==='new'):flt==='our'?(it.c==='our'||it.c==='new'):it.c===flt))&&(!ttl||it.ti===ttl));
-  if(!toks.length)return {L,fz:false};
+  let L=ITEMS.filter(it=>chipOK(it,ck)&&passFS(it));
+  if(!toks.length)return {L:sortL(L),fz:false};
   let R=L.filter(it=>match(it,toks)),fz=false;
   if(!R.length){fz=true;R=L.filter(it=>toks.every(x=>it.b.includes(x)||(x.length>=5&&(dels(x).some(d=>it.b.includes(d))||near(it,x)))));}
   const t0=toks[0],sc=it=>{const n=norm(it.id);return n===t0?3:n.startsWith(t0)?2:(fz&&lev1(n,t0))?2:0};R.sort((a,b)=>sc(b)-sc(a));
-  return {L:R,fz};
+  return {L:SORT?sortL(R):R,fz};
 }
 const cart=()=>CARTS.list.find(c=>c.id===CARTS.cur)||CARTS.list[0];
 const inCart=k=>cart().items.some(x=>x.key===k);
@@ -301,7 +355,7 @@ function plRow(p,kit){const on=!!chk[p[1]];return `<div class="row"${kit?' style
 function render(){
   if(!D)return;const q=document.getElementById('q').value,{L,fz}=search(q),o=document.getElementById('out');
   let h='';
-  if(!q.trim()&&flt==='all'&&!ttl){
+  if(!q.trim()&&flt==='all'&&!nFS()&&!SORT){
     const c={};ITEMS.forEach(i=>c[i.c]=(c[i.c]||0)+1);c.cm=cmKeys().size;c.free=(c.free||0)+(c.part||0)+(c.new||0);
     const ST2=[['rec','fRec','#12b76a'],['res','fRes','#32d583'],['our','fOur','#2e90fa'],['free','fFree','#f79009'],['short','fShort','#d92d20'],['clm','fClm','#ef6820'],['eq','fEq','#98a2b3'],['cm','fCm','#fdb022']];
     h+=`<div class="info">${t('hint')}</div><h4 class="hh">${t('tiSt')}</h4><div class="hg">${ST2.map(([k,l,col])=>`<button class="ht" data-hf="${k}" style="border-left-color:${col}"><b>${c[k]||0}</b><span>${t(l)}</span></button>`).join('')}</div>`;
@@ -312,7 +366,7 @@ function render(){
     h+=`<h4 class="hh">${t('tiT')}</h4><div class="hg">${Object.keys(tc).sort().map(x=>`<button class="ht" data-ht="${esc(x)}"><b>${tc[x]}</b><span>${esc(x)}</span></button>`).join('')}</div>`;
     if(recent.length)h+=`<h4 class="hh">${t('recent')}</h4><div class="rec">${recent.map(r=>`<button data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>`;
     o.innerHTML=h;return;}
-  h+=`<div class="info">${L.length} ${t('res')}${fz?' ('+t('close')+')':''}</div>`;
+  h+=fActive()+`<div class="info">${L.length} ${t('res')}${fz?' ('+t('close')+')':''}</div>`;
   h+=L.slice(0,lim).map(card).join('');
   if(L.length>lim)h+=`<button class="more" id="more">${t('more')} (${L.length-lim})</button>`;
   if(!L.length)h+=`<div class="empty">${t('none')}</div>`;
@@ -476,7 +530,13 @@ document.addEventListener('click',async e=>{
   if(cl('[data-x]')){closeSheet();return}
   if(b=cl('[data-nav]')){const n=b.dataset.nav;if(n==='home'){closeSheet();goHome()}else if(n==='cart')showCart();else if(n==='cm')showCM();else showScan();return}
   if(b=cl('[data-hf]')){flt=b.dataset.hf;lim=40;syncChips();render();window.scrollTo(0,0);return}
-  if(b=cl('[data-ht]')){ttl=b.dataset.ht;lim=40;syncChips();render();window.scrollTo(0,0);return}
+  if(b=cl('[data-ht]')){FS.ti=new Set([b.dataset.ht]);saveFS();lim=40;lang();window.scrollTo(0,0);return}
+  if(T.id==='fbtn'){showFilter();return}
+  if(T.id==='fclr'){FCOL.forEach(k=>FS[k]=new Set());SORT='';saveFS();showFilter();lim=40;lang();return}
+  if(b=cl('[data-fa]')){const k=b.dataset.fa,q=pan.querySelector(`[data-fsq="${k}"]`).value.trim();if(!q){FS[k]=new Set();saveFS();fUpd();lim=40;lang()}else fSet(k,fShown(k),true);return}
+  if(b=cl('[data-fn]')){const k=b.dataset.fn,q=pan.querySelector(`[data-fsq="${k}"]`).value.trim();if(!q){FS[k]=new Set(['\u0000none']);saveFS();fUpd();lim=40;lang()}else fSet(k,fShown(k),false);return}
+  if(b=cl('[data-srt]')){SORT=b.dataset.srt;saveFS();pan.querySelectorAll('[data-srt]').forEach(x=>x.classList.toggle('on',x===b));lim=40;lang();return}
+  if(b=cl('[data-fx]')){FS[b.dataset.fx]=new Set();saveFS();lim=40;lang();return}
   if(b=cl('[data-f]')){flt=b.dataset.f;lim=40;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));render();return}
   if(b=cl('[data-s]')){const k=b.dataset.s;fav.has(k)?fav.delete(k):fav.add(k);LS.set('g2f_fav',[...fav]);b.classList.toggle('on');return}
   if(b=cl('[data-p]')){const p=b.dataset.p;if(chk[p])delete chk[p];else chk[p]=now();LS.set('g2f_chk',chk);document.querySelectorAll(`[data-p="${CSS.escape(p)}"]`).forEach(x=>{x.classList.toggle('on',!!chk[p]);x.textContent=chk[p]?t('onS'):t('mark')});return}
@@ -511,13 +571,14 @@ document.addEventListener('click',async e=>{
   if(b=cl('.det .row')){b.classList.toggle('full');return}
   const c=cl('.card');if(c&&!cl('button'))c.classList.toggle('open');
 });
+document.addEventListener('input',e=>{if(e.target.dataset.fsq){const k=e.target.dataset.fsq,q=norm(e.target.value);pan.querySelectorAll(`[data-fl="${k}"]`).forEach(l=>{l.hidden=!!q&&!norm(l.textContent).includes(q)})}});
 document.addEventListener('change',e=>{
-  if(e.target.id==='ti'){ttl=e.target.value;lim=40;render()}
+  if(e.target.dataset.fc){const k=e.target.dataset.fc;fSet(k,[FV[k][+e.target.dataset.i]],e.target.checked)}
   if(e.target.id==='cname'){cart().name=e.target.value.trim()||cart().name;saveCarts();showCart()}
   if(e.target.dataset.cq!=null){cart().items[+e.target.dataset.cq].qty=parseFloat(e.target.value)||0;saveCarts()}
 });
-function syncChips(){document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x.dataset.f===flt));const s=document.getElementById('ti');if(s)s.value=ttl}
-function goHome(){qi.value='';flt='all';ttl='';lim=40;document.getElementById('sug').style.display='none';syncChips();render();window.scrollTo(0,0)}
+function syncChips(){document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x.dataset.f===flt));}
+function goHome(){qi.value='';flt='all';FCOL.forEach(k=>FS[k]=new Set());SORT='';saveFS();lang();lim=40;document.getElementById('sug').style.display='none';syncChips();render();window.scrollTo(0,0)}
 function exportChecks(){
   const ks=Object.keys(chk);if(!ks.length){toast(t('noCm'));return}
   const lines=['G2 — на площадке / on site / sahada — '+now(),'PL;Ident;RU;Marked'],byPl={};
