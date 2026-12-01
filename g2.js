@@ -23,7 +23,7 @@
     const h = location.hash.replace(/^#\/?/, '').replace(/[?&]p=[^&]*$/i, '');
     if (first && (/^g2(\/|$)/.test(h) || (h === '' && G2.mine())) && typeof route === 'function') { try { route(); } catch (e) {} } }
   G2.loadMR = function () { const f = 'mrfg2.json'; cget(f).then(d => { if (d && !G2.MR) { G2.MR = d; if (/^#\/g2/.test(location.hash)) route(); } return net(f); }).then(d => { if (d && (!G2.MR || d.ver !== G2.MR.ver)) { G2.MR = d; if (/^#\/g2/.test(location.hash)) route(); } }).catch(() => {}); };
-  G2.load = function () { G2.loadMR(); cget('g2.json').then(d => { if (d) set(d); return net('g2.json'); }).then(d => { if (d && (!G2.d || d.ver !== G2.d.ver)) set(d); }).catch(() => {}); };
+  G2.load = function () { G2.loadMR(); G2.loadHO && G2.loadHO(); cget('g2.json').then(d => { if (d) set(d); return net('g2.json'); }).then(d => { if (d && (!G2.d || d.ver !== G2.d.ver)) set(d); }).catch(() => {}); };
   G2.mine = () => typeof PRJ !== 'undefined' && PRJ === 'G2-B1301FX0';
   // ---------- site entries (this phone) ----------
   G2.st = function () { if (G2._s) return G2._s; let s = null; try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {} return G2._s = s && s.e ? s : {e: []}; };
@@ -57,8 +57,45 @@
   // ---------- routing ----------
   G2.route = function (rest) { const k = rest[0] || '', a = dec(rest.slice(1).join('/'));
     if (!G2.d) { main.innerHTML = '<div class="empty">Loading…</div>'; G2.load(); return; }
-    const R = {t: title, l: list, i: line, dw: dwgs, d: daily, rp: repPage, c: catPage, m: matPage, q: ctqPage, g: gpPage, mg: mgPage, mn: mnPage, dp: dayPage, x: xsPage, mp: mpPage}[k];
+    const R = {t: title, l: list, i: line, dw: dwgs, d: daily, rp: repPage, c: catPage, m: matPage, q: ctqPage, g: gpPage, mg: mgPage, ho: hoPage, pc: pcPage, mn: mnPage, dp: dayPage, x: xsPage, mp: mpPage}[k];
     const h = R ? R(a) : home(); if (typeof h === 'string') main.innerHTML = '<div data-nt>' + h + '</div>'; };
+
+  // ---------- v5.21 (01.12.2026): priority subsystem cables (Alp Yilmaz mail) + G0/G1 subsystem handover 20.12 (g2ho.json) ----------
+  G2.loadHO = function () { const f = 'g2ho.json'; cget(f).then(d => { if (d && !G2.HO) { G2.HO = d; if (/^#\/g2/.test(location.hash)) route(); } return net(f); }).then(d => { if (d && (!G2.HO || d.ver !== G2.HO.ver)) { G2.HO = d; if (/^#\/g2/.test(location.hash)) route(); } }).catch(() => {}); };
+  const HOF = (k, v) => { G2['_h' + k] = v; route(); };
+  G2.hof = HOF;
+  function chipsF(key, opts, cur) { return `<div style="display:flex;gap:6px;overflow-x:auto;margin:6px 0">${opts.map(([v, lab, n]) => `<button class="tile" style="min-height:auto;padding:6px 10px;flex:0 0 auto;${v === cur ? 'background:var(--pri);color:#fff;border-color:var(--pri)' : ''}" onclick="G2.hof('${key}','${v}')"><b style="font-size:12px">${esc(lab)}</b>${n != null ? `<span class="n">${n}</span>` : ''}</button>`).join('')}</div>`; }
+  function pcPage() { if (!G2.HO) { G2.loadHO(); return '<div class="empty">Loading…</div>'; }
+    setHead(L('Priority subsystems – cables', 'Приоритетные подсистемы – кабели'), L('Alp Yilmaz mail 01.12.2026 · warehouse 24.11 · MRF register 27.11', 'письмо 01.12.2026'));
+    const A = G2.HO.pc, g = G2._hg == null ? 'R' : G2._hg, ss = G2._hs || '';
+    const S = [...new Set(A.map(r => r[0]))].sort();
+    let R = A.filter(r => (g === '' || (g === 'R' ? r[4] === 'R' : g === 'C' ? r[4] === 'C' : r[15] === g)) && (!ss || r[0] === ss));
+    const grp = [...new Set(A.filter(r => r[4] === 'R').map(r => r[15]))];
+    const m = R.filter(r => r[4] === 'R').reduce((a, r) => a + r[6], 0);
+    return `<div class="card"><div class="kv"><b>${A.filter(r => r[4] === 'R').length}</b> ${L('cables remaining', 'кабелей осталось')} · <b>${Math.round(A.filter(r => r[4] === 'R').reduce((a, r) => a + r[6], 0))} m</b> · ${L('primary: Oguzhan Atmaca checks availability · secondary: Krishnan Kanna makes MRF', 'основные: О. Атмаджа · вторичные: MRF – К. Канна')}</div></div>
+      ${chipsF('g', [['R', L('Remaining', 'Осталось'), A.filter(r => r[4] === 'R').length], ['C', L('Completed', 'Выполнено'), A.filter(r => r[4] === 'C').length], ...grp.map(x => [x, x, A.filter(r => r[4] === 'R' && r[15] === x).length]), ['', L('All', 'Все'), A.length]], g)}
+      ${chipsF('s', [['', L('All subsystems', 'Все подсистемы')], ...S.map(x => [x, x, A.filter(r => r[0] === x && r[4] === 'R').length])], ss)}
+      <div class="sect">${R.length} ${L('cables', 'кабелей')} · ${Math.round(m)} m</div>
+      <div class="list">${R.map(r => `<div class="card" style="border-left:5px solid ${r[4] === 'C' ? '#12b76a' : /^No/.test(r[15]) ? '#d92d20' : /^Rec/.test(r[15]) ? '#2e90fa' : '#f79009'}">
+        <b>${esc(r[1])}</b> <span class="n">${r[3] === 'P' ? L('primary', 'основной') : L('secondary', 'вторичный')} · ${r[6]} m · ${esc(r[0])}</span>
+        <div class="kv" style="font-size:13px;margin-top:4px">👷 ${esc(r[7])} · ${L('site', 'участок')}: ${esc(r[8])}<br>📄 ${esc(r[2])}<br>🧵 IWP: ${esc(r[9])}<br>📦 ${L('drum', 'барабан')} ${esc(r[5])}: ${esc(r[10])}
+        ${r[11] ? `<br>🧾 ${L('old MRF', 'старый MRF')}: ${esc(r[11])}` : ''}${r[12] ? `<br>↪ ${L('drum taken before', 'барабан взят')}: ${esc(r[12])}` : ''}${r[13] ? `<br>🔁 ${L('other drum', 'другой барабан')}: ${esc(r[13])}` : ''}</div>
+        <div style="margin-top:6px;font-weight:600;font-size:13px">➡ ${esc(r[14])}</div></div>`).join('')}</div>`; }
+  function hoPage() { if (!G2.HO) { G2.loadHO(); return '<div class="empty">Loading…</div>'; }
+    setHead(L('G0/G1 subsystem handover', 'Сдача подсистем G0/G1'), L('target', 'срок') + ' ' + G2.HO.tgt + ' · ' + L('tag list 28.09 + IWP 01.12', 'перечень 28.09 + IWP 01.12'));
+    const A = G2.HO.ho, st = G2._hst == null ? 'O' : G2._hst, t = G2._ht || '', rs = G2._hr || '';
+    const why = r => (r[18] || '').split(' – ')[0].replace(/\(.*$/, '').trim() || L('Completed', 'Выполнено');
+    const T = [...new Set(A.map(r => r[0]))].sort();
+    const RS = [...new Set(A.filter(r => r[17] === 'O').map(why))];
+    const R = A.filter(r => (!st || r[17] === st) && (!t || r[0] === t) && (!rs || why(r) === rs));
+    const bySS = {}; R.forEach(r => { (bySS[r[1]] = bySS[r[1]] || []).push(r); });
+    return `<div class="card"><div class="kv"><b>${A.filter(r => r[17] === 'O').length}</b> ${L('open', 'открыто')} · <b>${A.filter(r => r[17] === 'C').length}</b> ${L('completed', 'выполнено')} · ${L('G0 / G1 subsystems that contain our G2 drawings – close before', 'подсистемы G0 / G1 с нашими чертежами G2 – закрыть до')} ${G2.HO.tgt}</div></div>
+      ${chipsF('st', [['O', L('Open', 'Открыто'), A.filter(r => r[17] === 'O').length], ['C', L('Completed', 'Выполнено'), A.filter(r => r[17] === 'C').length], ['', L('All', 'Все'), A.length]], st)}
+      ${chipsF('t', [['', L('All titles', 'Все титулы')], ...T.map(x => [x, x, A.filter(r => r[0] === x && r[17] === 'O').length])], t)}
+      ${st === 'O' ? chipsF('r', [['', L('All reasons', 'Все причины')], ...RS.map(x => [x, x, A.filter(r => r[17] === 'O' && why(r) === x).length])], rs) : ''}
+      ${Object.keys(bySS).sort().map(k => { const X = bySS[k], f = X[0]; return `<div class="sect">${esc(k)} · ${esc(f[2])} · ${X.length}</div><div style="font-size:12px;color:var(--mut);margin:-4px 0 4px">${esc(f[3])}${f[4] ? ' · 👷 ' + esc(f[4]) : ''}</div>
+        <div class="list">${X.map(r => `<div class="card" style="border-left:5px solid ${r[17] === 'C' ? '#12b76a' : '#f79009'};padding:8px 10px"><b style="font-size:13px">${esc(r[7])}</b> <span class="n">${esc(r[5])}${r[6] ? ' · ID ' + r[6] : ''}${r[10] != null ? ' · ' + r[11] + '/' + r[10] + ' ' + esc(r[9]) : ''}${r[13] ? ' · ' + esc(r[13]) : ''}</span>
+          <div style="font-size:12px">${esc(r[8])}${r[14] ? ' · ' + L('installed', 'смонт.') + ' ' + esc(r[14]) : ''}</div>${r[17] === 'O' ? `<div style="font-size:13px;font-weight:600;margin-top:3px">➡ ${esc(r[18])}</div>` : ''}</div>`).join('')}</div>`; }).join('') || `<div class="empty">${L('Nothing here', 'Пусто')}</div>`}`; }
   // ---------- main menu ----------
   function home() { const d = G2.d; setHead(L('G2 scope · Train 2', 'G2 · линия 2') + ' · GPP E&I', `v${typeof APPV !== 'undefined' ? APPV : ''} · IWP ${d.iwpdate} · MDR ${d.date}`);
     const I = G2.I, R = I, a = lineStat(I), np = pend();
@@ -70,6 +107,8 @@
      <div class="kpi"><div><b>${I.length}</b><span>${L('IWP lines', 'строк IWP')}</span></div><div><b style="color:var(--ok)">${a.d}</b><span>${L('lines done', 'выполнено')}</span></div><div><b style="color:var(--ok)">${pc(a.d, a.n)}%</b><span>${L('done', 'выполнено')}</span></div><div><b style="color:${Dm ? '#b42318' : 'var(--ok)'}">${Dh}/${G2.D.length}</b><span>${L('drawings in hand', 'чертежей есть')}</span></div></div>
      <button class="tile main" style="width:100%;min-height:auto;margin-bottom:4px;background:${np ? '#c55a11' : 'var(--pri)'};border-color:${np ? '#c55a11' : 'var(--pri)'}" onclick="G2.report()"><b>📤 ${L('Send report to Paul', 'Отправить отчёт Паулю')} · ${np} ${L('new progress lines', 'новых строк прогресса')}</b><span class="n">👷 ${esc(who() || L('tap to set your name', 'укажите имя'))} · ${L('G2 MAX progress group · G2 + tray in one report', 'группа прогресса G2 в MAX · G2 и лотки в одном отчёте')}</span></button>
      <button class="tile main" style="width:100%;min-height:auto;margin-bottom:4px;background:linear-gradient(135deg,#4b1d7a,#7b3fb3);border-color:#4b1d7a;color:#fff" onclick="go('#/g2/mg')"><b>📊 ${L('G2 dashboard · overall and every title', 'Панель G2 · общий прогресс и каждый титул')}</b><span class="n">${(() => { const a = agg(I); return `${a.pc}% ${L('overall', 'общий')} · m ${pc(a.fm, a.qm)}% · pcs ${pc(a.fp, a.qp)}% · ${L('December plan', 'план декабря')} ${a.pn} ${L('lines', 'строк')}`; })()}</span></button>
+     <button class="tile main" style="width:100%;min-height:auto;margin-bottom:4px;background:#b42318;border-color:#b42318;color:#fff" onclick="go('#/g2/pc')"><b>🔥 ${L('Priority subsystems – cables (Alp 01.12) · responsible, drum, MRF', 'Приоритетные подсистемы – кабели · ответственный, барабан, MRF')}</b><span class="n">${G2.HO ? (() => { const R = G2.HO.pc.filter(r => r[4] === 'R'); return R.length + ' ' + L('cables remaining', 'кабелей осталось') + ' · ' + Math.round(R.reduce((a, r) => a + r[6], 0)) + ' m'; })() : L('tap to open', 'открыть')}</span></button>
+     <button class="tile main" style="width:100%;min-height:auto;margin-bottom:4px;background:#c55a11;border-color:#c55a11;color:#fff" onclick="go('#/g2/ho')"><b>🏁 ${L('G0/G1 subsystem handover 20.12 · our G2 drawings', 'Сдача подсистем G0/G1 к 20.12 · наши чертежи G2')}</b><span class="n">${G2.HO ? (() => { const H = G2.HO.ho; return H.filter(r => r[17] === 'O').length + ' ' + L('open', 'открыто') + ' / ' + H.length + ' · ' + L('target', 'срок') + ' ' + G2.HO.tgt; })() : L('tap to open', 'открыть')}</span></button>
      <button class="tile main" style="width:100%;min-height:auto;margin-bottom:4px;background:#1F3864;color:#fff" onclick="location.href='find.html'"><b>🔍 ${L('Material tracking · search, cart, comments to MAX, photo (offline)', 'Учёт материалов · поиск, корзина, замечания в MAX, фото (офлайн)')}</b></button>
      <button class="tile main" style="width:100%;min-height:auto;margin-bottom:4px" onclick="location.href='traycalc/'"><b>🧮 ${L('Tray accessories calculator · kits, connectors, covers (offline)', 'Калькулятор комплектующих лотка · метизы, соединители, крышки (офлайн)')}</b></button>
      <button class="tile main" style="width:100%;min-height:auto;margin-bottom:4px" onclick="go('#/g2/x')"><b>📦 ${L('Follow-up details · stock, TQS, vendor supply, manpower', 'Детали follow-up · склад, TQS, поставка, персонал')}</b><span class="n">${esc((G2.MR && G2.MR.xdate) || '')}</span></button>
