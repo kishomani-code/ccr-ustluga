@@ -21,7 +21,7 @@
     a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 10a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span>'+(L[lang]||L.en)+'</span><span class="b"></span>';
     document.body.appendChild(a);
     // waiting-question count (only for Paul's phone, where the PIN is saved)
-    var pin=''; try{ pin = localStorage.getItem('ask_pin') || ''; }catch(e){}
+    var pin=''; try{ pin = localStorage.getItem('ask_tok') || ''; }catch(e){}
     if(pin && window.fetch){
       fetch(W + '/msgs?lang=en', {cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
         var n = (d.msgs||[]).filter(function(m){return m.st==='waiting';}).length;

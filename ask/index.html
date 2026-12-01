@@ -1,270 +1,334 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>G2 Crew Ask</title>
-<meta name="theme-color" content="#1F3864">
+<title>G2 Site Q&amp;A</title>
+<meta name="theme-color" content="#14284B">
+<meta name="referrer" content="no-referrer">
 <style>
 @font-face{font-family:Inter;src:url(../fonts/inter-regular.woff) format('woff');font-weight:400}
 @font-face{font-family:Inter;src:url(../fonts/inter-semibold.woff) format('woff');font-weight:600}
-:root{--navy:#1F3864;--bg:#f3f5f9;--card:#fff;--fg:#1b2230;--mut:#667085;--line:#e3e7ee;--me:#e7f0ff;--ok:#12b76a;--wait:#f79009;--paul:#7a5af8}
-@media (prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b2029;--fg:#e8ebf1;--mut:#98a2b3;--line:#2a313d;--me:#1d2a44}}
+@font-face{font-family:Inter;src:url(../fonts/inter-bold.woff) format('woff');font-weight:700}
+:root{--navy:#14284B;--navy2:#1F3864;--acc:#F28C28;--bg:#F2F4F7;--card:#fff;--fg:#101828;--mut:#667085;--line:#E4E7EC;--soft:#F9FAFB;
+  --ok:#067647;--okb:#ECFDF3;--okl:#ABEFC6;--wait:#B54708;--waitb:#FFFAEB;--waitl:#FEDF89;--paul:#5925DC;--paulb:#F4F3FF;--paull:#D9D6FE;--red:#B42318;--link:#175CD3}
+@media (prefers-color-scheme:dark){:root{--bg:#0C111D;--card:#161B26;--fg:#F5F5F6;--mut:#94969C;--line:#2A303C;--soft:#1F242F;--okb:#053321;--waitb:#4E1D09;--paulb:#27115F;--link:#84ADFF}}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:10px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));display:flex;gap:8px;align-items:center}
-header h1{font-size:16px;margin:0;flex:1;font-weight:600}
-header a,header button{color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;text-decoration:none;cursor:pointer}
-.badge{background:#f04438;color:#fff;border-radius:10px;padding:0 7px;font-size:12px;margin-left:4px}
-main{max-width:760px;margin:0 auto;padding:10px max(12px,env(safe-area-inset-right)) 150px max(12px,env(safe-area-inset-left))}
-.tabs{display:flex;gap:6px;margin:4px 0 10px}
-.tabs button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:7px;font:inherit;font-size:13px}
-.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.m{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
-.m.mine{background:var(--me)}
-.who{font-size:12px;color:var(--mut);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.who b{color:var(--fg)}
-.q{margin:4px 0 6px;white-space:pre-wrap;word-wrap:break-word}
-.a{border-left:3px solid var(--ok);padding:4px 0 2px 10px;white-space:pre-wrap;word-wrap:break-word}
-.a.paul{border-color:var(--paul)}
-.tag{font-size:11px;border-radius:6px;padding:1px 6px;font-weight:600}
-.tag.ai{background:#d1fadf;color:#05603a}.tag.p{background:#ebe9fe;color:#4a1fb8}.tag.w{background:#fef0c7;color:#93370d}
-.orig{font-size:12px;color:var(--mut);cursor:pointer;text-decoration:underline dotted}
+button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))}
+.hb{max-width:820px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:9px;background:#fff;color:var(--navy);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;letter-spacing:.02em;flex:0 0 auto;text-decoration:none;border-bottom:3px solid var(--acc)}
+.ht{flex:1;min-width:0}.ht h1{margin:0;font-size:16px;font-weight:700;letter-spacing:.01em}.ht div{font-size:11.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 10px;font-size:13px}
+.strip{max-width:820px;margin:8px auto 0;display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px}
+.strip span{background:rgba(255,255,255,.1);border-radius:20px;padding:2px 9px;white-space:nowrap}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#98A2B3;margin-right:5px;vertical-align:1px}.dot.on{background:#32D583}.dot.off{background:#F97066}
+main{max-width:820px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-right)) 170px max(12px,env(safe-area-inset-left))}
+.tool{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.srch{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 10px}
+.srch input{border:0;background:none;outline:none;flex:1;min-width:0;padding:9px 0;color:var(--fg);font:inherit}
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:10px;overflow-x:auto}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);border-radius:7px;padding:7px 8px;font-size:13px;font-weight:600;white-space:nowrap}
+.tabs button.on{background:var(--navy2);color:#fff}
+.tabs i{font-style:normal;opacity:.8;font-weight:400;margin-left:3px}
+.adm{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:var(--paulb);border:1px solid var(--paull);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13px}
+.adm b{color:var(--paul);margin-right:auto}
+.sbtn{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;font-size:12.5px;font-weight:600}
+.tk{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 10px;overflow:hidden}
+.tk.w{border-left:4px solid #F79009}.tk.ans{border-left:4px solid #17B26A}.tk.pa{border-left:4px solid #7A5AF8}
+.th{display:flex;align-items:center;gap:8px;padding:9px 12px 0;font-size:12px;color:var(--mut);flex-wrap:wrap}
+.no{font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums}
+.chip{border-radius:20px;padding:1px 8px;font-size:11.5px;font-weight:600;border:1px solid}
+.chip.w{background:var(--waitb);color:var(--wait);border-color:var(--waitl)}.chip.a{background:var(--okb);color:var(--ok);border-color:var(--okl)}.chip.p{background:var(--paulb);color:var(--paul);border-color:var(--paull)}
+.sp{margin-left:auto}
+.qb{padding:6px 12px 10px;white-space:pre-wrap;word-wrap:break-word;font-size:15px}
+.qb .who{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}
+.ab{background:var(--soft);border-top:1px solid var(--line);padding:9px 12px}
+.al{font-size:11.5px;font-weight:600;color:var(--mut);display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:3px}
+.al .e{color:var(--ok)}.al .pv{color:var(--paul)}
+.at{white-space:pre-wrap;word-wrap:break-word}
+.src{margin-top:6px;font-size:11.5px;color:var(--mut)}
+.src b{font-weight:600}
+.orig{font-size:12px;color:var(--mut);cursor:pointer;text-decoration:underline dotted;margin-left:4px}
 .og{font-size:13px;color:var(--mut);margin-top:3px;white-space:pre-wrap}
-.rep{display:flex;gap:6px;margin-top:8px}
-.rep textarea{flex:1;min-height:38px}
-.ask{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-.ask .in{max-width:760px;margin:0 auto;display:flex;gap:8px}
-textarea,input,select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-textarea{resize:none;flex:1;min-height:44px;max-height:120px}
-.btn{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:0 16px;font:inherit;font-weight:600;cursor:pointer}
-.btn:disabled{opacity:.5}
-.hint{max-width:760px;margin:4px auto 0;font-size:12px;color:var(--mut)}
-.set{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
-.set .box{background:var(--card);border-radius:14px;padding:18px;width:100%;max-width:380px}
-.set label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
-.set input,.set select{width:100%}
-.lgs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lgs button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;padding:9px 6px;font:inherit;font-size:14px;cursor:pointer}.lgs button.on{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:600}
-.cards{display:flex;gap:8px;overflow-x:auto;margin-top:8px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
-.pc{flex:0 0 220px;border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--bg);color:var(--fg);text-decoration:none;display:flex;flex-direction:column;gap:4px}
-.pc .k{font-size:11px;color:var(--mut);font-weight:600;letter-spacing:.02em}
+.acts{display:flex;gap:6px;padding:8px 12px 10px;border-top:1px solid var(--line);flex-wrap:wrap}
+.acts textarea{flex:1 1 100%;min-height:40px}
+.cards{display:flex;gap:8px;overflow-x:auto;padding:0 12px 10px;-webkit-overflow-scrolling:touch}
+.pc{flex:0 0 220px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--card);color:var(--fg);text-decoration:none;display:flex;flex-direction:column;gap:4px}
+.pc .k{font-size:11px;color:var(--mut);font-weight:600}
 .pc .d{font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pc .n{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
-.pc .n span{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
-.pc .n span.g{color:#05603a;border-color:#a6f4c5}.pc .n span.r{color:#b42318;border-color:#fecdca}
-.pc .go{margin-top:auto;font-size:12px;font-weight:600;color:#2e5aac}
-.err{color:#d92d20;font-size:13px;margin:6px 0}
-.empty{color:var(--mut);text-align:center;padding:30px 10px}
+.pc .n span{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.pc .n span.g{color:var(--ok);border-color:var(--okl)}.pc .n span.r{color:var(--red);border-color:#FECDCA}
+.pc .go{margin-top:auto;font-size:12px;font-weight:600;color:var(--link)}
+.ask{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));box-shadow:0 -6px 18px rgba(16,24,40,.06)}
+.ask .in{max-width:820px;margin:0 auto;display:flex;gap:8px}
+textarea,input{font:inherit;color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+textarea{resize:none;flex:1;min-height:46px;max-height:130px}
+.btn{background:var(--navy2);color:#fff;border:0;border-radius:10px;padding:0 18px;font-weight:600}
+.btn:disabled{opacity:.5}.btn.ok{background:var(--ok)}.btn.red{background:var(--red)}.btn.sm{padding:7px 12px;font-size:13px}
+.hint{max-width:820px;margin:5px auto 0;font-size:11.5px;color:var(--mut)}
+.set{position:fixed;inset:0;background:rgba(16,24,40,.5);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.set .box{background:var(--card);border-radius:14px;padding:18px;width:100%;max-width:400px;max-height:92vh;overflow:auto}
+.set label{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px;font-weight:600}
+.set input{width:100%}
+.lgs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lgs button{border:1px solid var(--line);background:var(--soft);color:var(--fg);border-radius:8px;padding:9px 6px;font-size:14px}.lgs button.on{background:var(--navy2);color:#fff;border-color:var(--navy2);font-weight:600}
+.err{color:var(--red);font-size:13px;margin:8px 0 0}
+.empty{color:var(--mut);text-align:center;padding:36px 10px}
+.foot{max-width:820px;margin:16px auto 0;font-size:11px;color:var(--mut);text-align:center}
 </style></head><body>
-<header><a href="../index.html" id="home">⌂</a><h1 id="ttl">G2 Crew Ask</h1><span id="wc"></span><button id="lb">🌐</button><button id="sb">⚙</button></header>
+<header><div class="hb">
+  <a class="logo" href="../index.html" title="CCR app">RHI</a>
+  <div class="ht"><h1 id="ttl">G2 Site Q&amp;A</h1><div id="sub">E&amp;I construction · Ust-Luga GPP · Train 2</div></div>
+  <button class="hbtn" id="lb">🌐</button><button class="hbtn" id="sb" aria-label="Settings">⚙</button>
+</div>
+<div class="strip"><span><i class="dot" id="dot"></i><b id="sOn"></b></span><span id="sEng"></span><span id="sData"></span><span id="sWait"></span></div>
+</header>
 <main>
-  <div class="tabs"><button id="tAll" class="on"></button><button id="tWait"></button><button id="tMine"></button></div>
+  <div class="adm" id="adm" hidden><b id="aT"></b><button class="sbtn" id="aExp"></button><button class="sbtn" id="aNot"></button><button class="sbtn" id="aOut"></button></div>
+  <div class="tool"><div class="srch"><span>🔍</span><input id="fq" type="search" autocomplete="off"></div></div>
+  <div class="tabs"><button data-t="all" class="on"></button><button data-t="wait"></button><button data-t="ans"></button><button data-t="mine"></button></div>
   <div id="list"><div class="empty" id="ld"></div></div>
+  <div class="foot" id="foot"></div>
 </main>
-<div class="ask"><div class="in"><textarea id="tx" rows="1"></textarea><button class="btn" id="go"></button></div><div class="hint" id="hint"></div></div>
+<div class="ask"><div class="in"><textarea id="tx" rows="1" maxlength="1000"></textarea><button class="btn" id="go"></button></div><div class="hint" id="hint"></div></div>
 <div class="set" id="setw" hidden><div class="box">
-  <div style="display:flex;justify-content:space-between;align-items:center"><b id="sT"></b><button type="button" id="sx" style="border:0;background:none;font-size:20px;color:var(--mut);cursor:pointer">✕</button></div>
-  <label id="lN"></label><input id="nm" maxlength="40">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b id="sT"></b><button type="button" id="sx" style="border:0;background:none;font-size:20px;color:var(--mut)">✕</button></div>
+  <label id="lN"></label><input id="nm" maxlength="40" autocomplete="name">
   <label id="lL"></label><div id="lg" class="lgs"></div>
   <label id="lP"></label><input id="pin" type="password" inputmode="numeric" autocomplete="off">
   <div class="err" id="serr"></div>
-  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" id="sok" style="flex:1;padding:10px"></button></div>
+  <button class="btn" id="sok" style="width:100%;padding:11px;margin-top:14px"></button>
 </div></div>
 <script>
-// Server link (Cloudflare Worker). Paul: set once after deploy – or open this page with ?w=https://…workers.dev
 const DEFAULT_W = 'https://proud-paper-b708.kishomani.workers.dev';
-const LS = (k,v)=>{try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null}};
-const qp = new URLSearchParams(location.search);
-if(qp.get('w')) LS('ask_w', qp.get('w').replace(/\/$/,''));
-const W = LS('ask_w') || DEFAULT_W;
+const LS = (k,v)=>{try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v);}catch(e){return null}};
+const W = DEFAULT_W;
+LS('ask_pin', null);   // older versions kept the PIN on the phone – removed, only a token is kept now
 const LANGS = {en:'English',ru:'Русский',tr:'Türkçe',uz:"O'zbek",tg:'Тоҷикӣ',ky:'Кыргызча',az:'Azərbaycan',kk:'Қазақ',hi:'हिन्दी',ta:'தமிழ்'};
 const UI = {
- en:{all:'All',wait:'Waiting',mine:'Mine',send:'Send',ph:'Ask about material, stock, MRF…',hint:'Answers come from the G2 follow-up data. If it is not there, Paul answers.',
-     set:'Settings',name:'Your name',lang:'My language',pin:'Paul PIN (only Paul)',ok:'Save',ai:'Auto answer',paul:'Paul',waitp:'Waiting for Paul',orig:'original',
-     reply:'Reply',del:'Delete',none:'No questions yet.',load:'Loading…',noserver:'Server not connected yet.',badpin:'Wrong PIN',needname:'Enter your name'},
- ru:{all:'Все',wait:'Ожидают',mine:'Мои',send:'Отпр.',ph:'Спросите о материале, складе, MRF…',hint:'Ответы из данных G2. Если данных нет – ответит Paul.',
-     set:'Настройки',name:'Ваше имя',lang:'Мой язык',pin:'PIN Paul (только Paul)',ok:'Сохранить',ai:'Автоответ',paul:'Paul',waitp:'Ждём ответа Paul',orig:'оригинал',
-     reply:'Ответить',del:'Удалить',none:'Вопросов пока нет.',load:'Загрузка…',noserver:'Сервер ещё не подключён.',badpin:'Неверный PIN',needname:'Введите имя'},
- tr:{all:'Tümü',wait:'Bekleyen',mine:'Benim',send:'Gönder',ph:'Malzeme, stok, MRF hakkında sorun…',hint:'Cevaplar G2 takip verisinden. Yoksa Paul cevaplar.',
-     set:'Ayarlar',name:'Adınız',lang:'Dilim',pin:'Paul PIN (sadece Paul)',ok:'Kaydet',ai:'Otomatik cevap',paul:'Paul',waitp:'Paul bekleniyor',orig:'orijinal',
-     reply:'Cevapla',del:'Sil',none:'Henüz soru yok.',load:'Yükleniyor…',noserver:'Sunucu henüz bağlı değil.',badpin:'Yanlış PIN',needname:'Adınızı girin'},
- uz:{all:'Hammasi',wait:'Kutilmoqda',mine:'Meniki',send:'Yuborish',ph:'Material, ombor, MRF haqida so‘rang…',hint:'Javoblar G2 ma’lumotlaridan. Bo‘lmasa Paul javob beradi.',
-     set:'Sozlamalar',name:'Ismingiz',lang:'Tilim',pin:'Paul PIN (faqat Paul)',ok:'Saqlash',ai:'Avto javob',paul:'Paul',waitp:'Paul javobi kutilmoqda',orig:'asl matn',
-     reply:'Javob',del:'O‘chirish',none:'Hali savol yo‘q.',load:'Yuklanmoqda…',noserver:'Server hali ulanmagan.',badpin:'PIN noto‘g‘ri',needname:'Ismingizni kiriting'}
+ en:{ttl:'G2 Site Q&A',sub:'E&I construction · Ust-Luga GPP · Train 2',all:'All',wait:'Waiting',ans:'Answered',mine:'Mine',send:'Send',ph:'Ask about material, stock, MRF, site rules…',
+     hint:'Answers come from the G2 project data and agreed site rules. Anything else goes to Paul.',set:'Settings',name:'Your name',lang:'My language',pin:'Paul PIN (only Paul)',ok:'Save',
+     auto:'Auto answer',paul:'Answered by Paul',ver:'Confirmed by Paul',waitp:'Waiting for Paul',answered:'Answered',orig:'original',reply:'Reply',confirm:'Confirm',remove:'Remove',sure:'Sure?',
+     none:'No questions yet.',nomatch:'Nothing found.',load:'Loading…',online:'Online',offline:'Offline',engine:'AI',data:'Data',waiting:'waiting',badpin:'Wrong PIN',needname:'Enter your name',
+     src:'Sources',used:'used',sent:'G2 data',admin:'Paul – admin',exp:'⬇ Export log',notOn:'🔔 Notify on',notOff:'🔕 Notify off',logout:'Log out',srch:'Search questions…',
+     newq:'New question',answ:'Your question was answered',foot:'Every answer keeps its sources and data date. Auto answers are checked against the data only.'},
+ ru:{ttl:'G2 – вопросы и ответы',sub:'Э&А монтаж · Усть-Луга ГПЗ · Линия 2',all:'Все',wait:'Ожидают',ans:'Отвечены',mine:'Мои',send:'Отпр.',ph:'Спросите о материале, складе, MRF, правилах…',
+     hint:'Ответы из данных проекта G2 и согласованных правил. Остальное – Paul.',set:'Настройки',name:'Ваше имя',lang:'Мой язык',pin:'PIN Paul (только Paul)',ok:'Сохранить',
+     auto:'Автоответ',paul:'Ответ Paul',ver:'Подтверждено Paul',waitp:'Ждём ответа Paul',answered:'Отвечен',orig:'оригинал',reply:'Ответить',confirm:'Подтвердить',remove:'Удалить',sure:'Точно?',
+     none:'Вопросов пока нет.',nomatch:'Ничего не найдено.',load:'Загрузка…',online:'Онлайн',offline:'Нет связи',engine:'ИИ',data:'Данные',waiting:'ожидают',badpin:'Неверный PIN',needname:'Введите имя',
+     src:'Источники',used:'использовано',sent:'Данные G2',admin:'Paul – админ',exp:'⬇ Журнал',notOn:'🔔 Увед. вкл',notOff:'🔕 Увед. выкл',logout:'Выйти',srch:'Поиск вопросов…',
+     newq:'Новый вопрос',answ:'На ваш вопрос ответили',foot:'Каждый ответ хранит источники и дату данных.'},
+ tr:{ttl:'G2 Saha Soru-Cevap',sub:'E&I montaj · Ust-Luga GPP · Hat 2',all:'Tümü',wait:'Bekleyen',ans:'Cevaplı',mine:'Benim',send:'Gönder',ph:'Malzeme, stok, MRF, saha kuralları hakkında sorun…',
+     hint:'Cevaplar G2 proje verisinden ve onaylı kurallardan. Diğerleri Paul’a gider.',set:'Ayarlar',name:'Adınız',lang:'Dilim',pin:'Paul PIN (sadece Paul)',ok:'Kaydet',
+     auto:'Otomatik cevap',paul:'Paul cevapladı',ver:'Paul onayladı',waitp:'Paul bekleniyor',answered:'Cevaplandı',orig:'orijinal',reply:'Cevapla',confirm:'Onayla',remove:'Kaldır',sure:'Emin misiniz?',
+     none:'Henüz soru yok.',nomatch:'Bulunamadı.',load:'Yükleniyor…',online:'Çevrimiçi',offline:'Bağlantı yok',engine:'YZ',data:'Veri',waiting:'bekliyor',badpin:'Yanlış PIN',needname:'Adınızı girin',
+     src:'Kaynaklar',used:'kullanılan',sent:'G2 verisi',admin:'Paul – yönetici',exp:'⬇ Kayıt indir',notOn:'🔔 Bildirim açık',notOff:'🔕 Bildirim kapalı',logout:'Çıkış',srch:'Sorularda ara…',
+     newq:'Yeni soru',answ:'Sorunuz cevaplandı',foot:'Her cevap kaynaklarını ve veri tarihini saklar.'},
+ uz:{ttl:'G2 Savol-javob',sub:'E&I montaj · Ust-Luga GPP · 2-liniya',all:'Hammasi',wait:'Kutilmoqda',ans:'Javob berilgan',mine:'Meniki',send:'Yuborish',ph:'Material, ombor, MRF haqida so‘rang…',
+     hint:'Javoblar G2 ma’lumotlari va qoidalardan. Qolganini Paul javob beradi.',set:'Sozlamalar',name:'Ismingiz',lang:'Tilim',pin:'Paul PIN (faqat Paul)',ok:'Saqlash',
+     auto:'Avto javob',paul:'Paul javobi',ver:'Paul tasdiqladi',waitp:'Paul javobi kutilmoqda',answered:'Javob berildi',orig:'asl matn',reply:'Javob',confirm:'Tasdiqlash',remove:'O‘chirish',sure:'Aniqmi?',
+     none:'Hali savol yo‘q.',nomatch:'Topilmadi.',load:'Yuklanmoqda…',online:'Onlayn',offline:'Aloqa yo‘q',engine:'AI',data:'Ma’lumot',waiting:'kutilmoqda',badpin:'PIN noto‘g‘ri',needname:'Ismingizni kiriting',
+     src:'Manbalar',used:'ishlatilgan',sent:'G2 ma’lumotlari',admin:'Paul – admin',exp:'⬇ Jurnal',notOn:'🔔 Bildirish',notOff:'🔕 O‘chiq',logout:'Chiqish',srch:'Savollardan qidirish…',
+     newq:'Yangi savol',answ:'Savolingizga javob berildi',foot:'Har bir javob manba va sanani saqlaydi.'}
 };
 let lang = LS('ask_lang') || ((navigator.language||'en').slice(0,2) in LANGS ? (navigator.language||'en').slice(0,2) : 'en');
-let name = LS('ask_name') || '', pin = LS('ask_pin') || '', tab = 'all', msgs = [], data = null, busy = false;
+let name = LS('ask_name') || '', tok = LS('ask_tok') || '', tab = 'all', msgs = [], data = null, busy = false, online = null, engine = '', notify = LS('ask_notify')==='1';
 const T = k => (UI[lang]||UI.en)[k] || UI.en[k];
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tm = t => { const d=new Date(t); return d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}); };
+const post = (p,b) => fetch(W+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
 
 function texts(){
-  $('tAll').textContent=T('all'); $('tWait').textContent=T('wait'); $('tMine').textContent=T('mine');
-  $('go').textContent=T('send'); $('tx').placeholder=T('ph'); $('hint').textContent=W?T('hint'):T('noserver');
+  document.title = T('ttl'); $('ttl').textContent=T('ttl'); $('sub').textContent=T('sub');
+  document.querySelectorAll('.tabs button').forEach(b=>b.dataset.l=T(b.dataset.t));
+  $('go').textContent=T('send'); $('tx').placeholder=T('ph'); $('hint').textContent=T('hint'); $('fq').placeholder=T('srch');
   $('sT').textContent=T('set'); $('lN').textContent=T('name'); $('lL').textContent=T('lang'); $('lP').textContent=T('pin'); $('sok').textContent=T('ok');
-  $('lb').textContent='🌐 '+lang.toUpperCase(); $('ld') && ($('ld').textContent = W?T('load'):T('noserver'));
-  document.documentElement.lang = lang; $('lb').textContent='🌐 '+lang.toUpperCase();
+  $('lb').textContent='🌐 '+lang.toUpperCase(); $('ld') && ($('ld').textContent=T('load'));
+  $('aT').textContent=T('admin'); $('aExp').textContent=T('exp'); $('aNot').textContent=notify?T('notOn'):T('notOff'); $('aOut').textContent=T('logout');
+  $('foot').textContent=T('foot'); $('adm').hidden=!tok; document.documentElement.lang=lang; status();
 }
-function openSet(){
-  $('nm').value=name; $('pin').value=pin; $('serr').textContent='';
-  selLang = lang; drawLangs();
-  $('setw').hidden=false;
+function status(){
+  $('dot').className='dot '+(online===null?'':online?'on':'off'); $('sOn').textContent=online===false?T('offline'):T('online');
+  $('sEng').textContent=T('engine')+': '+(engine||'–'); $('sData').textContent=T('data')+': '+((data&&data.v)||'–');
+  const w=msgs.filter(m=>m.st==='waiting').length; $('sWait').textContent=w+' '+T('waiting');
+  const counts={all:msgs.length,wait:w,ans:msgs.length-w,mine:msgs.filter(m=>m.name===name).length};
+  document.querySelectorAll('.tabs button').forEach(b=>{ b.innerHTML=esc(b.dataset.l||T(b.dataset.t))+`<i>${counts[b.dataset.t]}</i>`; });
 }
-$('sb').onclick=openSet;
+
+// ---------- settings / login ----------
 let selLang = lang;
 function drawLangs(){ $('lg').innerHTML = Object.entries(LANGS).map(([k,v])=>`<button type="button" data-l="${k}" class="${k===selLang?'on':''}">${v}</button>`).join(''); }
-$('lg').onclick=e=>{ const b=e.target.closest('[data-l]'); if(!b) return; selLang=b.dataset.l; drawLangs(); const keep=lang; lang=selLang; texts(); lang=keep; };
-$('lb').onclick=openSet; $('sx').onclick=()=>{ if(name) $('setw').hidden=true; };
+function openSet(){ $('nm').value=name; $('pin').value=''; $('serr').textContent=''; selLang=lang; drawLangs(); $('setw').hidden=false; }
+$('sb').onclick=openSet; $('lb').onclick=openSet; $('sx').onclick=()=>{ if(name) $('setw').hidden=true; };
+$('lg').onclick=e=>{ const b=e.target.closest('[data-l]'); if(!b) return; selLang=b.dataset.l; drawLangs(); const k=lang; lang=selLang; texts(); lang=k; };
 $('sok').onclick=async()=>{
   const n=$('nm').value.trim(); if(!n){$('serr').textContent=T('needname');return;}
-  const p=$('pin').value.trim(); let okPin='', msg='';
-  if(p){
-    if(!W) msg=T('noserver');
-    else{ try{ const res=await fetch(W+'/pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:p})});
-            const r=await res.json(); if(r.ok) okPin=p; else msg=T('badpin'); }
-          catch(e){ msg=T('noserver')+' ('+String(e).slice(0,60)+')'; } }
-  }
-  // name and language are always saved; the PIN only when the server accepts it
-  name=n; pin=okPin; lang=selLang; LS('ask_name',name); LS('ask_pin',pin); LS('ask_lang',lang);
-  if(msg){ $('serr').textContent=msg; texts(); refresh(true); return; }
-  $('setw').hidden=true; texts(); refresh(true);
+  const p=$('pin').value.trim(); let msg='';
+  name=n; lang=selLang; LS('ask_name',name); LS('ask_lang',lang);
+  if(p){ try{ const r=await (await post('/login',{pin:p})).json(); if(r.ok&&r.token){ tok=r.token; LS('ask_tok',tok); } else msg=r.error||T('badpin'); }catch(e){ msg=T('offline'); } }
+  $('pin').value=''; texts(); refresh(true);
+  if(msg){ $('serr').textContent=msg; return; }
+  $('setw').hidden=true;
 };
-for(const [id,t] of [['tAll','all'],['tWait','wait'],['tMine','mine']]) $(id).onclick=()=>{tab=t; document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.id===id)); render();};
+$('aOut').onclick=()=>{ tok=''; LS('ask_tok',null); texts(); render(); };
+$('aExp').onclick=()=>{ location.href=W+'/export?token='+encodeURIComponent(tok); };
+$('aNot').onclick=async()=>{
+  if(!notify && 'Notification' in window){ try{ const p=await Notification.requestPermission(); if(p!=='granted'){ alertBox('Notifications blocked in the browser settings'); return; } }catch(e){} }
+  notify=!notify; LS('ask_notify',notify?'1':'0'); texts();
+};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b)); render(); });
+$('fq').addEventListener('input',()=>render());
 
+// ---------- list ----------
+function srcLine(m){
+  const s=m.src||{}, used=(m.a&&m.a.used)||[];
+  if(!s.data && !(s.refs||[]).length && !used.length) return '';
+  const refs=(used.length?used:(s.refs||[])).slice(0,6);
+  return `<div class="src"><b>${esc(T('src'))}:</b> ${esc(T('sent'))} ${esc(s.data||'')}${refs.length?' · '+refs.map(esc).join(' · '):''}</div>`;
+}
 function render(){
-  const isPaul = !!pin;
-  const w = msgs.filter(m=>m.st==='waiting').length;
-  $('wc').innerHTML = w ? `<span class="badge">${w}</span>` : '';
-  let L = msgs.slice().reverse();
-  if(tab==='wait') L = L.filter(m=>m.st==='waiting');
-  if(tab==='mine') L = L.filter(m=>m.name===name);
-  if(!L.length){ $('list').innerHTML=`<div class="empty">${esc(W?T('none'):T('noserver'))}</div>`; return; }
-  $('list').innerHTML = L.map(m=>{
-    const showO = m.q !== m.orig;
-    let a = '';
-    if(m.a) a = `<div class="a${m.a.by==='Paul'?' paul':''}"><span class="tag ${m.a.by==='Paul'?'p':'ai'}">${esc(m.a.by==='Paul'?T('paul'):T('ai'))}</span> ${esc(m.a.text)}`+
-        (m.a.orig && m.a.orig!==m.a.text ? ` <span class="orig" data-o="${esc(m.a.orig)}">${esc(T('orig'))}</span>`:'')+`</div>`;
-    else a = `<span class="tag w">${esc(T('waitp'))}</span>`;
-    const rep = isPaul ? `<div class="rep"><textarea placeholder="${esc(T('reply'))}" data-r="${m.id}"></textarea><button class="btn" data-s="${m.id}">${esc(T('reply'))}</button><button class="btn" style="background:#b42318" data-d="${m.id}">✕</button></div>` : '';
-    return `<div class="m${m.name===name?' mine':''}"><div class="who"><b>${esc(m.name)}</b> · ${tm(m.t)} · ${esc(LANGS[m.lang]||m.lang)}</div>
-      <div class="q">${esc(m.q)}${showO?` <span class="orig" data-o="${esc(m.orig)}">${esc(T('orig'))}</span>`:''}</div>${a}${cardsFor(m.orig+' '+m.q+' '+(m.a?m.a.text+' '+(m.a.orig||''):''))}${(isPaul && (m.st==='waiting'||tab==='wait'))||(isPaul&&tab!=='all')?rep:(isPaul?`<details><summary class="orig">${esc(T('reply'))}</summary>${rep}</details>`:'')}</div>`;
+  const admin=!!tok, q=$('fq').value.trim().toLowerCase();
+  let L=msgs.slice().reverse();
+  if(tab==='wait') L=L.filter(m=>m.st==='waiting'); if(tab==='ans') L=L.filter(m=>m.st!=='waiting'); if(tab==='mine') L=L.filter(m=>m.name===name);
+  if(q) L=L.filter(m=>[m.no,m.name,m.q,m.orig,m.a&&m.a.text].join(' ').toLowerCase().includes(q));
+  status();
+  if(!L.length){ $('list').innerHTML=`<div class="empty">${esc(q?T('nomatch'):T('none'))}</div>`; return; }
+  $('list').innerHTML=L.map(m=>{
+    const w=m.st==='waiting', byP=m.a&&m.a.by==='Paul', ok=m.a&&m.a.ok;
+    const chip=w?`<span class="chip w">${esc(T('waitp'))}</span>`:byP?`<span class="chip p">${esc(T('paul'))}</span>`:`<span class="chip a">${esc(T('answered'))}</span>`;
+    const showO=m.q!==m.orig;
+    let a='';
+    if(m.a){
+      const lab = byP ? `<span class="pv">✓ ${esc(T('paul'))}</span>` : `<span class="e">⚡ ${esc(T('auto'))}${m.a.eng?' · '+esc(m.a.eng):''}</span>${ok?`<span class="pv">✓ ${esc(T('ver'))}</span>`:''}`;
+      a=`<div class="ab"><div class="al">${lab}<span>· ${tm(m.a.t)}</span></div><div class="at">${esc(m.a.text)}${m.a.orig&&m.a.orig!==m.a.text?`<span class="orig" data-o="${esc(m.a.orig)}">${esc(T('orig'))}</span>`:''}</div>${byP?'':srcLine(m)}</div>`;
+    }
+    const acts = admin ? `<div class="acts"><textarea placeholder="${esc(T('reply'))}…" data-r="${m.id}"></textarea>
+        <button class="btn sm" data-s="${m.id}">${esc(T('reply'))}</button>${m.a&&!byP&&!ok?`<button class="btn sm ok" data-c="${m.id}">✓ ${esc(T('confirm'))}</button>`:''}<button class="btn sm red" data-d="${m.id}">${esc(T('remove'))}</button></div>` : '';
+    return `<article class="tk ${w?'w':byP?'pa':'ans'}"><div class="th"><span class="no">#${esc(m.no||'')}</span>${chip}<span class="sp">${tm(m.t)} · ${esc(LANGS[m.lang]||m.lang)}</span></div>
+      <div class="qb"><span class="who">${esc(m.name)}</span>${esc(m.q)}${showO?`<span class="orig" data-o="${esc(m.orig)}">${esc(T('orig'))}</span>`:''}</div>
+      ${cardsFor(m.orig+' '+m.q+' '+(m.a?m.a.text+' '+(m.a.orig||''):''))}${a}${admin&&(w||tab!=='all'||(m.a&&!byP&&!ok))?acts:(admin?`<details style="padding:0 12px 8px"><summary class="orig">${esc(T('reply'))}</summary>${acts}</details>`:'')}</article>`;
   }).join('');
 }
 document.addEventListener('click',async e=>{
   const o=e.target.closest('.orig[data-o]');
   if(o){ const n=o.nextElementSibling; if(n&&n.classList.contains('og')) n.remove(); else o.insertAdjacentHTML('afterend',`<div class="og">${esc(o.dataset.o)}</div>`); return; }
-  const s=e.target.closest('[data-s]'), d=e.target.closest('[data-d]');
-  if(s){ const ta=document.querySelector(`textarea[data-r="${s.dataset.s}"]`); const v=ta.value.trim(); if(!v) return; s.disabled=true;
-    try{ const r=await (await fetch(W+'/reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin,id:s.dataset.s,text:v})})).json(); if(r.error) alertBox(r.error); }catch(err){alertBox(String(err));}
-    refresh(true); }
-  if(d){ if(d.dataset.c!=='1'){ d.dataset.c='1'; d.textContent='?'; return; }
-    try{ await fetch(W+'/del',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin,id:d.dataset.d})}); }catch(err){}
-    refresh(true); }
+  const s=e.target.closest('[data-s]'), c=e.target.closest('[data-c]'), d=e.target.closest('[data-d]');
+  const call=async(p,b)=>{ try{ const r=await (await post(p,{token:tok,...b})).json(); if(r.error){ alertBox(r.error); if(/authori/.test(r.error)){ tok=''; LS('ask_tok',null); texts(); } } }catch(err){ alertBox(T('offline')); } refresh(true); };
+  if(s){ const ta=document.querySelector(`textarea[data-r="${s.dataset.s}"]`); const v=ta.value.trim(); if(!v) return; s.disabled=true; await call('/reply',{id:s.dataset.s,text:v}); }
+  if(c){ c.disabled=true; await call('/confirm',{id:c.dataset.c}); }
+  if(d){ if(d.dataset.k!=='1'){ d.dataset.k='1'; d.textContent=T('sure'); return; } await call('/del',{id:d.dataset.d}); }
 });
-function alertBox(t){ $('hint').textContent=t; $('hint').style.color='#d92d20'; setTimeout(()=>{$('hint').style.color='';texts();},6000); }
+function alertBox(t){ $('hint').textContent=t; $('hint').style.color='var(--red)'; setTimeout(()=>{$('hint').style.color='';texts();},6000); }
 
-
-// ---- "product cards" under each message: idents, packing lists, MRFs and MRF sheets found in the text -> open the details
+// ---------- detail cards (ident / packing list / MRF sheet -> open in G2 material tracking) ----------
 const TC={en:{open:'Open details ›',free:'free',need:'need',onmrf:'on MRF',sheet:'MRF sheet',lines:'lines'},
   ru:{open:'Подробнее ›',free:'свободно',need:'нужно',onmrf:'на MRF',sheet:'Лист MRF',lines:'строк'},
   tr:{open:'Detaylar ›',free:'serbest',need:'gerekli',onmrf:'MRF’de',sheet:'MRF sayfası',lines:'satır'}};
 const tc=k=>(TC[lang]||TC.en)[k];
 function cardsFor(text){
   const d=data; if(!d||!d.it) return '';
-  const T=String(text||'').toUpperCase(), out=[], seen=new Set();
-  const link=q=>'../find.html?q='+encodeURIComponent(q);
-  for(const id of (T.match(/\b[A-Z]{4,5}\d{5,6}\b/g)||[])){
-    if(seen.has(id)) continue; seen.add(id);
-    const rows=d.it.filter(r=>r[3]===id); if(!rows.length) continue;
+  const U=String(text||'').toUpperCase(), out=[], seen=new Set(), link=q=>'../find.html?q='+encodeURIComponent(q);
+  for(const id of (U.match(/\b[A-Z]{4,5}\d{5,6}\b/g)||[])){
+    if(seen.has(id)) continue; seen.add(id); const rows=d.it.filter(r=>r[3]===id); if(!rows.length) continue;
     const r=rows[0], free=rows.reduce((a,x)=>Math.max(a,+x[13]||0),0), need=rows.reduce((a,x)=>a+(+x[12]||0),0), onm=rows.reduce((a,x)=>a+(+x[11]||0),0);
-    out.push(`<a class="pc" href="${link(id)}"><span class="k">${esc(id)} · ${esc(r[7]||'')}</span><span class="d">${esc((lang==='ru'?r[5]:r[6])||r[5]||'')}</span>
-      <span class="n"><span class="${free>0?'g':'r'}">${tc('free')} ${free}</span>${need?`<span>${tc('need')} ${need}</span>`:''}${onm?`<span>${tc('onmrf')} ${onm}</span>`:''}</span><span class="go">${tc('open')}</span></a>`);
+    out.push(`<a class="pc" href="${link(id)}"><span class="k">${esc(id)} · ${esc(r[7]||'')}</span><span class="d">${esc((lang==='ru'?r[5]:r[6])||r[5]||'')}</span><span class="n"><span class="${free>0?'g':'r'}">${tc('free')} ${free}</span>${need?`<span>${tc('need')} ${need}</span>`:''}${onm?`<span>${tc('onmrf')} ${onm}</span>`:''}</span><span class="go">${tc('open')}</span></a>`);
   }
-  for(const pl of (T.match(/\bGMR\d+\/[\d\-]+|\bGER\d+\/[\d\-]+/g)||[])){
-    if(seen.has(pl)) continue; seen.add(pl);
-    let hit=null; for(const k in d.pl){ const p=d.pl[k].find(x=>x[1]===pl); if(p){hit=[k,p];break;} }
-    if(!hit) continue;
-    out.push(`<a class="pc" href="${link(pl)}"><span class="k">${esc(pl)} · ${esc(hit[0])}</span><span class="d">${esc(hit[1][3]||'')}</span>
-      <span class="n"><span class="${(+hit[1][8]||0)>0?'g':'r'}">${tc('free')} ${hit[1][8]} ${esc(hit[1][4]||'')}</span></span><span class="go">${tc('open')}</span></a>`);
+  for(const pl of (U.match(/\bGMR\d+\/[\d\-]+|\bGER\d+\/[\d\-]+/g)||[])){
+    if(seen.has(pl)) continue; seen.add(pl); let hit=null; for(const k in d.pl){ const p=d.pl[k].find(x=>x[1]===pl); if(p){hit=[k,p];break;} } if(!hit) continue;
+    out.push(`<a class="pc" href="${link(pl)}"><span class="k">${esc(pl)} · ${esc(hit[0])}</span><span class="d">${esc(hit[1][3]||'')}</span><span class="n"><span class="${(+hit[1][8]||0)>0?'g':'r'}">${tc('free')} ${esc(hit[1][8])} ${esc(hit[1][4]||'')}</span></span><span class="go">${tc('open')}</span></a>`);
   }
-  const nums=(T.match(/\d{4,5}/g)||[]);
+  const nums=(U.match(/\d{4,5}/g)||[]);
   for(const m of (d.M||[])){
     const no=String(m.MRF||''), sn=String(m.sheet||'');
-    const byNo=no && nums.some(n=>no.replace(/\D/g,'').endsWith(n.replace(/^0+/,'')) && n.replace(/^0+/,'').length>=4);
-    const sheetNo=sn.split(' ')[0], bySheet=/\d/.test(sheetNo) && new RegExp('(^|[^\\w])'+sheetNo.replace(/[^\w]/g,'')+'\\s+'+(sn.split(' ')[1]||'#')).test(T);
+    const byNo=no && nums.some(n=>n.replace(/^0+/,'').length>=4 && no.replace(/\D/g,'').endsWith(n.replace(/^0+/,'')));
+    const sheetNo=sn.split(' ')[0], bySheet=/\d/.test(sheetNo) && new RegExp('(^|[^\\w])'+sheetNo.replace(/[^\w]/g,'')+'\\s+'+(sn.split(' ')[1]||'#')).test(U);
     if(!(byNo||bySheet) || seen.has('M'+sn)) continue; seen.add('M'+sn);
-    out.push(`<a class="pc" href="${link(no||sn.split(' ').slice(1).join(' '))}"><span class="k">${esc(tc('sheet'))} ${esc(sn)}</span><span class="d">${esc(no||'—')}${m.MRF_date?' · '+esc(m.MRF_date):''}</span>
-      <span class="n"><span>${esc(String(m.status||'').split(' / ')[0])}</span><span>${m.lines} ${tc('lines')}</span></span><span class="go">${tc('open')}</span></a>`);
+    out.push(`<a class="pc" href="${link(no||sn.split(' ').slice(1).join(' '))}"><span class="k">${esc(tc('sheet'))} ${esc(sn)}</span><span class="d">${esc(no||'—')}${m.MRF_date?' · '+esc(m.MRF_date):''}</span><span class="n"><span>${esc(String(m.status||'').split(' / ')[0])}</span><span>${esc(m.lines)} ${tc('lines')}</span></span><span class="go">${tc('open')}</span></a>`);
   }
-  return out.length ? `<div class="cards">${out.slice(0,6).join('')}</div>` : '';
+  return out.length?`<div class="cards">${out.slice(0,6).join('')}</div>`:'';
 }
 
-// ---- search the G2 data on the phone, send only the matching lines to the server
+// ---------- data search on the phone: only matching lines go to the server, with their references ----------
 async function loadData(){ if(data) return data;
-  try{ data = await (await fetch('../find.json',{cache:'no-cache'})).json(); }catch(e){ data={it:[],pl:{},mr:{}}; }
-  try{ data.K = ((await (await fetch('know.json',{cache:'no-cache'})).json()).k)||[]; }catch(e){ data.K=[]; }
-  try{ const m = await (await fetch('../mrfg2.json',{cache:'no-cache'})).json(); data.M = (m.M||[]).map(x=>({sheet:x.s,MRF:x.no,MRF_date:x.dt,status:x.st,answer:x.ans,answer_date:x.ad,note:x.cm,type:x.ty,title:x.to,drawing:x.sf,lines:(x.L||[]).length})); data.Mdate=m.date||''; }catch(e){ data.M=[]; }
-  return data; }
-const F = ['title','drawing','rev','ident','type','desc_ru','desc_en','unit','drawing_qty','taken','reserved_for_RHI','on_our_MRF','still_needed','free_stock','can_take_new_MRF','short_CTQ','CTQ_ref','note','status','status_code','old_MRF','reserved_MRF','our_MRF','reserved_by_others','iwp','desc_tr'];
+  try{ data=await (await fetch('../find.json',{cache:'no-cache'})).json(); }catch(e){ data={it:[],pl:{},mr:{}}; }
+  try{ data.K=((await (await fetch('know.json',{cache:'no-cache'})).json()).k)||[]; }catch(e){ data.K=[]; }
+  try{ const m=await (await fetch('../mrfg2.json',{cache:'no-cache'})).json(); data.M=(m.M||[]).map(x=>({sheet:x.s,MRF:x.no,MRF_date:x.dt,status:x.st,answer:x.ans,answer_date:x.ad,note:x.cm,type:x.ty,title:x.to,drawing:x.sf,lines:(x.L||[]).length})); }catch(e){ data.M=[]; }
+  status(); return data; }
+const F=['title','drawing','rev','ident','type','desc_ru','desc_en','unit','drawing_qty','taken','reserved_for_RHI','on_our_MRF','still_needed','free_stock','can_take_new_MRF','short_CTQ','CTQ_ref','note','status','status_code','old_MRF','reserved_MRF','our_MRF','reserved_by_others','iwp','desc_tr'];
 function context(q){
-  const d=data; if(!d||!d.it) return '';
-  const Q=q.toUpperCase();
+  const d=data; if(!d||!d.it) return {ctx:'',refs:[]};
+  const Q=q.toUpperCase(), refs=[];
   const codes=new Set((Q.match(/[A-Z]{4,5}\d{5,6}|GMR\d+\/[\d\-]+|GER\d+\/[\d\-]+|MRF-[A-Z0-9\-]+|\d{5}/g)||[]));
   const words=q.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(w=>w.length>=3);
   const sc=[];
-  for(const r of d.it){
-    let s=0; const hay=(r.join(' ')).toLowerCase();
+  for(const r of d.it){ let s=0; const hay=r.join(' ').toLowerCase();
     for(const c of codes) if(hay.includes(c.toLowerCase())) s+=10;
-    for(const w of words){ const st=w.length>5?w.slice(0,w.length-2):w; if(hay.includes(st)) s+= /\d/.test(w)?3:1; }
-    if(s>0) sc.push([s,r]);
-  }
+    for(const w of words){ const st=w.length>5?w.slice(0,w.length-2):w; if(hay.includes(st)) s+=/\d/.test(w)?3:1; }
+    if(s>0) sc.push([s,r]); }
   sc.sort((a,b)=>b[0]-a[0]);
-  const top=sc.slice(0,10).map(x=>x[1]); const out=[];
-  for(const r of top){
-    const o={}; F.forEach((k,i)=>{ if(r[i]!==null&&r[i]!==''&&r[i]!==undefined) o[k]=r[i]; });
+  const top=sc.slice(0,10).map(x=>x[1]), out=[];
+  for(const r of top){ const o={}; F.forEach((k,i)=>{ if(r[i]!==null&&r[i]!==''&&r[i]!==undefined) o[k]=r[i]; });
     o.packing_lists=(d.pl[r[3]]||[]).slice(0,6).map(p=>({log:p[0],PL:p[1],desc:p[3],unit:p[4],qty:p[5],stock:p[6],reserved:p[7],free:p[8]}));
     o.mrfs=(d.mr[r[3]]||[]).slice(0,6).map(m=>({MRF:m[0],company:m[1],date:m[2],PL:m[3],qty:m[4],unit:m[5],status:m[6],title:m[7]}));
-    out.push(JSON.stringify(o));
-  }
+    out.push(JSON.stringify(o)); }
+  top.slice(0,5).forEach(r=>{ if(!refs.includes(r[3])) refs.push(r[3]); });
   for(const c of codes){ if(d.pl[c]&&!top.some(r=>r[3]===c)) out.push(JSON.stringify({ident:c,packing_lists:d.pl[c].slice(0,8)})); }
-  // our MRF sheets (follow-up MRF list): match MRF number, sheet number or title words
-  const mo=[]; const Qn=(Q.match(/\d{3,5}/g)||[]).map(x=>x.replace(/^0+/,''));
-  for(const m of (d.M||[])){
-    let s=0; const hay=(m.sheet+' '+m.MRF+' '+m.drawing+' '+m.title).toUpperCase();
+  for(const c of codes) if(/^GMR|^GER/.test(c) && !refs.includes(c)) refs.push(c);
+  const mo=[], Qn=(Q.match(/\d{3,5}/g)||[]).map(x=>x.replace(/^0+/,''));
+  for(const m of (d.M||[])){ let s=0; const hay=(m.sheet+' '+m.MRF+' '+m.drawing+' '+m.title).toUpperCase();
     for(const n of Qn) if(n.length>=3 && (String(m.MRF).replace(/\D/g,'').replace(/^0+/,'').endsWith(n) || hay.includes(n))) s+=10;
-    const sn=String(m.sheet).split(' ')[0]; if(new RegExp('(^|\\D)'+sn.replace(/[^\w]/g,'')+'(\\D|$)').test(Q) && /\d/.test(sn)) s+=4;
+    const sn=String(m.sheet).split(' ')[0]; if(/\d/.test(sn) && new RegExp('(^|\\D)'+sn.replace(/[^\w]/g,'')+'(\\D|$)').test(Q)) s+=4;
     for(const w of words){ if(w.length>=4 && hay.includes(w.toUpperCase())) s+=2; }
-    if(s>=8) mo.push([s,m]);
-  }
+    if(s>=8) mo.push([s,m]); }
   mo.sort((a,b)=>b[0]-a[0]);
   const mt=mo.slice(0,6).map(x=>'OUR MRF SHEET '+JSON.stringify(x[1]));
-  // work rules / site guides (from Paul's saved work knowledge)
+  mo.slice(0,3).forEach(x=>refs.push('MRF sheet '+x[1].sheet+(x[1].MRF?' ('+x[1].MRF+')':'')));
   const kr=[]; for(const k of (d.K||[])){ let s=0; const hw=(k.w+' '+k.t).toLowerCase();
     for(const w of words){ const st=w.length>5?w.slice(0,w.length-2):w; if(hw.includes(st)) s+=2; else if(k.x.toLowerCase().includes(st)) s+=1; }
     if(s>=2) kr.push([s,k]); }
   kr.sort((a,b)=>b[0]-a[0]);
-  // question in another language or no keyword hit: send all rules (small file), the AI picks the right one
-  const ks = (kr.length && (codes.size || mo.length)) ? kr.slice(0,3).map(x=>x[1]) : (kr.length ? [...kr.map(x=>x[1]), ...(d.K||[]).filter(k=>!kr.some(x=>x[1]===k))] : (d.K||[]));
+  const ks=(kr.length&&(codes.size||mo.length))?kr.slice(0,3).map(x=>x[1]):(kr.length?[...kr.map(x=>x[1]),...(d.K||[]).filter(k=>!kr.some(x=>x[1]===k))]:(d.K||[]));
+  kr.slice(0,2).forEach(x=>refs.push('Rule: '+x[1].t));
   mt.unshift(...ks.map(k=>'SITE RULE ('+k.t+'): '+k.x));
-  return ('data date '+(d.v||'')+'\n'+mt.join('\n')+'\n'+out.join('\n')).slice(0,13500);
+  return {ctx:('data date '+(d.v||'')+'\n'+mt.join('\n')+'\n'+out.join('\n')).slice(0,13500), refs:refs.slice(0,12)};
 }
+
+// ---------- ask ----------
 $('go').onclick=async()=>{
   const v=$('tx').value.trim(); if(!v||busy) return;
-  if(!W){ alertBox(T('noserver')); return; }
   if(!name){ openSet(); return; }
   busy=true; $('go').disabled=true;
-  try{ await loadData();
-    const r=await (await fetch(W+'/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,lang,text:v,ctx:context(v)})})).json();
-    if(r.error) alertBox(r.error); else $('tx').value='';
-  }catch(e){ alertBox(String(e)); }
+  try{ await loadData(); const c=context(v);
+    const r=await (await post('/ask',{name,lang,text:v,ctx:c.ctx,src:{data:data.v||'',refs:c.refs}})).json();
+    if(r.error) alertBox(r.error); else { $('tx').value=''; $('tx').style.height=''; mineIds.add(r.id); }
+  }catch(e){ alertBox(T('offline')); }
   busy=false; $('go').disabled=false; refresh(true);
 };
-$('tx').addEventListener('input',()=>{ $('tx').style.height='auto'; $('tx').style.height=Math.min(120,$('tx').scrollHeight)+'px'; });
-let last='';
-async function refresh(force){
-  if(!W){ render(); return; }
-  try{ const r=await (await fetch(W+'/msgs?lang='+lang,{cache:'no-store'})).json();
-    if(r.msgs){ const k=JSON.stringify(r.msgs); if(force||k!==last){ last=k; msgs=r.msgs; const keep=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.r; if(!keep) render(); } } }catch(e){}
+$('tx').addEventListener('input',()=>{ $('tx').style.height='auto'; $('tx').style.height=Math.min(130,$('tx').scrollHeight)+'px'; });
+
+// ---------- refresh + notifications ----------
+let last='', seenWait=null, seenAns=null; const mineIds=new Set();
+function note(title, body){
+  try{ if(navigator.vibrate) navigator.vibrate(120); }catch(e){}
+  if(notify && 'Notification' in window && Notification.permission==='granted'){ try{ new Notification(title,{body:body.slice(0,140),tag:'g2ask'}); }catch(e){} }
 }
-texts(); if(!name) openSet(); refresh(true); loadData().then(()=>render()); setInterval(refresh,15000);
+async function refresh(force){
+  try{ const r=await (await fetch(W+'/msgs?lang='+lang,{cache:'no-store'})).json();
+    online=true; engine=r.mode||engine;
+    if(r.msgs){
+      const waitIds=new Set(r.msgs.filter(m=>m.st==='waiting').map(m=>m.id));
+      const ansIds=new Set(r.msgs.filter(m=>m.st!=='waiting').map(m=>m.id));
+      if(seenWait && tok){ const nw=r.msgs.filter(m=>waitIds.has(m.id)&&!seenWait.has(m.id)); if(nw.length) note(T('newq')+' #'+nw[0].no, nw[0].name+': '+nw[0].q); }
+      if(seenAns){ const na=r.msgs.filter(m=>ansIds.has(m.id)&&!seenAns.has(m.id)&&(m.name===name)); if(na.length) note(T('answ')+' #'+na[0].no, na[0].a?na[0].a.text:''); }
+      seenWait=waitIds; seenAns=ansIds;
+      const n=waitIds.size; document.title=(tok&&n?'('+n+') ':'')+T('ttl');
+      const k=JSON.stringify(r.msgs);
+      if(force||k!==last){ last=k; msgs=r.msgs; const a=document.activeElement; if(!(a&&a.dataset&&a.dataset.r)) render(); else status(); }
+    }
+  }catch(e){ online=false; status(); }
+}
+texts(); if(!name) openSet(); refresh(true); loadData().then(()=>render());
+setInterval(refresh, 15000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refresh(); });
 </script>
 </body></html>
