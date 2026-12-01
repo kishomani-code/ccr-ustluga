@@ -18,7 +18,7 @@ jobs:
           ACC: ${{ secrets.CF_ACCOUNT_ID }}
         run: |
           if [ -z "$TOKEN" ] || [ -z "$ACC" ]; then echo "Secrets CF_API_TOKEN / CF_ACCOUNT_ID not set yet – nothing deployed."; exit 0; fi
-          node --check ask_worker/worker.js 2>/dev/null || cp ask_worker/worker.js /tmp/w.mjs && node --check /tmp/w.mjs
+          cp ask_worker/worker.js /tmp/w.mjs && node --check /tmp/w.mjs
           R=$(curl -sS -X PUT "https://api.cloudflare.com/client/v4/accounts/$ACC/workers/scripts/proud-paper-b708/content" \
             -H "Authorization: Bearer $TOKEN" \
             -F 'metadata={"main_module":"worker.js"};type=application/json' \
