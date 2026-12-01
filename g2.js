@@ -87,15 +87,18 @@
     const why = r => (r[18] || '').split(' – ')[0].replace(/\(.*$/, '').trim() || L('Completed', 'Выполнено');
     const T = [...new Set(A.map(r => r[0]))].sort();
     const RS = [...new Set(A.filter(r => r[17] === 'O').map(why))];
-    const R = A.filter(r => (!st || r[17] === st) && (!t || r[0] === t) && (!rs || why(r) === rs));
+    const pl = G2._hp || '', PS = [...new Set(A.filter(r => r[17] === 'O' && r[20]).map(r => r[20]))].sort();
+    const PC = {'Step 1': '#12b76a', 'Step 2': '#f79009', 'Step 3': '#2e90fa', 'Step 4': '#d92d20', 'Other ': '#98a2b3'};
+    const R = A.filter(r => (!st || r[17] === st) && (!t || r[0] === t) && (!rs || why(r) === rs) && (!pl || r[20] === pl));
     const bySS = {}; R.forEach(r => { (bySS[r[1]] = bySS[r[1]] || []).push(r); });
     return `<div class="card"><div class="kv"><b>${A.filter(r => r[17] === 'O').length}</b> ${L('open', 'открыто')} · <b>${A.filter(r => r[17] === 'C').length}</b> ${L('completed', 'выполнено')} · ${L('G0 / G1 subsystems that contain our G2 drawings – close before', 'подсистемы G0 / G1 с нашими чертежами G2 – закрыть до')} ${G2.HO.tgt}</div></div>
       ${chipsF('st', [['O', L('Open', 'Открыто'), A.filter(r => r[17] === 'O').length], ['C', L('Completed', 'Выполнено'), A.filter(r => r[17] === 'C').length], ['', L('All', 'Все'), A.length]], st)}
       ${chipsF('t', [['', L('All titles', 'Все титулы')], ...T.map(x => [x, x, A.filter(r => r[0] === x && r[17] === 'O').length])], t)}
       ${st === 'O' ? chipsF('r', [['', L('All reasons', 'Все причины')], ...RS.map(x => [x, x, A.filter(r => r[17] === 'O' && why(r) === x).length])], rs) : ''}
+      ${st === 'O' && PS.length ? chipsF('p', [['', L('All plan steps', 'Все этапы плана')], ...PS.map(x => [x, x, A.filter(r => r[17] === 'O' && r[20] === x).length])], pl) : ''}
       ${Object.keys(bySS).sort().map(k => { const X = bySS[k], f = X[0]; return `<div class="sect">${esc(k)} · ${esc(f[2])} · ${X.length}</div><div style="font-size:12px;color:var(--mut);margin:-4px 0 4px">${esc(f[3])}${f[4] ? ' · 👷 ' + esc(f[4]) : ''}</div>
         <div class="list">${X.map(r => `<div class="card" style="border-left:5px solid ${r[17] === 'C' ? '#12b76a' : '#f79009'};padding:8px 10px"><b style="font-size:13px">${esc(r[7])}</b> <span class="n">${esc(r[5])}${r[6] ? ' · ID ' + r[6] : ''}${r[10] != null ? ' · ' + r[11] + '/' + r[10] + ' ' + esc(r[9]) : ''}${r[13] ? ' · ' + esc(r[13]) : ''}</span>
-          <div style="font-size:12px">${esc(r[8])}${r[14] ? ' · ' + L('installed', 'смонт.') + ' ' + esc(r[14]) : ''}</div>${r[17] === 'O' ? `<div style="font-size:13px;font-weight:600;margin-top:3px">➡ ${esc(r[18])}</div>` : ''}</div>`).join('')}</div>`; }).join('') || `<div class="empty">${L('Nothing here', 'Пусто')}</div>`}`; }
+          <div style="font-size:12px">${esc(r[8])}${r[14] ? ' · ' + L('installed', 'смонт.') + ' ' + esc(r[14]) : ''}</div>${r[17] === 'O' ? `<div style="font-size:13px;font-weight:600;margin-top:3px">➡ ${esc(r[18])}</div>` : ''}${r[17] === 'O' && r[20] ? `<div style="font-size:12px;margin-top:4px;padding:4px 6px;border-radius:6px;background:${PC[r[20].slice(0, 6)] || '#98a2b3'}22;border-left:4px solid ${PC[r[20].slice(0, 6)] || '#98a2b3'}">📅 <b>${esc(r[20])}</b>${r[22] ? ' · ' + esc(r[22]) + '–' + esc(r[23]) : ''}<br>${esc(r[21])}${r[24] ? '<br>👷 ' + esc(r[24]) : ''}</div>` : ''}</div>`).join('')}</div>`; }).join('') || `<div class="empty">${L('Nothing here', 'Пусто')}</div>`}`; }
   // ---------- main menu ----------
   function home() { const d = G2.d; setHead(L('G2 scope · Train 2', 'G2 · линия 2') + ' · GPP E&I', `v${typeof APPV !== 'undefined' ? APPV : ''} · IWP ${d.iwpdate} · MDR ${d.date}`);
     const I = G2.I, R = I, a = lineStat(I), np = pend();
