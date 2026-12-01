@@ -229,7 +229,7 @@ const tc=k=>(TC[lang]||TC.en)[k];
 function cardsFor(text){
   const d=data; if(!d||!d.it) return '';
   const U=String(text||'').toUpperCase(), out=[], seen=new Set(), link=q=>'../find.html?q='+encodeURIComponent(q);
-  for(const id of (U.match(/\b[A-Z]{4,5}\d{5,6}\b/g)||[])){
+  for(const id of (U.match(/\b[A-Z]{2}[A-Z0-9]{2,3}\d{5,6}\b/g)||[])){
     if(seen.has(id)) continue; seen.add(id); const rows=d.it.filter(r=>r[3]===id); if(!rows.length) continue;
     const r=rows[0], free=rows.reduce((a,x)=>Math.max(a,+x[13]||0),0), need=rows.reduce((a,x)=>a+(+x[12]||0),0), onm=rows.reduce((a,x)=>a+(+x[11]||0),0);
     out.push(`<a class="pc" href="${link(id)}"><span class="k">${esc(id)} · ${esc(r[7]||'')}</span><span class="d">${esc((lang==='ru'?r[5]:r[6])||r[5]||'')}</span><span class="n"><span class="${free>0?'g':'r'}">${tc('free')} ${free}</span>${need?`<span>${tc('need')} ${need}</span>`:''}${onm?`<span>${tc('onmrf')} ${onm}</span>`:''}</span><span class="go">${tc('open')}</span></a>`);
@@ -261,7 +261,7 @@ const F=['title','drawing','rev','ident','type','desc_ru','desc_en','unit','draw
 function context(q){
   const d=data; if(!d||!d.it) return {ctx:'',refs:[]};
   const Q=latin(q), refs=[];
-  const codes=new Set((Q.match(/[A-Z]{4,5}\d{5,6}|G[ME]R\d+(?:\/[\d\-]+)?|MRF-[A-Z0-9\-]+|\d{5}/g)||[]));
+  const codes=new Set((Q.match(/[A-Z]{2}[A-Z0-9]{2,3}\d{5,6}|G[ME]R\d+(?:\/[\d\-]+)?|MRF-[A-Z0-9\-]+|\d{5}/g)||[]));
   const words=q.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(w=>w.length>=3||(/\d/.test(w)&&w.length>=2));
   const sc=[];
   for(const r of d.it){ let s=0; const hay=r.join(' ').toLowerCase();
@@ -316,7 +316,7 @@ function detectLang(t,l){ t=String(t||'');
 function lookup(q){
   const d=data; if(!d||!d.it) return '';
   const U=latin(q), out=[];
-  for(const id of [...new Set(U.match(/\b[A-Z]{4,5}\d{5,6}\b/g)||[])].slice(0,3)){
+  for(const id of [...new Set(U.match(/\b[A-Z]{2}[A-Z0-9]{2,3}\d{5,6}\b/g)||[])].slice(0,3)){
     const rows=d.it.filter(r=>r[3]===id), pl=(d.pl[id]||[]).filter(p=>+p[8]>0).sort((a,b)=>b[8]-a[8]);
     if(!rows.length && !pl.length) continue;
     const r=rows[0]||[], unit=r[7]||(pl[0]||[])[4]||'';
