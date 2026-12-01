@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>G2 Crew Ask</title>
+<meta name="theme-color" content="#1F3864">
+<style>
+@font-face{font-family:Inter;src:url(../fonts/inter-regular.woff) format('woff');font-weight:400}
+@font-face{font-family:Inter;src:url(../fonts/inter-semibold.woff) format('woff');font-weight:600}
+:root{--navy:#1F3864;--bg:#f3f5f9;--card:#fff;--fg:#1b2230;--mut:#667085;--line:#e3e7ee;--me:#e7f0ff;--ok:#12b76a;--wait:#f79009;--paul:#7a5af8}
+@media (prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b2029;--fg:#e8ebf1;--mut:#98a2b3;--line:#2a313d;--me:#1d2a44}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:10px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));display:flex;gap:8px;align-items:center}
+header h1{font-size:16px;margin:0;flex:1;font-weight:600}
+header a,header button{color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;text-decoration:none;cursor:pointer}
+.badge{background:#f04438;color:#fff;border-radius:10px;padding:0 7px;font-size:12px;margin-left:4px}
+main{max-width:760px;margin:0 auto;padding:10px max(12px,env(safe-area-inset-right)) 150px max(12px,env(safe-area-inset-left))}
+.tabs{display:flex;gap:6px;margin:4px 0 10px}
+.tabs button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:7px;font:inherit;font-size:13px}
+.tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.m{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.m.mine{background:var(--me)}
+.who{font-size:12px;color:var(--mut);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.who b{color:var(--fg)}
+.q{margin:4px 0 6px;white-space:pre-wrap;word-wrap:break-word}
+.a{border-left:3px solid var(--ok);padding:4px 0 2px 10px;white-space:pre-wrap;word-wrap:break-word}
+.a.paul{border-color:var(--paul)}
+.tag{font-size:11px;border-radius:6px;padding:1px 6px;font-weight:600}
+.tag.ai{background:#d1fadf;color:#05603a}.tag.p{background:#ebe9fe;color:#4a1fb8}.tag.w{background:#fef0c7;color:#93370d}
+.orig{font-size:12px;color:var(--mut);cursor:pointer;text-decoration:underline dotted}
+.og{font-size:13px;color:var(--mut);margin-top:3px;white-space:pre-wrap}
+.rep{display:flex;gap:6px;margin-top:8px}
+.rep textarea{flex:1;min-height:38px}
+.ask{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.ask .in{max-width:760px;margin:0 auto;display:flex;gap:8px}
+textarea,input,select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+textarea{resize:none;flex:1;min-height:44px;max-height:120px}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:0 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.5}
+.hint{max-width:760px;margin:4px auto 0;font-size:12px;color:var(--mut)}
+.set{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.set .box{background:var(--card);border-radius:14px;padding:18px;width:100%;max-width:380px}
+.set label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.set input,.set select{width:100%}
+.err{color:#d92d20;font-size:13px;margin:6px 0}
+.empty{color:var(--mut);text-align:center;padding:30px 10px}
+</style></head><body>
+<header><a href="../index.html" id="home">⌂</a><h1 id="ttl">G2 Crew Ask</h1><span id="wc"></span><button id="sb">⚙</button></header>
+<main>
+  <div class="tabs"><button id="tAll" class="on"></button><button id="tWait"></button><button id="tMine"></button></div>
+  <div id="list"><div class="empty" id="ld"></div></div>
+</main>
+<div class="ask"><div class="in"><textarea id="tx" rows="1"></textarea><button class="btn" id="go"></button></div><div class="hint" id="hint"></div></div>
+<div class="set" id="setw" hidden><div class="box">
+  <b id="sT"></b>
+  <label id="lN"></label><input id="nm" maxlength="40">
+  <label id="lL"></label><select id="lg"></select>
+  <label id="lP"></label><input id="pin" type="password" inputmode="numeric" autocomplete="off">
+  <div class="err" id="serr"></div>
+  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" id="sok" style="flex:1;padding:10px"></button></div>
+</div></div>
+<script>
+// Server link (Cloudflare Worker). Paul: set once after deploy – or open this page with ?w=https://…workers.dev
+const DEFAULT_W = '';
+const LS = (k,v)=>{try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null}};
+const qp = new URLSearchParams(location.search);
+if(qp.get('w')) LS('ask_w', qp.get('w').replace(/\/$/,''));
+const W = LS('ask_w') || DEFAULT_W;
+const LANGS = {en:'English',ru:'Русский',tr:'Türkçe',uz:"O'zbek",tg:'Тоҷикӣ',ky:'Кыргызча',az:'Azərbaycan',kk:'Қазақ',hi:'हिन्दी',ta:'தமிழ்'};
+const UI = {
+ en:{all:'All',wait:'Waiting',mine:'Mine',send:'Send',ph:'Ask about material, stock, MRF…',hint:'Answers come from the G2 follow-up data. If it is not there, Paul answers.',
+     set:'Settings',name:'Your name',lang:'My language',pin:'Paul PIN (only Paul)',ok:'Save',ai:'Auto answer',paul:'Paul',waitp:'Waiting for Paul',orig:'original',
+     reply:'Reply',del:'Delete',none:'No questions yet.',load:'Loading…',noserver:'Server not connected yet.',badpin:'Wrong PIN',needname:'Enter your name'},
+ ru:{all:'Все',wait:'Ожидают',mine:'Мои',send:'Отпр.',ph:'Спросите о материале, складе, MRF…',hint:'Ответы из данных G2. Если данных нет – ответит Paul.',
+     set:'Настройки',name:'Ваше имя',lang:'Мой язык',pin:'PIN Paul (только Paul)',ok:'Сохранить',ai:'Автоответ',paul:'Paul',waitp:'Ждём ответа Paul',orig:'оригинал',
+     reply:'Ответить',del:'Удалить',none:'Вопросов пока нет.',load:'Загрузка…',noserver:'Сервер ещё не подключён.',badpin:'Неверный PIN',needname:'Введите имя'},
+ tr:{all:'Tümü',wait:'Bekleyen',mine:'Benim',send:'Gönder',ph:'Malzeme, stok, MRF hakkında sorun…',hint:'Cevaplar G2 takip verisinden. Yoksa Paul cevaplar.',
+     set:'Ayarlar',name:'Adınız',lang:'Dilim',pin:'Paul PIN (sadece Paul)',ok:'Kaydet',ai:'Otomatik cevap',paul:'Paul',waitp:'Paul bekleniyor',orig:'orijinal',
+     reply:'Cevapla',del:'Sil',none:'Henüz soru yok.',load:'Yükleniyor…',noserver:'Sunucu henüz bağlı değil.',badpin:'Yanlış PIN',needname:'Adınızı girin'},
+ uz:{all:'Hammasi',wait:'Kutilmoqda',mine:'Meniki',send:'Yuborish',ph:'Material, ombor, MRF haqida so‘rang…',hint:'Javoblar G2 ma’lumotlaridan. Bo‘lmasa Paul javob beradi.',
+     set:'Sozlamalar',name:'Ismingiz',lang:'Tilim',pin:'Paul PIN (faqat Paul)',ok:'Saqlash',ai:'Avto javob',paul:'Paul',waitp:'Paul javobi kutilmoqda',orig:'asl matn',
+     reply:'Javob',del:'O‘chirish',none:'Hali savol yo‘q.',load:'Yuklanmoqda…',noserver:'Server hali ulanmagan.',badpin:'PIN noto‘g‘ri',needname:'Ismingizni kiriting'}
+};
+let lang = LS('ask_lang') || ((navigator.language||'en').slice(0,2) in LANGS ? (navigator.language||'en').slice(0,2) : 'en');
+let name = LS('ask_name') || '', pin = LS('ask_pin') || '', tab = 'all', msgs = [], data = null, busy = false;
+const T = k => (UI[lang]||UI.en)[k] || UI.en[k];
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tm = t => { const d=new Date(t); return d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}); };
+
+function texts(){
+  $('tAll').textContent=T('all'); $('tWait').textContent=T('wait'); $('tMine').textContent=T('mine');
+  $('go').textContent=T('send'); $('tx').placeholder=T('ph'); $('hint').textContent=W?T('hint'):T('noserver');
+  $('sT').textContent=T('set'); $('lN').textContent=T('name'); $('lL').textContent=T('lang'); $('lP').textContent=T('pin'); $('sok').textContent=T('ok');
+  $('ld') && ($('ld').textContent = W?T('load'):T('noserver'));
+  document.documentElement.lang = lang;
+}
+function openSet(){
+  $('nm').value=name; $('pin').value=pin; $('serr').textContent='';
+  $('lg').innerHTML = Object.entries(LANGS).map(([k,v])=>`<option value="${k}"${k===lang?' selected':''}>${v}</option>`).join('');
+  $('setw').hidden=false;
+}
+$('sb').onclick=openSet;
+$('lg').onchange=()=>{lang=$('lg').value; texts();};
+$('sok').onclick=async()=>{
+  const n=$('nm').value.trim(); if(!n){$('serr').textContent=T('needname');return;}
+  const p=$('pin').value.trim();
+  if(p && W){ try{ const r=await (await fetch(W+'/pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:p})})).json(); if(!r.ok){$('serr').textContent=T('badpin');return;} }catch(e){} }
+  name=n; pin=p; lang=$('lg').value; LS('ask_name',name); LS('ask_pin',pin); LS('ask_lang',lang);
+  $('setw').hidden=true; texts(); refresh(true);
+};
+for(const [id,t] of [['tAll','all'],['tWait','wait'],['tMine','mine']]) $(id).onclick=()=>{tab=t; document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.id===id)); render();};
+
+function render(){
+  const isPaul = !!pin;
+  const w = msgs.filter(m=>m.st==='waiting').length;
+  $('wc').innerHTML = w ? `<span class="badge">${w}</span>` : '';
+  let L = msgs.slice().reverse();
+  if(tab==='wait') L = L.filter(m=>m.st==='waiting');
+  if(tab==='mine') L = L.filter(m=>m.name===name);
+  if(!L.length){ $('list').innerHTML=`<div class="empty">${esc(W?T('none'):T('noserver'))}</div>`; return; }
+  $('list').innerHTML = L.map(m=>{
+    const showO = m.q !== m.orig;
+    let a = '';
+    if(m.a) a = `<div class="a${m.a.by==='Paul'?' paul':''}"><span class="tag ${m.a.by==='Paul'?'p':'ai'}">${esc(m.a.by==='Paul'?T('paul'):T('ai'))}</span> ${esc(m.a.text)}`+
+        (m.a.orig && m.a.orig!==m.a.text ? ` <span class="orig" data-o="${esc(m.a.orig)}">${esc(T('orig'))}</span>`:'')+`</div>`;
+    else a = `<span class="tag w">${esc(T('waitp'))}</span>`;
+    const rep = isPaul ? `<div class="rep"><textarea placeholder="${esc(T('reply'))}" data-r="${m.id}"></textarea><button class="btn" data-s="${m.id}">${esc(T('reply'))}</button><button class="btn" style="background:#b42318" data-d="${m.id}">✕</button></div>` : '';
+    return `<div class="m${m.name===name?' mine':''}"><div class="who"><b>${esc(m.name)}</b> · ${tm(m.t)} · ${esc(LANGS[m.lang]||m.lang)}</div>
+      <div class="q">${esc(m.q)}${showO?` <span class="orig" data-o="${esc(m.orig)}">${esc(T('orig'))}</span>`:''}</div>${a}${(isPaul && (m.st==='waiting'||tab==='wait'))||(isPaul&&tab!=='all')?rep:(isPaul?`<details><summary class="orig">${esc(T('reply'))}</summary>${rep}</details>`:'')}</div>`;
+  }).join('');
+}
+document.addEventListener('click',async e=>{
+  const o=e.target.closest('.orig[data-o]');
+  if(o){ const n=o.nextElementSibling; if(n&&n.classList.contains('og')) n.remove(); else o.insertAdjacentHTML('afterend',`<div class="og">${esc(o.dataset.o)}</div>`); return; }
+  const s=e.target.closest('[data-s]'), d=e.target.closest('[data-d]');
+  if(s){ const ta=document.querySelector(`textarea[data-r="${s.dataset.s}"]`); const v=ta.value.trim(); if(!v) return; s.disabled=true;
+    try{ const r=await (await fetch(W+'/reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin,id:s.dataset.s,text:v})})).json(); if(r.error) alertBox(r.error); }catch(err){alertBox(String(err));}
+    refresh(true); }
+  if(d){ if(d.dataset.c!=='1'){ d.dataset.c='1'; d.textContent='?'; return; }
+    try{ await fetch(W+'/del',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin,id:d.dataset.d})}); }catch(err){}
+    refresh(true); }
+});
+function alertBox(t){ $('hint').textContent=t; $('hint').style.color='#d92d20'; setTimeout(()=>{$('hint').style.color='';texts();},6000); }
+
+// ---- search the G2 data on the phone, send only the matching lines to the server
+async function loadData(){ if(data) return data; try{ data = await (await fetch('../find.json',{cache:'no-cache'})).json(); }catch(e){ data={it:[],pl:{},mr:{}}; } return data; }
+const F = ['title','drawing','rev','ident','type','desc_ru','desc_en','unit','drawing_qty','taken','reserved_for_RHI','on_our_MRF','still_needed','free_stock','can_take_new_MRF','short_CTQ','CTQ_ref','note','status','status_code','old_MRF','reserved_MRF','our_MRF','reserved_by_others','iwp','desc_tr'];
+function context(q){
+  const d=data; if(!d||!d.it) return '';
+  const Q=q.toUpperCase();
+  const codes=new Set((Q.match(/[A-Z]{4,5}\d{5,6}|GMR\d+\/[\d\-]+|GER\d+\/[\d\-]+|MRF-[A-Z0-9\-]+|\d{5}/g)||[]));
+  const words=q.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(w=>w.length>=3);
+  const sc=[];
+  for(const r of d.it){
+    let s=0; const hay=(r.join(' ')).toLowerCase();
+    for(const c of codes) if(hay.includes(c.toLowerCase())) s+=10;
+    for(const w of words){ const st=w.length>5?w.slice(0,w.length-2):w; if(hay.includes(st)) s+= /\d/.test(w)?3:1; }
+    if(s>0) sc.push([s,r]);
+  }
+  sc.sort((a,b)=>b[0]-a[0]);
+  const top=sc.slice(0,10).map(x=>x[1]); const out=[];
+  for(const r of top){
+    const o={}; F.forEach((k,i)=>{ if(r[i]!==null&&r[i]!==''&&r[i]!==undefined) o[k]=r[i]; });
+    o.packing_lists=(d.pl[r[3]]||[]).slice(0,6).map(p=>({log:p[0],PL:p[1],desc:p[3],unit:p[4],qty:p[5],stock:p[6],reserved:p[7],free:p[8]}));
+    o.mrfs=(d.mr[r[3]]||[]).slice(0,6).map(m=>({MRF:m[0],company:m[1],date:m[2],PL:m[3],qty:m[4],unit:m[5],status:m[6],title:m[7]}));
+    out.push(JSON.stringify(o));
+  }
+  for(const c of codes){ if(d.pl[c]&&!top.some(r=>r[3]===c)) out.push(JSON.stringify({ident:c,packing_lists:d.pl[c].slice(0,8)})); }
+  return ('data date '+(d.v||'')+'\n'+out.join('\n')).slice(0,13500);
+}
+$('go').onclick=async()=>{
+  const v=$('tx').value.trim(); if(!v||busy) return;
+  if(!W){ alertBox(T('noserver')); return; }
+  if(!name){ openSet(); return; }
+  busy=true; $('go').disabled=true;
+  try{ await loadData();
+    const r=await (await fetch(W+'/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,lang,text:v,ctx:context(v)})})).json();
+    if(r.error) alertBox(r.error); else $('tx').value='';
+  }catch(e){ alertBox(String(e)); }
+  busy=false; $('go').disabled=false; refresh(true);
+};
+$('tx').addEventListener('input',()=>{ $('tx').style.height='auto'; $('tx').style.height=Math.min(120,$('tx').scrollHeight)+'px'; });
+let last='';
+async function refresh(force){
+  if(!W){ render(); return; }
+  try{ const r=await (await fetch(W+'/msgs?lang='+lang,{cache:'no-store'})).json();
+    if(r.msgs){ const k=JSON.stringify(r.msgs); if(force||k!==last){ last=k; msgs=r.msgs; const keep=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.r; if(!keep) render(); } } }catch(e){}
+}
+texts(); if(!name) openSet(); refresh(true); loadData(); setInterval(refresh,15000);
+</script>
+</body></html>
