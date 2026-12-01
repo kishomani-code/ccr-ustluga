@@ -42,10 +42,11 @@ textarea{resize:none;flex:1;min-height:44px;max-height:120px}
 .set .box{background:var(--card);border-radius:14px;padding:18px;width:100%;max-width:380px}
 .set label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 .set input,.set select{width:100%}
+.lgs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lgs button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;padding:9px 6px;font:inherit;font-size:14px;cursor:pointer}.lgs button.on{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:600}
 .err{color:#d92d20;font-size:13px;margin:6px 0}
 .empty{color:var(--mut);text-align:center;padding:30px 10px}
 </style></head><body>
-<header><a href="../index.html" id="home">⌂</a><h1 id="ttl">G2 Crew Ask</h1><span id="wc"></span><button id="sb">⚙</button></header>
+<header><a href="../index.html" id="home">⌂</a><h1 id="ttl">G2 Crew Ask</h1><span id="wc"></span><button id="lb">🌐</button><button id="sb">⚙</button></header>
 <main>
   <div class="tabs"><button id="tAll" class="on"></button><button id="tWait"></button><button id="tMine"></button></div>
   <div id="list"><div class="empty" id="ld"></div></div>
@@ -54,7 +55,7 @@ textarea{resize:none;flex:1;min-height:44px;max-height:120px}
 <div class="set" id="setw" hidden><div class="box">
   <b id="sT"></b>
   <label id="lN"></label><input id="nm" maxlength="40">
-  <label id="lL"></label><select id="lg"></select>
+  <label id="lL"></label><div id="lg" class="lgs"></div>
   <label id="lP"></label><input id="pin" type="password" inputmode="numeric" autocomplete="off">
   <div class="err" id="serr"></div>
   <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" id="sok" style="flex:1;padding:10px"></button></div>
@@ -93,20 +94,23 @@ function texts(){
   $('go').textContent=T('send'); $('tx').placeholder=T('ph'); $('hint').textContent=W?T('hint'):T('noserver');
   $('sT').textContent=T('set'); $('lN').textContent=T('name'); $('lL').textContent=T('lang'); $('lP').textContent=T('pin'); $('sok').textContent=T('ok');
   $('ld') && ($('ld').textContent = W?T('load'):T('noserver'));
-  document.documentElement.lang = lang;
+  document.documentElement.lang = lang; $('lb').textContent='🌐 '+lang.toUpperCase();
 }
 function openSet(){
   $('nm').value=name; $('pin').value=pin; $('serr').textContent='';
-  $('lg').innerHTML = Object.entries(LANGS).map(([k,v])=>`<option value="${k}"${k===lang?' selected':''}>${v}</option>`).join('');
+  selLang = lang; drawLangs();
   $('setw').hidden=false;
 }
 $('sb').onclick=openSet;
-$('lg').onchange=()=>{lang=$('lg').value; texts();};
+let selLang = lang;
+function drawLangs(){ $('lg').innerHTML = Object.entries(LANGS).map(([k,v])=>`<button type="button" data-l="${k}" class="${k===selLang?'on':''}">${v}</button>`).join(''); }
+$('lg').onclick=e=>{ const b=e.target.closest('[data-l]'); if(!b) return; selLang=b.dataset.l; drawLangs(); const keep=lang; lang=selLang; texts(); lang=keep; };
+$('lb').onclick=openSet;
 $('sok').onclick=async()=>{
   const n=$('nm').value.trim(); if(!n){$('serr').textContent=T('needname');return;}
   const p=$('pin').value.trim();
   if(p && W){ try{ const r=await (await fetch(W+'/pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:p})})).json(); if(!r.ok){$('serr').textContent=T('badpin');return;} }catch(e){} }
-  name=n; pin=p; lang=$('lg').value; LS('ask_name',name); LS('ask_pin',pin); LS('ask_lang',lang);
+  name=n; pin=p; lang=selLang; LS('ask_name',name); LS('ask_pin',pin); LS('ask_lang',lang);
   $('setw').hidden=true; texts(); refresh(true);
 };
 for(const [id,t] of [['tAll','all'],['tWait','wait'],['tMine','mine']]) $(id).onclick=()=>{tab=t; document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.id===id)); render();};
