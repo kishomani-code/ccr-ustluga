@@ -4,7 +4,7 @@ const FILES = ['./find.html','./find.json','./theme.css','./tray.js','./g2.js','
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && !k.startsWith('appdata-')).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
   e.respondWith(
     fetch(e.request, {cache: 'no-store'}).then(res => {
       if (res.ok && !/\/(data|data_d48|data_cold|data_1801|data_8810|eng_ccr|eng_d48|eng_cold|eng_1801|eng_8810|rfi_ccr|rfi_d48|rfi_cold|rfi_1801|rfi_8810|loto|tray|g2|qc|areas\/[^/]+|ax\/[^/]+)\.json$/.test(e.request.url.split('?')[0])) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request.url.split('?')[0], copy)); } return res;

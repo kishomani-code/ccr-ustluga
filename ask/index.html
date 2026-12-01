@@ -8,7 +8,7 @@
 @font-face{font-family:Inter;src:url(../fonts/inter-semibold.woff) format('woff');font-weight:600}
 :root{--navy:#1F3864;--bg:#f3f5f9;--card:#fff;--fg:#1b2230;--mut:#667085;--line:#e3e7ee;--me:#e7f0ff;--ok:#12b76a;--wait:#f79009;--paul:#7a5af8}
 @media (prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b2029;--fg:#e8ebf1;--mut:#98a2b3;--line:#2a313d;--me:#1d2a44}}
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:10px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));display:flex;gap:8px;align-items:center}
 header h1{font-size:16px;margin:0;flex:1;font-weight:600}
@@ -53,7 +53,7 @@ textarea{resize:none;flex:1;min-height:44px;max-height:120px}
 </main>
 <div class="ask"><div class="in"><textarea id="tx" rows="1"></textarea><button class="btn" id="go"></button></div><div class="hint" id="hint"></div></div>
 <div class="set" id="setw" hidden><div class="box">
-  <b id="sT"></b>
+  <div style="display:flex;justify-content:space-between;align-items:center"><b id="sT"></b><button type="button" id="sx" style="border:0;background:none;font-size:20px;color:var(--mut);cursor:pointer">✕</button></div>
   <label id="lN"></label><input id="nm" maxlength="40">
   <label id="lL"></label><div id="lg" class="lgs"></div>
   <label id="lP"></label><input id="pin" type="password" inputmode="numeric" autocomplete="off">
@@ -93,7 +93,7 @@ function texts(){
   $('tAll').textContent=T('all'); $('tWait').textContent=T('wait'); $('tMine').textContent=T('mine');
   $('go').textContent=T('send'); $('tx').placeholder=T('ph'); $('hint').textContent=W?T('hint'):T('noserver');
   $('sT').textContent=T('set'); $('lN').textContent=T('name'); $('lL').textContent=T('lang'); $('lP').textContent=T('pin'); $('sok').textContent=T('ok');
-  $('ld') && ($('ld').textContent = W?T('load'):T('noserver'));
+  $('lb').textContent='🌐 '+lang.toUpperCase(); $('ld') && ($('ld').textContent = W?T('load'):T('noserver'));
   document.documentElement.lang = lang; $('lb').textContent='🌐 '+lang.toUpperCase();
 }
 function openSet(){
@@ -105,12 +105,19 @@ $('sb').onclick=openSet;
 let selLang = lang;
 function drawLangs(){ $('lg').innerHTML = Object.entries(LANGS).map(([k,v])=>`<button type="button" data-l="${k}" class="${k===selLang?'on':''}">${v}</button>`).join(''); }
 $('lg').onclick=e=>{ const b=e.target.closest('[data-l]'); if(!b) return; selLang=b.dataset.l; drawLangs(); const keep=lang; lang=selLang; texts(); lang=keep; };
-$('lb').onclick=openSet;
+$('lb').onclick=openSet; $('sx').onclick=()=>{ if(name) $('setw').hidden=true; };
 $('sok').onclick=async()=>{
   const n=$('nm').value.trim(); if(!n){$('serr').textContent=T('needname');return;}
-  const p=$('pin').value.trim();
-  if(p && W){ try{ const r=await (await fetch(W+'/pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:p})})).json(); if(!r.ok){$('serr').textContent=T('badpin');return;} }catch(e){} }
-  name=n; pin=p; lang=selLang; LS('ask_name',name); LS('ask_pin',pin); LS('ask_lang',lang);
+  const p=$('pin').value.trim(); let okPin='', msg='';
+  if(p){
+    if(!W) msg=T('noserver');
+    else{ try{ const res=await fetch(W+'/pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:p})});
+            const r=await res.json(); if(r.ok) okPin=p; else msg=T('badpin'); }
+          catch(e){ msg=T('noserver')+' ('+String(e).slice(0,60)+')'; } }
+  }
+  // name and language are always saved; the PIN only when the server accepts it
+  name=n; pin=okPin; lang=selLang; LS('ask_name',name); LS('ask_pin',pin); LS('ask_lang',lang);
+  if(msg){ $('serr').textContent=msg; texts(); refresh(true); return; }
   $('setw').hidden=true; texts(); refresh(true);
 };
 for(const [id,t] of [['tAll','all'],['tWait','wait'],['tMine','mine']]) $(id).onclick=()=>{tab=t; document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.id===id)); render();};
