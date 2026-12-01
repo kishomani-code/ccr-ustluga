@@ -1,0 +1,13 @@
+// Cloudflare Worker settings for the G2 Crew Ask server (deployed by Cloudflare Workers Builds from this folder).
+// Secrets (ADMIN_PIN, ANTHROPIC_KEY) are NOT here – they stay in Cloudflare.
+{
+  "name": "proud-paper-b708",
+  "main": "ask_worker/worker.js",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": true,
+  "keep_vars": true,
+  "ai": { "binding": "AI" },
+  "kv_namespaces": [
+    { "binding": "CHAT", "id": "c3e07d0251f5461292d224b8792fae25" }
+  ]
+}
