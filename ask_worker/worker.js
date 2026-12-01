@@ -28,7 +28,7 @@ async function llm(env, messages, max_tokens){
 }
 const MT = '@cf/meta/m2m100-1.2b';
 const ORIGINS = ['https://kishomani-code.github.io'];
-const LANGS = {en:'English',ru:'Russian',tr:'Turkish',uz:'Uzbek',tg:'Tajik',ky:'Kyrgyz',az:'Azerbaijani',kk:'Kazakh',hi:'Hindi',ta:'Tamil'};
+const LANGS = {en:'English',ru:'Russian',tr:'Turkish',uz:'Uzbek',hi:'Hindi'};
 const MAXMSG = 500;
 const hits = new Map();
 
