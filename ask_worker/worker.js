@@ -98,11 +98,20 @@ async function trFree(env, text, from, to){
 }
 async function answerFree(env, q, ctx){
   if(!env.AI || !ctx || ctx.length<40) return null;
-  const sys=`Answer RHI site crew questions ONLY from DATA. If DATA does not clearly answer, or it is about permits, approvals, accidents, people or plans, reply exactly: NO
-Otherwise 1-3 short English sentences. Never invent numbers.`;
-  try{ const r=await llm(env,[{role:'system',content:sys},{role:'user',content:`QUESTION: ${q}\n\nDATA:\n${ctx.slice(0,6000)}`}],220);
-    const t=clean(r.text,1200); if(!t||/^\W*NO\W*$/i.test(t)||/^no[.,!\s]/i.test(t)) return null;
-    const nums=(t.match(/\d+(?:[.,]\d+)?/g)||[]).filter(n=>n.length>1); if(nums.some(n=>!ctx.includes(n))) return null; return t; }catch(e){ return null; }
+  const sys=`You answer questions from the RHI E&I site crew (Ust-Luga gas plant, G2 area) using ONLY the DATA given.
+If DATA does not clearly answer, or the question is about permits, approvals, accidents, people, HR or plans, reply exactly: NO
+Otherwise write a clear, complete answer in English, in this layout:
+Answer: <one direct sentence – yes / no / the status>
+Details:
+- <one bullet per item: ident – short description – qty + unit>
+- <packing list (GMR…) and free stock, if in DATA>
+- <MRF number, status, date, approved / received qty, if in DATA>
+What to do: <next step from DATA, e.g. collect from warehouse, give MRF number and send, raise CTQ>
+Rules: copy idents, GMR packing lists, MRF numbers, quantities and units exactly as in DATA. Never invent or round numbers. Leave out a bullet if DATA has nothing for it. No greetings, no apologies.`;
+  try{ const r=await llm(env,[{role:'system',content:sys},{role:'user',content:`QUESTION: ${q}\n\nDATA:\n${ctx.slice(0,12000)}`}],700);
+    const t=clean(r.text,3000); if(!t||/^\W*NO\W*$/i.test(t)||/^no[.,!\s]/i.test(t)) return null;
+    const hay=ctx+' '+q;
+    const nums=(t.match(/\d+(?:[.,]\d+)?/g)||[]).filter(n=>n.length>1); if(nums.some(n=>!hay.includes(n)&&!hay.includes(n.replace(',','.'))&&!hay.includes(n.replace('.',',')))) return null; return t; }catch(e){ return null; }
 }
 
 // ---------- translation of the message list for one reader language ----------
