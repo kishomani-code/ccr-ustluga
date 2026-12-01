@@ -335,7 +335,7 @@ function lookup(q){
   const R=d.MR||[], shown=new Set(), det=[];
   const st=x=>String(x.st||'').split(' / ')[0];
   const full=x=>{ if(shown.has(x.s)) return; shown.add(x.s); const L=x.L||[];
-    let t=`■ MRF sheet ${x.s}\nMRF: ${x.no||'no MRF number yet'}${x.dt?' · date '+x.dt:''} · type ${x.ty||''} · log ${x.log||''}\nStatus: ${st(x)}${x.ans?' · answer: '+x.ans+(x.ad?' ('+x.ad+')':''):''}\nDrawing: ${x.sf||''}`;
+    let t=`■ MRF sheet ${x.s}\nMRF: ${x.no||'no MRF number yet'}${x.dt?' · date '+x.dt:''} · type ${x.ty||''} · log ${x.log||''}\nStatus: ${st(x)}${x.ans&&!st(x).startsWith(String(x.ans).slice(0,20))?' · answer: '+x.ans:''}${x.ad?' · answer date '+x.ad:''}\nDrawing: ${x.sf||''}`;
     if(x.mq!=null) t+=`\nApproved qty ${x.mq} · received ${x.rcv||0} · still to collect ${Math.max(0,(+x.mq||0)-(+x.rcv||0))}`;
     if(x.who) t+=`\nSend to / contact: ${x.who}`;
     const LM=shown.size>1?10:25; t+=`\nLines (${L.length}):`+L.slice(0,LM).map(l=>`\n ${l[0]}. ${l[6]} – ${String(l[5]||'').replace(/\s+/g,' ').slice(0,70)} – ${l[8]} ${l[9]||''} – ${l[2]||''}`).join('')+(L.length>LM?`\n … ${L.length-LM} more lines (open the MRF sheet)`:'');
@@ -370,12 +370,13 @@ function lookup(q){
 }
 
 // ---------- ask ----------
+let P='';
 $('go').onclick=async()=>{
   const v=$('tx').value.trim(); if(!v||busy) return;
   if(!name){ openSet(); return; }
   busy=true; $('go').disabled=true;
   try{ await loadData(); const c=context(v);
-    const r=await (await post('/ask',{name,lang:detectLang(v,lang),text:v,ctx:c.ctx,pre:lookup(v),src:{data:data.v||'',refs:c.refs}})).json();
+    const r=await (await post('/ask',{name,lang:detectLang(v,lang),text:v,ctx:c.ctx,pre:(P=lookup(v)),src:{data:data.v||'',refs:P?c.refs.filter(r=>P.includes(String(r).replace(/^MRF sheet /,'').split(' (')[0])||/^Rule/.test(r)).concat(c.refs.filter(r=>/^MRF sheet/.test(r)&&P.includes(String(r).slice(10).split(' (')[0])).length?[]:[]):c.refs}})).json();
     if(r.error) alertBox(r.error); else { $('tx').value=''; $('tx').style.height=''; mineIds.add(r.id); }
   }catch(e){ alertBox(T('offline')); }
   busy=false; $('go').disabled=false; refresh(true);
