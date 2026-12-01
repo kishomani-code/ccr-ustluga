@@ -255,7 +255,7 @@ function cardsFor(text){
 async function loadData(){ if(data) return data;
   try{ data=await (await fetch('../find.json',{cache:'no-cache'})).json(); }catch(e){ data={it:[],pl:{},mr:{}}; }
   try{ data.K=((await (await fetch('know.json',{cache:'no-cache'})).json()).k)||[]; }catch(e){ data.K=[]; }
-  try{ const m=await (await fetch('../mrfg2.json',{cache:'no-cache'})).json(); data.M=(m.M||[]).map(x=>({sheet:x.s,MRF:x.no,MRF_date:x.dt,status:x.st,answer:x.ans,answer_date:x.ad,note:x.cm,type:x.ty,title:x.to,drawing:x.sf,lines:(x.L||[]).length})); }catch(e){ data.M=[]; }
+  try{ const m=await (await fetch('../mrfg2.json',{cache:'no-cache'})).json(); data.MR=m.M||[]; data.M=(m.M||[]).map(x=>({sheet:x.s,MRF:x.no,MRF_date:x.dt,status:x.st,answer:x.ans,answer_date:x.ad,note:x.cm,type:x.ty,title:x.to,drawing:x.sf,lines:(x.L||[]).length})); }catch(e){ data.M=[]; }
   status(); return data; }
 const F=['title','drawing','rev','ident','type','desc_ru','desc_en','unit','drawing_qty','taken','reserved_for_RHI','on_our_MRF','still_needed','free_stock','can_take_new_MRF','short_CTQ','CTQ_ref','note','status','status_code','old_MRF','reserved_MRF','our_MRF','reserved_by_others','iwp','desc_tr'];
 function context(q){
@@ -332,16 +332,41 @@ function lookup(q){
     out.push(`${p}: ${hits.length} item(s) – `+hits.slice(0,10).map(h=>`${h[1][1]} ${h[0]} ${h[1][3]} free ${h[1][8]} ${h[1][4]||''}`).join('; ')+(hits.length>10?'; …':'')+'.');
   }
   const nums=(U.match(/\b\d{4,5}\b/g)||[]).map(n=>n.replace(/^0+/,''));
-  const seen=new Set();
-  for(const m of (d.M||[])){
-    const no=String(m.MRF||''), sn=String(m.sheet||''), sheetNo=sn.split(' ')[0];
+  const R=d.MR||[], shown=new Set(), det=[];
+  const st=x=>String(x.st||'').split(' / ')[0];
+  const full=x=>{ if(shown.has(x.s)) return; shown.add(x.s); const L=x.L||[];
+    let t=`■ MRF sheet ${x.s}\nMRF: ${x.no||'no MRF number yet'}${x.dt?' · date '+x.dt:''} · type ${x.ty||''} · log ${x.log||''}\nStatus: ${st(x)}${x.ans?' · answer: '+x.ans+(x.ad?' ('+x.ad+')':''):''}\nDrawing: ${x.sf||''}`;
+    if(x.mq!=null) t+=`\nApproved qty ${x.mq} · received ${x.rcv||0} · still to collect ${Math.max(0,(+x.mq||0)-(+x.rcv||0))}`;
+    if(x.who) t+=`\nSend to / contact: ${x.who}`;
+    const LM=shown.size>1?10:25; t+=`\nLines (${L.length}):`+L.slice(0,LM).map(l=>`\n ${l[0]}. ${l[6]} – ${String(l[5]||'').replace(/\s+/g,' ').slice(0,70)} – ${l[8]} ${l[9]||''} – ${l[2]||''}`).join('')+(L.length>LM?`\n … ${L.length-LM} more lines (open the MRF sheet)`:'');
+    if(x.cm) t+=`\nWhat to do: ${x.cm}`; if(x.gp) t+=`\nGate pass: ${x.gp}`;
+    det.push(t); };
+  for(const x of R){ const no=String(x.no||''), sn=String(x.s||''), sheetNo=sn.split(' ')[0];
     const byNo=no && nums.some(n=>n.length>=4 && no.replace(/\D/g,'').replace(/^0+/,'').endsWith(n));
     const bySheet=/\d/.test(sheetNo) && sn.split(' ')[1] && new RegExp('(^|[^\\w])'+sheetNo.replace(/[^\w]/g,'')+'\\s+'+sn.split(' ')[1]).test(U);
-    if(!(byNo||bySheet) || seen.has(sn)) continue; seen.add(sn);
-    out.push(`MRF sheet ${sn}: ${no||'no MRF number yet'}${m.MRF_date?' ('+m.MRF_date+')':''} – ${String(m.status||'').split(' / ')[0]}${m.answer?', answer: '+m.answer:''}; ${m.lines} lines; drawing ${m.drawing||''}.`);
-    if(seen.size>=3) break;
+    if(byNo||bySheet) full(x); if(shown.size>=3) break; }
+  // title + system (+ type) – e.g. "GGSO 1101 tray MRF"
+  if(!shown.size){
+    const tn=(U.match(/\b(?:[AB]?)(1101|1110|1140|1201|1301|2101|2210|2301|2710|2910|3101|30930)\b/)||[])[1];
+    const SY=[...new Set(R.map(x=>(String(x.sf||'').match(/-([A-Z]{2})-([A-Z0-9]{4})-/)||[])[2]).filter(Boolean))];
+    const sy=SY.find(c=>new RegExp('\\b'+c+'\\b').test(U));
+    const TY={TRAY:'TRAY',ЛОТОК:'TRAY',CABLE:'CABLE',КАБЕЛЬ:'CABLE',DEVICE:'DEVICE',TERM:'TERM',MCT:'MCT',TAG:'TAG',JB:'JB',KUTU:'JB',TEPSI:'TRAY',KABLO:'CABLE'};
+    const ty=Object.keys(TY).find(k=>new RegExp('\\b'+k).test(U)); const T2=ty?TY[ty]:'';
+    if(tn&&sy){
+      const cand=R.filter(x=>String(x.to||x.s).includes(tn) && (String(x.s).includes(sy)||String(x.sf).includes('-'+sy+'-')));
+      const ex=T2?cand.filter(x=>String(x.s).toUpperCase().includes(T2)):cand;
+      if(T2&&!ex.length) out.push(`No separate ${sy} ${T2.toLowerCase()} MRF for title ${tn}. ${sy} ${tn} MRFs in our follow-up: ${cand.length? cand.map(x=>x.s+' ('+(x.no||'no number')+' – '+st(x)+')').join('; '):'none'}.`);
+      (ex.length?ex:cand).slice().sort((a,b)=>(a.L||[]).length-(b.L||[]).length).slice(0,4).forEach(full);
+    }
   }
-  return out.join('\n').slice(0,1400);
+  // MRF number not in our follow-up (old / other MRF): lines from the client MRF register
+  for(const mn of [...new Set(U.match(/MRF-[A-Z]+-[A-Z]+-\d{4,5}/g)||[])].slice(0,2)){
+    if(R.some(x=>x.no===mn)) continue; const L=[];
+    for(const k in (d.mr||{})) for(const m of d.mr[k]) if(m[0]===mn) L.push([k,m]);
+    if(L.length) det.push(`■ ${mn} (client MRF register – not an MRF sheet in our follow-up)\nCompany ${L[0][1][1]} · date ${L[0][1][2]||''} · title ${L[0][1][7]||''}\nLines (${L.length}):`+L.slice(0,25).map(([k,m])=>`\n ${k} – ${m[3]||''} – ${m[4]} ${m[5]||''} – ${m[6]||''}`).join('')+(L.length>25?`\n … ${L.length-25} more lines`:''));
+  }
+  if(det.length) out.push(det.join('\n\n'));
+  return out.join('\n').slice(0,3800);
 }
 
 // ---------- ask ----------
