@@ -5,6 +5,7 @@
   "main": "ask_worker/worker.js",
   "compatibility_date": "2025-09-01",
   "workers_dev": true,
+  "preview_urls": false,
   "keep_vars": true,
   "ai": { "binding": "AI" },
   "kv_namespaces": [
