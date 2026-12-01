@@ -43,6 +43,14 @@ textarea{resize:none;flex:1;min-height:44px;max-height:120px}
 .set label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 .set input,.set select{width:100%}
 .lgs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.lgs button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;padding:9px 6px;font:inherit;font-size:14px;cursor:pointer}.lgs button.on{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:600}
+.cards{display:flex;gap:8px;overflow-x:auto;margin-top:8px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.pc{flex:0 0 220px;border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--bg);color:var(--fg);text-decoration:none;display:flex;flex-direction:column;gap:4px}
+.pc .k{font-size:11px;color:var(--mut);font-weight:600;letter-spacing:.02em}
+.pc .d{font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc .n{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
+.pc .n span{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.pc .n span.g{color:#05603a;border-color:#a6f4c5}.pc .n span.r{color:#b42318;border-color:#fecdca}
+.pc .go{margin-top:auto;font-size:12px;font-weight:600;color:#2e5aac}
 .err{color:#d92d20;font-size:13px;margin:6px 0}
 .empty{color:var(--mut);text-align:center;padding:30px 10px}
 </style></head><body>
@@ -138,7 +146,7 @@ function render(){
     else a = `<span class="tag w">${esc(T('waitp'))}</span>`;
     const rep = isPaul ? `<div class="rep"><textarea placeholder="${esc(T('reply'))}" data-r="${m.id}"></textarea><button class="btn" data-s="${m.id}">${esc(T('reply'))}</button><button class="btn" style="background:#b42318" data-d="${m.id}">✕</button></div>` : '';
     return `<div class="m${m.name===name?' mine':''}"><div class="who"><b>${esc(m.name)}</b> · ${tm(m.t)} · ${esc(LANGS[m.lang]||m.lang)}</div>
-      <div class="q">${esc(m.q)}${showO?` <span class="orig" data-o="${esc(m.orig)}">${esc(T('orig'))}</span>`:''}</div>${a}${(isPaul && (m.st==='waiting'||tab==='wait'))||(isPaul&&tab!=='all')?rep:(isPaul?`<details><summary class="orig">${esc(T('reply'))}</summary>${rep}</details>`:'')}</div>`;
+      <div class="q">${esc(m.q)}${showO?` <span class="orig" data-o="${esc(m.orig)}">${esc(T('orig'))}</span>`:''}</div>${a}${cardsFor(m.orig+' '+m.q+' '+(m.a?m.a.text+' '+(m.a.orig||''):''))}${(isPaul && (m.st==='waiting'||tab==='wait'))||(isPaul&&tab!=='all')?rep:(isPaul?`<details><summary class="orig">${esc(T('reply'))}</summary>${rep}</details>`:'')}</div>`;
   }).join('');
 }
 document.addEventListener('click',async e=>{
@@ -153,6 +161,42 @@ document.addEventListener('click',async e=>{
     refresh(true); }
 });
 function alertBox(t){ $('hint').textContent=t; $('hint').style.color='#d92d20'; setTimeout(()=>{$('hint').style.color='';texts();},6000); }
+
+
+// ---- "product cards" under each message: idents, packing lists, MRFs and MRF sheets found in the text -> open the details
+const TC={en:{open:'Open details ›',free:'free',need:'need',onmrf:'on MRF',sheet:'MRF sheet',lines:'lines'},
+  ru:{open:'Подробнее ›',free:'свободно',need:'нужно',onmrf:'на MRF',sheet:'Лист MRF',lines:'строк'},
+  tr:{open:'Detaylar ›',free:'serbest',need:'gerekli',onmrf:'MRF’de',sheet:'MRF sayfası',lines:'satır'}};
+const tc=k=>(TC[lang]||TC.en)[k];
+function cardsFor(text){
+  const d=data; if(!d||!d.it) return '';
+  const T=String(text||'').toUpperCase(), out=[], seen=new Set();
+  const link=q=>'../find.html?q='+encodeURIComponent(q);
+  for(const id of (T.match(/\b[A-Z]{4,5}\d{5,6}\b/g)||[])){
+    if(seen.has(id)) continue; seen.add(id);
+    const rows=d.it.filter(r=>r[3]===id); if(!rows.length) continue;
+    const r=rows[0], free=rows.reduce((a,x)=>Math.max(a,+x[13]||0),0), need=rows.reduce((a,x)=>a+(+x[12]||0),0), onm=rows.reduce((a,x)=>a+(+x[11]||0),0);
+    out.push(`<a class="pc" href="${link(id)}"><span class="k">${esc(id)} · ${esc(r[7]||'')}</span><span class="d">${esc((lang==='ru'?r[5]:r[6])||r[5]||'')}</span>
+      <span class="n"><span class="${free>0?'g':'r'}">${tc('free')} ${free}</span>${need?`<span>${tc('need')} ${need}</span>`:''}${onm?`<span>${tc('onmrf')} ${onm}</span>`:''}</span><span class="go">${tc('open')}</span></a>`);
+  }
+  for(const pl of (T.match(/\bGMR\d+\/[\d\-]+|\bGER\d+\/[\d\-]+/g)||[])){
+    if(seen.has(pl)) continue; seen.add(pl);
+    let hit=null; for(const k in d.pl){ const p=d.pl[k].find(x=>x[1]===pl); if(p){hit=[k,p];break;} }
+    if(!hit) continue;
+    out.push(`<a class="pc" href="${link(pl)}"><span class="k">${esc(pl)} · ${esc(hit[0])}</span><span class="d">${esc(hit[1][3]||'')}</span>
+      <span class="n"><span class="${(+hit[1][8]||0)>0?'g':'r'}">${tc('free')} ${hit[1][8]} ${esc(hit[1][4]||'')}</span></span><span class="go">${tc('open')}</span></a>`);
+  }
+  const nums=(T.match(/\d{4,5}/g)||[]);
+  for(const m of (d.M||[])){
+    const no=String(m.MRF||''), sn=String(m.sheet||'');
+    const byNo=no && nums.some(n=>no.replace(/\D/g,'').endsWith(n.replace(/^0+/,'')) && n.replace(/^0+/,'').length>=4);
+    const sheetNo=sn.split(' ')[0], bySheet=/\d/.test(sheetNo) && new RegExp('(^|[^\\w])'+sheetNo.replace(/[^\w]/g,'')+'\\s+'+(sn.split(' ')[1]||'#')).test(T);
+    if(!(byNo||bySheet) || seen.has('M'+sn)) continue; seen.add('M'+sn);
+    out.push(`<a class="pc" href="${link(no||sn.split(' ').slice(1).join(' '))}"><span class="k">${esc(tc('sheet'))} ${esc(sn)}</span><span class="d">${esc(no||'—')}${m.MRF_date?' · '+esc(m.MRF_date):''}</span>
+      <span class="n"><span>${esc(String(m.status||'').split(' / ')[0])}</span><span>${m.lines} ${tc('lines')}</span></span><span class="go">${tc('open')}</span></a>`);
+  }
+  return out.length ? `<div class="cards">${out.slice(0,6).join('')}</div>` : '';
+}
 
 // ---- search the G2 data on the phone, send only the matching lines to the server
 async function loadData(){ if(data) return data;
@@ -212,6 +256,6 @@ async function refresh(force){
   try{ const r=await (await fetch(W+'/msgs?lang='+lang,{cache:'no-store'})).json();
     if(r.msgs){ const k=JSON.stringify(r.msgs); if(force||k!==last){ last=k; msgs=r.msgs; const keep=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.r; if(!keep) render(); } } }catch(e){}
 }
-texts(); if(!name) openSet(); refresh(true); loadData(); setInterval(refresh,15000);
+texts(); if(!name) openSet(); refresh(true); loadData().then(()=>render()); setInterval(refresh,15000);
 </script>
 </body></html>

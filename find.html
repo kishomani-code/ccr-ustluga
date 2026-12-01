@@ -209,7 +209,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const f=v=>v==null||v===''?'–':v;
 const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())};
 function toast(m){const x=document.getElementById('toast');x.textContent=m;x.style.display='block';clearTimeout(x._t);x._t=setTimeout(()=>x.style.display='none',2600)}
-function load(){fetch('find.json').then(r=>r.json()).then(d=>{D=d;build();}).catch(()=>{document.getElementById('out').innerHTML='<div class="empty">'+t('nodata')+'</div>'});}
+function load(){fetch('find.json').then(r=>r.json()).then(d=>{D=d;build();const u=new URLSearchParams(location.search).get('q');if(u)setTimeout(()=>setQ(u,true),50);}).catch(()=>{document.getElementById('out').innerHTML='<div class="empty">'+t('nodata')+'</div>'});}
 // item helpers – key by title + ident so carts / comments survive data updates
 const keyOf=it=>it.ti+'|'+it.id;
 const dsOf=it=>it.r?((LG===2&&it.r[25])||(LG===0&&it.r[6])||it.r[5]):(it.e[3]);
