@@ -226,7 +226,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const f=v=>v==null||v===''?'–':v;
 const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())};
 function toast(m){const x=document.getElementById('toast');x.textContent=m;x.style.display='block';clearTimeout(x._t);x._t=setTimeout(()=>x.style.display='none',2600)}
-function load(){fetch('find.json').then(r=>r.json()).then(d=>{D=d;build();const u=new URLSearchParams(location.search).get('q');if(u)setTimeout(()=>setQ(u,true),50);}).catch(()=>{document.getElementById('out').innerHTML='<div class="empty">'+t('nodata')+'</div>'});}
+let MG=[];function load(){fetch('mrfg2.json',{cache:'no-cache'}).then(r=>r.json()).then(m=>{MG=m.M||[];if(D)render()}).catch(()=>{});fetch('find.json').then(r=>r.json()).then(d=>{D=d;build();const u=new URLSearchParams(location.search).get('q');if(u)setTimeout(()=>setQ(u,true),50);}).catch(()=>{document.getElementById('out').innerHTML='<div class="empty">'+t('nodata')+'</div>'});}
 // item helpers – key by title + ident so carts / comments survive data updates
 const keyOf=it=>it.ti+'|'+it.id;
 const dsOf=it=>it.r?((LG===2&&it.r[25])||(LG===0&&it.r[6])||it.r[5]):(it.e[3]);
@@ -352,6 +352,22 @@ function whBox(it){const r=it.r,P=(it.pl||[]).filter(p=>(p[8]||0)>0&&!isKit(it,p
 function starB(it){return `<button class="star${fav.has(it.key)?' on':''}" data-s="${esc(it.key)}" aria-label="Favourite">★</button>`}
 function plRow(p,kit){const on=!!chk[p[1]];return `<div class="row"${kit?' style="opacity:.7"':''}><div class="rt"><span class="pl">${esc(p[1])}${kit?` <span class="mb mb-tk">${t('kit')}</span>`:''}</span><button class="tick${on?' on':''}" data-p="${esc(p[1])}">${on?t('onS'):t('mark')}</button></div>
   <div>${esc(p[0])} · ${esc(!p[2]||p[2]==='n/a'?t('gen'):p[2])} · ${t('rcv')} ${f(p[5])} ${esc(p[4])} · ${t('stk')} ${f(p[6])} · ${t('rsv')} ${f(p[7])} · <b>${t('fre')} ${f(p[8])}</b></div><div class="en">${esc(p[3])}</div></div>`}
+// MRF number / MRF sheet typed in the search: show the whole MRF (our sheet, or client register lines)
+function mrfBox(q){const U=String(q||'').toUpperCase().trim();if(U.length<4)return '';
+  const nums=(U.match(/\d{4,5}/g)||[]).map(n=>n.replace(/^0+/,'')),hit=[];
+  for(const x of MG){const no=String(x.no||''),sn=String(x.s||'').toUpperCase();
+    const byNo=no&&nums.some(n=>no.replace(/\D/g,'').replace(/^0+/,'').endsWith(n)&&n.length>=4);
+    const bySh=U.length>=6&&(sn===U||(sn.startsWith(U)&&/\s/.test(U)));
+    if(byNo||bySh)hit.push(x);if(hit.length>=4)break}
+  let h=hit.map(x=>{const L=x.L||[],stt=String(x.st||'').split(' / ')[LG===1?1:0]||x.st;
+    return `<div class="card" style="border-left:5px solid ${x.g==='A'?'#12b76a':x.g==='R'?'#2e90fa':x.g==='X'?'#d92d20':'#f79009'}"><div class="id">🧾 ${esc(x.no||'—')} · ${esc(x.s)}</div>
+    <div class="mt">${esc(x.dt||'')} · ${esc(x.ty||'')} · ${esc(x.log||'')} · ${esc(x.to||'')}</div><span class="st">${esc(stt)}</span>
+    ${x.mq!=null?`<div class="q"><div><b>${f(x.mq)}</b><span>approved</span></div><div><b>${f(x.rcv||0)}</b><span>received</span></div><div><b>${f(Math.max(0,(+x.mq||0)-(+x.rcv||0)))}</b><span>to collect</span></div></div>`:''}
+    <div class="mt">${esc(String(x.sf||'').split('\n')[0])}</div>${x.cm?`<div class="mt">➡ ${esc(x.cm)}</div>`:''}
+    <div class="det" style="display:block"><h4>${L.length} lines</h4>${L.map(l=>`<div class="row"><div class="rt"><span class="pl">${esc(l[6])}</span><span>${f(l[8])} ${esc(l[9])}</span></div><div>${esc(l[2])}</div><div class="en">${esc(l[5])}</div></div>`).join('')}</div></div>`}).join('');
+  if(!hit.length){const mn=(U.match(/MRF-[A-Z]+-[A-Z]+-\d{4,5}/)||[])[0];if(mn&&D&&D.mr){const R=[];for(const k in D.mr)for(const m of D.mr[k])if(m[0]===mn)R.push([k,m]);
+    if(R.length)h=`<div class="card"><div class="id">🧾 ${esc(mn)}</div><div class="mt">client MRF register · ${esc(R[0][1][1])} · ${esc(R[0][1][2]||'')} · ${esc(R[0][1][7]||'')}</div><div class="det" style="display:block"><h4>${R.length} lines</h4>${R.map(([k,m])=>`<div class="row"><div class="rt"><span class="pl">${esc(k)}</span><span>${f(m[4])} ${esc(m[5])}</span></div><div>${esc(m[3])} · ${esc(mrL(m[6]))}</div></div>`).join('')}</div></div>`}}
+  return h}
 function render(){
   if(!D)return;const q=document.getElementById('q').value,{L,fz}=search(q),o=document.getElementById('out');
   let h='';
@@ -366,10 +382,10 @@ function render(){
     h+=`<h4 class="hh">${t('tiT')}</h4><div class="hg">${Object.keys(tc).sort().map(x=>`<button class="ht" data-ht="${esc(x)}"><b>${tc[x]}</b><span>${esc(x)}</span></button>`).join('')}</div>`;
     if(recent.length)h+=`<h4 class="hh">${t('recent')}</h4><div class="rec">${recent.map(r=>`<button data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>`;
     o.innerHTML=h;return;}
-  h+=fActive()+`<div class="info">${L.length} ${t('res')}${fz?' ('+t('close')+')':''}</div>`;
+  const mb=mrfBox(q);h+=mb+fActive()+`<div class="info">${L.length} ${t('res')}${fz?' ('+t('close')+')':''}</div>`;
   h+=L.slice(0,lim).map(card).join('');
   if(L.length>lim)h+=`<button class="more" id="more">${t('more')} (${L.length-lim})</button>`;
-  if(!L.length)h+=`<div class="empty">${t('none')}</div>`;
+  if(!L.length&&!mb)h+=`<div class="empty">${t('none')}</div>`;
   o.innerHTML=h;
 }
 function sug(){
