@@ -201,6 +201,7 @@ function cardsFor(text){
 // ---- search the G2 data on the phone, send only the matching lines to the server
 async function loadData(){ if(data) return data;
   try{ data = await (await fetch('../find.json',{cache:'no-cache'})).json(); }catch(e){ data={it:[],pl:{},mr:{}}; }
+  try{ data.K = ((await (await fetch('know.json',{cache:'no-cache'})).json()).k)||[]; }catch(e){ data.K=[]; }
   try{ const m = await (await fetch('../mrfg2.json',{cache:'no-cache'})).json(); data.M = (m.M||[]).map(x=>({sheet:x.s,MRF:x.no,MRF_date:x.dt,status:x.st,answer:x.ans,answer_date:x.ad,note:x.cm,type:x.ty,title:x.to,drawing:x.sf,lines:(x.L||[]).length})); data.Mdate=m.date||''; }catch(e){ data.M=[]; }
   return data; }
 const F = ['title','drawing','rev','ident','type','desc_ru','desc_en','unit','drawing_qty','taken','reserved_for_RHI','on_our_MRF','still_needed','free_stock','can_take_new_MRF','short_CTQ','CTQ_ref','note','status','status_code','old_MRF','reserved_MRF','our_MRF','reserved_by_others','iwp','desc_tr'];
@@ -236,6 +237,14 @@ function context(q){
   }
   mo.sort((a,b)=>b[0]-a[0]);
   const mt=mo.slice(0,6).map(x=>'OUR MRF SHEET '+JSON.stringify(x[1]));
+  // work rules / site guides (from Paul's saved work knowledge)
+  const kr=[]; for(const k of (d.K||[])){ let s=0; const hw=(k.w+' '+k.t).toLowerCase();
+    for(const w of words){ const st=w.length>5?w.slice(0,w.length-2):w; if(hw.includes(st)) s+=2; else if(k.x.toLowerCase().includes(st)) s+=1; }
+    if(s>=2) kr.push([s,k]); }
+  kr.sort((a,b)=>b[0]-a[0]);
+  // question in another language or no keyword hit: send all rules (small file), the AI picks the right one
+  const ks = (kr.length && (codes.size || mo.length)) ? kr.slice(0,3).map(x=>x[1]) : (kr.length ? [...kr.map(x=>x[1]), ...(d.K||[]).filter(k=>!kr.some(x=>x[1]===k))] : (d.K||[]));
+  mt.unshift(...ks.map(k=>'SITE RULE ('+k.t+'): '+k.x));
   return ('data date '+(d.v||'')+'\n'+mt.join('\n')+'\n'+out.join('\n')).slice(0,13500);
 }
 $('go').onclick=async()=>{
