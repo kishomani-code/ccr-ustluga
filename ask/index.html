@@ -234,8 +234,10 @@ function cardsFor(text){
     const r=rows[0], free=rows.reduce((a,x)=>Math.max(a,+x[13]||0),0), need=rows.reduce((a,x)=>a+(+x[12]||0),0), onm=rows.reduce((a,x)=>a+(+x[11]||0),0);
     out.push(`<a class="pc" href="${link(id)}"><span class="k">${esc(id)} · ${esc(r[7]||'')}</span><span class="d">${esc((lang==='ru'?r[5]:r[6])||r[5]||'')}</span><span class="n"><span class="${free>0?'g':'r'}">${tc('free')} ${free}</span>${need?`<span>${tc('need')} ${need}</span>`:''}${onm?`<span>${tc('onmrf')} ${onm}</span>`:''}</span><span class="go">${tc('open')}</span></a>`);
   }
-  for(const pl of (U.match(/\bGMR\d+\/[\d\-]+|\bGER\d+\/[\d\-]+/g)||[])){
-    if(seen.has(pl)) continue; seen.add(pl); let hit=null; for(const k in d.pl){ const p=d.pl[k].find(x=>x[1]===pl); if(p){hit=[k,p];break;} } if(!hit) continue;
+  for(const pl of (U.match(/\bG[ME]R\d+(?:\/[\d\-]+)?/g)||[])){
+    if(seen.has(pl)) continue; seen.add(pl); const hs=plFind(pl); if(!hs.length) continue;
+    if(!pl.includes('/')&&hs.length>1){ for(const h of hs.slice(0,5)){ out.push(`<a class="pc" href="${link(h[1][1])}"><span class="k">${esc(h[1][1])} · ${esc(h[0])}</span><span class="d">${esc(h[1][3]||'')}</span><span class="n"><span class="${(+h[1][8]||0)>0?'g':'r'}">${tc('free')} ${esc(h[1][8])} ${esc(h[1][4]||'')}</span></span><span class="go">${tc('open')}</span></a>`); } continue; }
+    const hit=hs[0];
     out.push(`<a class="pc" href="${link(pl)}"><span class="k">${esc(pl)} · ${esc(hit[0])}</span><span class="d">${esc(hit[1][3]||'')}</span><span class="n"><span class="${(+hit[1][8]||0)>0?'g':'r'}">${tc('free')} ${esc(hit[1][8])} ${esc(hit[1][4]||'')}</span></span><span class="go">${tc('open')}</span></a>`);
   }
   const nums=(U.match(/\d{4,5}/g)||[]);
@@ -259,7 +261,7 @@ const F=['title','drawing','rev','ident','type','desc_ru','desc_en','unit','draw
 function context(q){
   const d=data; if(!d||!d.it) return {ctx:'',refs:[]};
   const Q=latin(q), refs=[];
-  const codes=new Set((Q.match(/[A-Z]{4,5}\d{5,6}|GMR\d+\/[\d\-]+|GER\d+\/[\d\-]+|MRF-[A-Z0-9\-]+|\d{5}/g)||[]));
+  const codes=new Set((Q.match(/[A-Z]{4,5}\d{5,6}|G[ME]R\d+(?:\/[\d\-]+)?|MRF-[A-Z0-9\-]+|\d{5}/g)||[]));
   const words=q.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(w=>w.length>=3||(/\d/.test(w)&&w.length>=2));
   const sc=[];
   for(const r of d.it){ let s=0; const hay=r.join(' ').toLowerCase();
@@ -298,6 +300,19 @@ function context(q){
 // ---------- direct data lookup (no AI needed): ident, packing list, MRF number or MRF sheet in the question ----------
 const CYR={'А':'A','В':'B','С':'C','Е':'E','Н':'H','К':'K','М':'M','О':'O','Р':'P','Т':'T','Х':'X','У':'Y'};
 const latin=t=>String(t||'').toUpperCase().replace(/[АВСЕНКМОРТХУ]/g,c=>CYR[c]);
+// packing list search: exact GMR06929/3-3, or every line of package GMR06929
+function plFind(p){ const d=data, out=[]; if(!d||!d.pl) return out; const whole=!p.includes('/');
+  for(const k in d.pl) for(const x of d.pl[k]){ const v=String(x[1]||'').toUpperCase(); if(whole? (v===p||v.startsWith(p+'/')) : v===p) out.push([k,x]); }
+  return out; }
+// language of the typed text (a worker may type Tamil / Russian / Turkish whatever his setting is)
+function detectLang(t,l){ t=String(t||'');
+  if(/[\u0B80-\u0BFF]/.test(t)) return 'ta'; if(/[\u0900-\u097F]/.test(t)) return 'hi';
+  if(/[ңүөұқғәі]/i.test(t)) return /[ұқғәі]/i.test(t)?'kk':'ky';
+  if(/[ҳҷӣӯ]/i.test(t)) return 'tg';
+  if(/[\u0400-\u04FF]/.test(t)) return ['ru','tg','ky','kk'].includes(l)?l:'ru';
+  if(/[ğış]/i.test(t)||/\b(ne|nedir|nerede|var mı|mı|mi|nasıl|neden|paketinde|durumu|stok)\b/i.test(t)) return ['tr','az'].includes(l)?l:'tr';
+  if(/[əƏ]/.test(t)) return 'az'; if(/[oʻgʻ‘’]/.test(t)&&l==='uz') return 'uz';
+  return l; }
 function lookup(q){
   const d=data; if(!d||!d.it) return '';
   const U=latin(q), out=[];
@@ -311,9 +326,10 @@ function lookup(q){
     if(need) t+=`; still needed for our drawings ${need}`; if(onm) t+=`; already on our MRF ${onm}`;
     out.push(t+'.');
   }
-  for(const p of [...new Set(U.match(/\bG[ME]R\d+\/[\d\-]+/g)||[])].slice(0,3)){
-    let hit=null; for(const k in d.pl){ const x=d.pl[k].find(y=>y[1]===p); if(x){hit=[k,x];break;} }
-    if(hit) out.push(`${p} (${hit[0]}): ${hit[1][3]} – free ${hit[1][8]} ${hit[1][4]||''} (stock ${hit[1][6]}, reserved ${hit[1][7]}).`);
+  for(const p of [...new Set(U.match(/\bG[ME]R\d+(?:\/[\d\-]+)?/g)||[])].slice(0,3)){
+    const hits=plFind(p); if(!hits.length) continue;
+    if(p.includes('/')&&hits.length===1){ const h=hits[0]; out.push(`${h[1][1]} (${h[0]}): ${h[1][3]} – free ${h[1][8]} ${h[1][4]||''} (stock ${h[1][6]}, reserved ${h[1][7]}).`); continue; }
+    out.push(`${p}: ${hits.length} item(s) – `+hits.slice(0,10).map(h=>`${h[1][1]} ${h[0]} ${h[1][3]} free ${h[1][8]} ${h[1][4]||''}`).join('; ')+(hits.length>10?'; …':'')+'.');
   }
   const nums=(U.match(/\b\d{4,5}\b/g)||[]).map(n=>n.replace(/^0+/,''));
   const seen=new Set();
@@ -334,7 +350,7 @@ $('go').onclick=async()=>{
   if(!name){ openSet(); return; }
   busy=true; $('go').disabled=true;
   try{ await loadData(); const c=context(v);
-    const r=await (await post('/ask',{name,lang,text:v,ctx:c.ctx,pre:lookup(v),src:{data:data.v||'',refs:c.refs}})).json();
+    const r=await (await post('/ask',{name,lang:detectLang(v,lang),text:v,ctx:c.ctx,pre:lookup(v),src:{data:data.v||'',refs:c.refs}})).json();
     if(r.error) alertBox(r.error); else { $('tx').value=''; $('tx').style.height=''; mineIds.add(r.id); }
   }catch(e){ alertBox(T('offline')); }
   busy=false; $('go').disabled=false; refresh(true);
