@@ -258,9 +258,9 @@ async function loadData(){ if(data) return data;
 const F=['title','drawing','rev','ident','type','desc_ru','desc_en','unit','drawing_qty','taken','reserved_for_RHI','on_our_MRF','still_needed','free_stock','can_take_new_MRF','short_CTQ','CTQ_ref','note','status','status_code','old_MRF','reserved_MRF','our_MRF','reserved_by_others','iwp','desc_tr'];
 function context(q){
   const d=data; if(!d||!d.it) return {ctx:'',refs:[]};
-  const Q=q.toUpperCase(), refs=[];
+  const Q=latin(q), refs=[];
   const codes=new Set((Q.match(/[A-Z]{4,5}\d{5,6}|GMR\d+\/[\d\-]+|GER\d+\/[\d\-]+|MRF-[A-Z0-9\-]+|\d{5}/g)||[]));
-  const words=q.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(w=>w.length>=3);
+  const words=q.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(w=>w.length>=3||(/\d/.test(w)&&w.length>=2));
   const sc=[];
   for(const r of d.it){ let s=0; const hay=r.join(' ').toLowerCase();
     for(const c of codes) if(hay.includes(c.toLowerCase())) s+=10;
@@ -294,13 +294,47 @@ function context(q){
   return {ctx:('data date '+(d.v||'')+'\n'+mt.join('\n')+'\n'+out.join('\n')).slice(0,13500), refs:refs.slice(0,12)};
 }
 
+
+// ---------- direct data lookup (no AI needed): ident, packing list, MRF number or MRF sheet in the question ----------
+const CYR={'А':'A','В':'B','С':'C','Е':'E','Н':'H','К':'K','М':'M','О':'O','Р':'P','Т':'T','Х':'X','У':'Y'};
+const latin=t=>String(t||'').toUpperCase().replace(/[АВСЕНКМОРТХУ]/g,c=>CYR[c]);
+function lookup(q){
+  const d=data; if(!d||!d.it) return '';
+  const U=latin(q), out=[];
+  for(const id of [...new Set(U.match(/\b[A-Z]{4,5}\d{5,6}\b/g)||[])].slice(0,3)){
+    const rows=d.it.filter(r=>r[3]===id), pl=(d.pl[id]||[]).filter(p=>+p[8]>0).sort((a,b)=>b[8]-a[8]);
+    if(!rows.length && !pl.length) continue;
+    const r=rows[0]||[], unit=r[7]||(pl[0]||[])[4]||'';
+    const need=rows.reduce((a,x)=>a+(+x[12]||0),0), onm=rows.reduce((a,x)=>a+(+x[11]||0),0), freeAll=(d.pl[id]||[]).reduce((a,p)=>a+(+p[8]||0),0);
+    let t=`${id}${r[6]?' – '+r[6]:''}: free in warehouse ${freeAll} ${unit}`;
+    if(pl.length) t+=` (${pl.slice(0,3).map(p=>p[1]+' '+p[8]).join(', ')}${pl.length>3?', …':''})`;
+    if(need) t+=`; still needed for our drawings ${need}`; if(onm) t+=`; already on our MRF ${onm}`;
+    out.push(t+'.');
+  }
+  for(const p of [...new Set(U.match(/\bG[ME]R\d+\/[\d\-]+/g)||[])].slice(0,3)){
+    let hit=null; for(const k in d.pl){ const x=d.pl[k].find(y=>y[1]===p); if(x){hit=[k,x];break;} }
+    if(hit) out.push(`${p} (${hit[0]}): ${hit[1][3]} – free ${hit[1][8]} ${hit[1][4]||''} (stock ${hit[1][6]}, reserved ${hit[1][7]}).`);
+  }
+  const nums=(U.match(/\b\d{4,5}\b/g)||[]).map(n=>n.replace(/^0+/,''));
+  const seen=new Set();
+  for(const m of (d.M||[])){
+    const no=String(m.MRF||''), sn=String(m.sheet||''), sheetNo=sn.split(' ')[0];
+    const byNo=no && nums.some(n=>n.length>=4 && no.replace(/\D/g,'').replace(/^0+/,'').endsWith(n));
+    const bySheet=/\d/.test(sheetNo) && sn.split(' ')[1] && new RegExp('(^|[^\\w])'+sheetNo.replace(/[^\w]/g,'')+'\\s+'+sn.split(' ')[1]).test(U);
+    if(!(byNo||bySheet) || seen.has(sn)) continue; seen.add(sn);
+    out.push(`MRF sheet ${sn}: ${no||'no MRF number yet'}${m.MRF_date?' ('+m.MRF_date+')':''} – ${String(m.status||'').split(' / ')[0]}${m.answer?', answer: '+m.answer:''}; ${m.lines} lines; drawing ${m.drawing||''}.`);
+    if(seen.size>=3) break;
+  }
+  return out.join('\n').slice(0,1400);
+}
+
 // ---------- ask ----------
 $('go').onclick=async()=>{
   const v=$('tx').value.trim(); if(!v||busy) return;
   if(!name){ openSet(); return; }
   busy=true; $('go').disabled=true;
   try{ await loadData(); const c=context(v);
-    const r=await (await post('/ask',{name,lang,text:v,ctx:c.ctx,src:{data:data.v||'',refs:c.refs}})).json();
+    const r=await (await post('/ask',{name,lang,text:v,ctx:c.ctx,pre:lookup(v),src:{data:data.v||'',refs:c.refs}})).json();
     if(r.error) alertBox(r.error); else { $('tx').value=''; $('tx').style.height=''; mineIds.add(r.id); }
   }catch(e){ alertBox(T('offline')); }
   busy=false; $('go').disabled=false; refresh(true);
