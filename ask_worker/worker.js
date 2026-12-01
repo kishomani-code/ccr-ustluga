@@ -115,7 +115,7 @@ Details:
 What to do: <next step from DATA, e.g. collect from warehouse, give MRF number and send, raise CTQ>
 Rules: copy idents, GMR packing lists, MRF numbers, quantities and units exactly as in DATA. Never invent or round numbers. Leave out a bullet if DATA has nothing for it. No greetings, no apologies.`;
   try{ const r=await llm(env,[{role:'system',content:sys},{role:'user',content:`QUESTION: ${q}\n\nDATA:\n${ctx.slice(0,12000)}`}],700);
-    const t=clean(r.text,3000); if(!t||/^\W*NO\W*$/i.test(t)||/^no[.,!\s]/i.test(t)) return null;
+    const t=clean(r.text,3000); if(!t||/^\W*NO\W*$/i.test(t)||/^no[.,!\s]/i.test(t)||/^answer:\s*no\b/i.test(t)||/no data|not (in|found in) (the )?data|does not (contain|show|have)|no information/i.test(t)) return null;
     const hay=ctx+' '+q;
     const nums=(t.match(/\d+(?:[.,]\d+)?/g)||[]).filter(n=>n.length>1); if(nums.some(n=>!hay.includes(n)&&!hay.includes(n.replace(',','.'))&&!hay.includes(n.replace('.',',')))) return null; return t; }catch(e){ return null; }
 }

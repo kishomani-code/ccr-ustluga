@@ -378,6 +378,25 @@ function lookup(q){
     for(const k in (d.mr||{})) for(const m of d.mr[k]) if(m[0]===mn) L.push([k,m]);
     if(L.length) det.push(`■ ${mn} (client MRF register – not an MRF sheet in our follow-up)\nCompany ${L[0][1][1]} · date ${L[0][1][2]||''} · title ${L[0][1][7]||''}\nLines (${L.length}):`+L.slice(0,25).map(([k,m])=>`\n ${k} – ${m[3]||''} – ${m[4]} ${m[5]||''} – ${m[6]||''}`).join('')+(L.length>25?`\n … ${L.length-25} more lines`:''));
   }
+  // list questions: "which EQ MRF is not approved", "approved IN MRFs for 1301", "MRFs waiting" …
+  if(!shown.size && /\bMRF/.test(U)){
+    const L0=q.toLowerCase();
+    const want = /(not|n't|still not|не\s*одобр|неодобр|onaylanma|tasdiqlanma|स्वीकृत नहीं)/i.test(L0)&&/(approv|одобр|onay|tasdiq|स्वीकृत)/i.test(L0) ? 'NA'
+      : /(wait|pending|ожида|bekle|kutil|प्रतीक्षा)/i.test(L0) ? 'R'
+      : /(reject|отклон|redd|rad etil)/i.test(L0) ? 'X'
+      : /(ready|send|give mrf no|готов|hazır|tayyor)/i.test(L0) ? 'G'
+      : /(approv|одобр|onay|tasdiq|स्वीकृत)/i.test(L0) ? 'A' : (/(which|list|all|какие|все|hangi|tüm|qaysi|barcha|कौन)/i.test(L0)?'ALL':'');
+    if(want){
+      const ty=(U.match(/\b(EQ|IN|ELC|EL)\b/)||[])[1]; const T3=ty==='EL'?'ELC':ty;
+      const tn=(U.match(/\b(?:[AB]?)(1101|1110|1140|1201|1301|2101|2210|2301|2710|2910|3101|30930)\b/)||[])[1];
+      const GN={A:'approved',R:'requested / accepted – waiting answer',G:'ready – give MRF No and send',X:'rejected / do not send',NA:'not approved yet',ALL:''};
+      const sel=R.filter(x=>(!T3||String(x.ty).toUpperCase()===T3)&&(!tn||String(x.to||x.s).includes(tn))&&
+        (want==='ALL'?true:want==='NA'?(x.g==='R'||x.g==='G'):x.g===want));
+      const head=`${T3?T3+' ':''}MRFs${tn?' for title '+tn:''}${GN[want]?' – '+GN[want]:''}: ${sel.length}`;
+      const order={R:0,G:1,A:2,X:3,E:4};
+      out.push(head+(sel.length?'':'.')+sel.slice().sort((a,b)=>(order[a.g]??5)-(order[b.g]??5)).slice(0,25).map(x=>`\n• ${x.s} – ${x.no||'no MRF number yet'}${x.dt?' ('+x.dt+')':''} – ${st(x)} – ${(x.L||[]).length} lines${x.mq!=null?' · approved '+x.mq+' · received '+(x.rcv||0):''}`).join('')+(sel.length>25?`\n… ${sel.length-25} more`:'')+(sel.length?'\nAsk with the sheet name or MRF number for full details.':''));
+    }
+  }
   if(det.length) out.push(det.join('\n\n'));
   return out.join('\n').slice(0,3800);
 }
