@@ -175,7 +175,7 @@ export default {
       }
       if(url.pathname==='/health') return J(req,{ok:true, mode:mode(env), time:Date.now()});
       if(url.pathname==='/diag'){
-        const out={mode:mode(env), kv:!!env.CHAT, ai:!!env.AI, pin:!!env.ADMIN_PIN, key:!!env.ANTHROPIC_KEY};
+        const out={ver:'2.6', mode:mode(env), kv:!!env.CHAT, ai:!!env.AI, pin:!!env.ADMIN_PIN, key:!!env.ANTHROPIC_KEY};
         if(env.AI){ try{ const r=await env.AI.run(MT,{text:'Есть ли гайки на складе?',source_lang:'ru',target_lang:'en'}); out.translate=r; }catch(e){ out.translate_error=String(e.message||e).slice(0,200); }
           try{ const r=await llm(env,[{role:'user',content:'Say OK'}],10); out.llm=r.text; out.llm_model=r.model; }catch(e){ out.llm_error=String(e.message||e).slice(0,200); } }
         if(env.ANTHROPIC_KEY){ try{ const r=await claude(env,'Return ONLY JSON {"ok":true}','ping',20); out.claude=r; }catch(e){ out.claude_error=String(e.message||e).slice(0,200); } }
