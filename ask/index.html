@@ -394,14 +394,21 @@ function lookup(q){
       : /(wait|pending|ожида|bekle|kutil|प्रतीक्षा)/i.test(L0) ? 'R'
       : /(reject|отклон|redd|rad etil)/i.test(L0) ? 'X'
       : /(ready|send|give mrf no|готов|hazır|tayyor)/i.test(L0) ? 'G'
-      : /(approv|одобр|onay|tasdiq|स्वीकृत)/i.test(L0) ? 'A' : (/(which|list|all|какие|все|hangi|tüm|qaysi|barcha|कौन)/i.test(L0)?'ALL':'');
+      : /(approv|accept|одобр|принят|onay|kabul|tasdiq|qabul|स्वीकृत|स्वीकार)/i.test(L0) ? 'A' : (/(which|list|all|how many|count|какие|все|сколько|hangi|tüm|kaç|qaysi|barcha|nechta|कौन|कितने)/i.test(L0)?'ALL':'');
     if(want){
       const ty=(U.match(/\b(EQ|IN|ELC|EL)\b/)||[])[1]; const T3=ty==='EL'?'ELC':ty;
       const tn=(U.match(/\b(?:[AB]?)(1101|1110|1140|1201|1301|2101|2210|2301|2710|2910|3101|30930)\b/)||[])[1];
       const GN={A:'approved',R:'requested / accepted – waiting answer',G:'ready – give MRF No and send',X:'rejected / do not send',NA:'not approved yet',ALL:''};
+      // date: today / yesterday / dd.mm(.yyyy) – approved / rejected by answer date, others by MRF date
+      const p2=n=>String(n).padStart(2,'0'), dd=d=>p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear();
+      let day='';
+      if(/(today|сегодня|bugün|bugun|आज)/i.test(L0)) day=dd(new Date());
+      else if(/(yesterday|вчера|dün|dun|kecha|कल)/i.test(L0)) day=dd(new Date(Date.now()-864e5));
+      else { const m=L0.match(/\b(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?\b/); if(m) day=p2(m[1])+'.'+p2(m[2])+'.'+(m[3]||new Date().getFullYear()); }
+      const dOf=x=>(want==='A'||want==='X')?String(x.ad||''):String(x.dt||x.ad||'');
       const sel=R.filter(x=>(!T3||String(x.ty).toUpperCase()===T3)&&(!tn||String(x.to||x.s).includes(tn))&&
-        (want==='ALL'?true:want==='NA'?(x.g==='R'||x.g==='G'):x.g===want));
-      const head=`${T3?T3+' ':''}MRFs${tn?' for title '+tn:''}${GN[want]?' – '+GN[want]:''}: ${sel.length}`;
+        (want==='ALL'?true:want==='NA'?(x.g==='R'||x.g==='G'):x.g===want)&&(!day||dOf(x).includes(day)));
+      const head=`${T3?T3+' ':''}MRFs${tn?' for title '+tn:''}${GN[want]?' – '+GN[want]:''}${day?' on '+day:''}: ${sel.length}`;
       const order={R:0,G:1,A:2,X:3,E:4};
       out.push(head+(sel.length?'':'.')+sel.slice().sort((a,b)=>(order[a.g]??5)-(order[b.g]??5)).slice(0,25).map(x=>`\n• ${x.s} – ${x.no||'no MRF number yet'}${x.dt?' ('+x.dt+')':''} – ${st(x)} – ${(x.L||[]).length} lines${x.mq!=null?' · approved '+x.mq+' · received '+(x.rcv||0):''}`).join('')+(sel.length>25?`\n… ${sel.length-25} more`:'')+(sel.length?'\nAsk with the sheet name or MRF number for full details.':''));
     }
