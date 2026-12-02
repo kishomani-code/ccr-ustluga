@@ -1,4 +1,4 @@
-// G2 Crew Ask server v2.6 (02.12.2026: /tr pre-translation for the data search, AI-call budget per request) – v2.5 (translations by Llama 70B) – deployed by Cloudflare Workers Builds from GitHub (ask_worker/)
+// G2 Crew Ask server v2.7 (02.12.2026: G2 summary in DATA, step-by-step answers) – v2.6 (02.12.2026: /tr pre-translation for the data search, AI-call budget per request) – v2.5 (translations by Llama 70B) – deployed by Cloudflare Workers Builds from GitHub (ask_worker/)
 // G2 Crew Ask worker v2.2 (01.12.2026) – free AI model fallback list
 // G2 Crew Ask – Cloudflare Worker (server part), v2 01.12.2026
 // One file for both modes:
@@ -106,20 +106,20 @@ async function trFree(env, text, from, to){
 }
 async function answerFree(env, q, ctx){
   if(!env.AI || !ctx || ctx.length<40) return null;
-  const sys=`You answer questions from the RHI E&I site crew (Ust-Luga gas plant, G2 area) using ONLY the DATA given.
-If DATA does not clearly answer, or the question is about permits, approvals, accidents, people, HR or plans, reply exactly: NO
-Otherwise write a clear, complete answer in English, in this layout:
-Answer: <one direct sentence – yes / no / the status>
+  const sys=`You are the G2 site assistant of the RHI (Rencons) E&I team (Ust-Luga gas plant, G2 area). Answer the crew question using ONLY the DATA given.
+DATA has a "G2 SUMMARY" (counts and lists: MRFs by status / type / title, MRFs approved today and yesterday, handover 20.12 open / completed work, priority cables, material lines) and DETAILS (matching material lines, packing lists, MRF sheets, site rules).
+Think step by step before answering: find which DATA lines answer the question, count or filter them if asked (how many, which, who, today, open, remaining), then answer.
+If DATA really does not contain the answer, or the question is about permits, approvals not in DATA, accidents, people / HR or plans, reply exactly: NO
+Write a clear, complete answer in English in this layout:
+Answer: <one direct sentence with the number / yes / no / status>
 Details:
-- <one bullet per item: ident – short description – qty + unit>
-- <packing list (GMR…) and free stock, if in DATA>
-- <MRF number, status, date, approved / received qty, if in DATA>
-What to do: <next step from DATA, e.g. collect from warehouse, give MRF number and send, raise CTQ>
-Rules: copy idents, GMR packing lists, MRF numbers, quantities and units exactly as in DATA. Never invent or round numbers. Leave out a bullet if DATA has nothing for it. No greetings, no apologies.`;
-  try{ const r=await llm(env,[{role:'system',content:sys},{role:'user',content:`QUESTION: ${q}\n\nDATA:\n${ctx.slice(0,12000)}`}],700);
+- <one bullet per item from DATA: MRF sheet + MRF number + status, or ident – description – qty + unit, or subsystem – open work>
+What to do: <next step from DATA, if any>
+Rules: copy idents, GMR packing lists, MRF numbers, quantities, dates and units exactly as in DATA. Never invent numbers. No greetings, no apologies.`;
+  try{ const r=await llm(env,[{role:'system',content:sys},{role:'user',content:`QUESTION: ${q}\n\nDATA:\n${ctx.slice(0,14000)}`}],900);
     const t=clean(r.text,3000); if(!t||/^\W*NO\W*$/i.test(t)||/^no[.,!\s]/i.test(t)||/^answer:\s*no\b/i.test(t)||/no data|not (in|found in) (the )?data|does not (contain|show|have)|no information/i.test(t)) return null;
     const hay=ctx+' '+q;
-    const nums=(t.match(/\d+(?:[.,]\d+)?/g)||[]).filter(n=>n.length>1); if(nums.some(n=>!hay.includes(n)&&!hay.includes(n.replace(',','.'))&&!hay.includes(n.replace('.',',')))) return null; return t; }catch(e){ return null; }
+    const nums=(t.match(/\d+(?:[.,]\d+)?/g)||[]).filter(n=>n.length>1&&!(+n<=40&&/^\d+$/.test(n)));  /* small counts may be worked out from the lists */ if(nums.some(n=>!hay.includes(n)&&!hay.includes(n.replace(',','.'))&&!hay.includes(n.replace('.',',')))) return null; return t; }catch(e){ return null; }
 }
 
 // ---------- translation of the message list for one reader language ----------
@@ -175,7 +175,7 @@ export default {
       }
       if(url.pathname==='/health') return J(req,{ok:true, mode:mode(env), time:Date.now()});
       if(url.pathname==='/diag'){
-        const out={ver:'2.6', mode:mode(env), kv:!!env.CHAT, ai:!!env.AI, pin:!!env.ADMIN_PIN, key:!!env.ANTHROPIC_KEY};
+        const out={ver:'2.7', mode:mode(env), kv:!!env.CHAT, ai:!!env.AI, pin:!!env.ADMIN_PIN, key:!!env.ANTHROPIC_KEY};
         if(env.AI){ try{ const r=await env.AI.run(MT,{text:'Есть ли гайки на складе?',source_lang:'ru',target_lang:'en'}); out.translate=r; }catch(e){ out.translate_error=String(e.message||e).slice(0,200); }
           try{ const r=await llm(env,[{role:'user',content:'Say OK'}],10); out.llm=r.text; out.llm_model=r.model; }catch(e){ out.llm_error=String(e.message||e).slice(0,200); } }
         if(env.ANTHROPIC_KEY){ try{ const r=await claude(env,'Return ONLY JSON {"ok":true}','ping',20); out.claude=r; }catch(e){ out.claude_error=String(e.message||e).slice(0,200); } }

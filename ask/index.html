@@ -274,6 +274,51 @@ async function loadData(){ if(data) return data;
   try{ const m=await (await fetch('../mrfg2.json',{cache:'no-cache'})).json(); data.MR=m.M||[]; data.M=(m.M||[]).map(x=>({sheet:x.s,MRF:x.no,MRF_date:x.dt,status:x.st,answer:x.ans,answer_date:x.ad,note:x.cm,type:x.ty,title:x.to,drawing:x.sf,lines:(x.L||[]).length})); }catch(e){ data.M=[]; }
   status(); return data; }
 const F=['title','drawing','rev','ident','type','desc_ru','desc_en','unit','drawing_qty','taken','reserved_for_RHI','on_our_MRF','still_needed','free_stock','can_take_new_MRF','short_CTQ','CTQ_ref','note','status','status_code','old_MRF','reserved_MRF','our_MRF','reserved_by_others','iwp','desc_tr'];
+// ---------- G2 summary: always sent to the AI, so general questions (how many, what is open, who, today …) can be answered ----------
+function g2sum(){
+  const d=data; if(!d) return '';
+  const p2=n=>String(n).padStart(2,'0'), dd=t=>p2(t.getDate())+'.'+p2(t.getMonth()+1)+'.'+t.getFullYear();
+  const td=dd(new Date()), yd=dd(new Date(Date.now()-864e5));
+  const cnt=(a,f)=>{ const c={}; for(const x of a){ const k=f(x); if(k===''||k==null) continue; c[k]=(c[k]||0)+1; } return Object.entries(c).sort((a,b)=>b[1]-a[1]); };
+  const fmt=e=>e.map(([k,v])=>k+' '+v).join(' · ');
+  const L=['G2 SUMMARY – today '+td+', yesterday '+yd+', follow-up data '+(d.v||'')], L2=[];
+  const R=d.MR||[], GN={A:'approved',R:'requested – waiting answer',G:'ready – give MRF No and send',X:'rejected / returned / do not send'};
+  if(R.length){
+    L.push(`MRF sheets: ${R.length} – `+fmt(cnt(R,x=>GN[x.g]||x.g)));
+    L.push('MRF by type: '+cnt(R,x=>x.ty).map(([t])=>t+' ('+fmt(cnt(R.filter(x=>x.ty===t),x=>GN[x.g]||x.g))+')').join('; '));
+    L.push('MRF by title: '+cnt(R,x=>x.to).map(([t,v])=>t+' '+v+' (approved '+R.filter(x=>x.to===t&&x.g==='A').length+', ready '+R.filter(x=>x.to===t&&x.g==='G').length+', waiting '+R.filter(x=>x.to===t&&x.g==='R').length+')').join('; '));
+    const one=x=>`${x.s} ${x.no||'(no MRF No yet)'}${x.dt?' dated '+x.dt:''} ${x.ty||''} lines ${(x.L||[]).length}${x.mq!=null?' approved qty '+x.mq+' received '+(x.rcv||0):''}`;
+    for(const [lab,day] of [['TODAY',td],['YESTERDAY',yd]]){
+      const a=R.filter(x=>x.g==='A'&&String(x.ad).includes(day)); L2.push(`MRF approved ${lab} (${day}): ${a.length}`+a.map(x=>'\n  - '+one(x)).join(''));
+      const r=R.filter(x=>x.g!=='A'&&String(x.ad).includes(day)); if(r.length) L2.push(`MRF answered / returned ${lab}: ${r.length}`+r.map(x=>'\n  - '+one(x)+' – '+(x.ans||x.st)).join(''));
+      const q=R.filter(x=>String(x.dt).includes(day)); if(q.length) L2.push(`MRF dated ${lab}: ${q.length}`+q.map(x=>'\n  - '+one(x)+' – '+(GN[x.g]||x.g)).join(''));
+    }
+    const w=R.filter(x=>x.g==='R'); L2.push(`MRF waiting answer: ${w.length}`+w.map(x=>'\n  - '+one(x)).join(''));
+    const x=R.filter(x=>x.g==='X'&&x.no); if(x.length) L2.push(`MRF rejected / returned (with MRF No): ${x.length}`+x.map(y=>'\n  - '+one(y)+' – '+String(y.ans||y.st||'').slice(0,100)).join(''));
+    const dn=R.filter(x=>x.g==='X'&&!x.no); if(dn.length) L2.push(`MRF sheets marked do not request (lines already on earlier MRFs): ${dn.length} – `+dn.map(y=>y.s).join(', '));
+  }
+  const H=d.HO;
+  if(H&&H.ho){
+    const o=H.ho.filter(r=>r[17]==='O'), c=H.ho.filter(r=>r[17]==='C');
+    L.push(`HANDOVER ${H.tgt} (subsystem handover target): activities ${H.ho.length} – completed ${c.length}, open ${o.length} (data ${H.date})`);
+    L.push('Open by work type: '+fmt(cnt(o,r=>r[5])));
+    L.push('Open by reason: '+fmt(cnt(o,r=>String(r[18]||'').split(' – ')[0]).slice(0,8)));
+    L.push('Open by subsystem: '+cnt(o,r=>r[1]).slice(0,15).map(([k,v])=>k+' '+v+' open / '+H.ho.filter(r=>r[1]===k).length+' total').join(' · '));
+    L.push('Open by site responsible: '+fmt(cnt(o,r=>String(r[24]||'').split(' – ').pop()).slice(0,10)));
+  }
+  if(H&&H.pc){
+    const c=H.pc.filter(r=>r[4]==='C'), o=H.pc.filter(r=>r[4]!=='C');
+    L.push(`PRIORITY CABLES: ${H.pc.length} – completed ${c.length}, remaining ${o.length}, remaining length ${Math.round(o.reduce((a,r)=>a+(+r[6]||0),0))} m`);
+    L.push('Remaining priority cables by status: '+fmt(cnt(o,r=>String(r[14]||'').split(' – ')[0]).slice(0,8)));
+  }
+  if(d.it&&d.it.length){
+    const si=F.indexOf('status'), sh=F.indexOf('short_CTQ'), fr=F.indexOf('free_stock');
+    L.push(`MATERIAL LINES (SF drawings): ${d.it.length} – by status: `+fmt(cnt(d.it,r=>String(r[si]||'').split(' – ')[0].split(' / ')[0]).slice(0,10)));
+    L.push(`Lines short (CTQ): ${d.it.filter(r=>+r[sh]>0).length} · lines with free stock: ${d.it.filter(r=>+r[fr]>0).length} · titles: `+fmt(cnt(d.it,r=>r[0])));
+  }
+  return (L.join('\n')+'\n'+L2.join('\n')).slice(0,7500);
+}
+
 function context(q){
   const d=data; if(!d||!d.it) return {ctx:'',refs:[]};
   const Q=latin(q), refs=[];
@@ -309,7 +354,8 @@ function context(q){
   const ks=(kr.length&&(codes.size||mo.length))?kr.slice(0,3).map(x=>x[1]):(kr.length?[...kr.map(x=>x[1]),...(d.K||[]).filter(k=>!kr.some(x=>x[1]===k))]:(d.K||[]));
   kr.slice(0,2).forEach(x=>refs.push('Rule: '+x[1].t));
   mt.unshift(...ks.map(k=>'SITE RULE ('+k.t+'): '+k.x));
-  return {ctx:('data date '+(d.v||'')+'\n'+mt.join('\n')+'\n'+out.join('\n')).slice(0,13500), refs:refs.slice(0,12)};
+  const S=g2sum(); refs.push('G2 summary');
+  return {ctx:(S+'\n\nDETAILS (data date '+(d.v||'')+')\n'+mt.join('\n')+'\n'+out.join('\n')).slice(0,13500), refs:refs.slice(0,12)};
 }
 
 
