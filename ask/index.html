@@ -319,6 +319,29 @@ function g2sum(){
   return (L.join('\n')+'\n'+L2.join('\n')).slice(0,7500);
 }
 
+// ---------- typo fixing: crew type fast on site – "aceepted", "tary", "kabel", "mfr" … are corrected before the search ----------
+const VOC=('approved approve accepted accept rejected reject returned waiting pending ready which list how many count today yesterday '+
+  'cable cables tray trays frame frames gland glands termination terminated terminate earthing earth grounding lighting light lamp lamps device devices '+
+  'junction cabinet equipment support supports console conduit hose title status stock warehouse received issued short handover subsystem '+
+  'priority drum pulled laying material materials missing ident packing request requested approval drawing remaining completed installed '+
+  'одобрено одобрен принято принят отклонено отклонен ожидает сегодня вчера сколько кабель кабели лоток лотки рамка рамки заземление склад '+
+  'onaylandı onaylı kabul reddedildi bekliyor bugün kablo kablolar kabel tava topraklama hazır malzeme depo kısa eksik').split(' ');
+const KEEP=new Set('show shows last what that this from give have will does done much more most open plan site work team name date time week need used sent send when where there their them then than also only into over some same such each with your ours dont cant please number line lines main'.split(' '));
+const TYPO={mny:'many',hw:'how',kac:'kaç',mfr:'mrf',mrp:'mrf',mfrs:'mrfs',mtc:'mct',mcr:'mct',jbs:'jb'};
+function osa(a,b){ const m=a.length,n=b.length; if(Math.abs(m-n)>2) return 9; const d=[];
+  for(let i=0;i<=m;i++){ d[i]=[i]; } for(let j=1;j<=n;j++) d[0][j]=j;
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++){ const c=a[i-1]===b[j-1]?0:1;
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c); if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1); }
+  return d[m][n]; }
+function fixTypos(q){
+  return String(q||'').replace(/[\p{L}]+/gu, w=>{ const lw=w.toLowerCase();
+    if(TYPO[lw]) return TYPO[lw];
+    if(lw.length<4 || KEEP.has(lw) || VOC.includes(lw) || /[A-Z]{2}\d/.test(w)) return w;
+    let best=null, bd=9; const lim=lw.length>=7?2:1;
+    for(const v of VOC){ if(Math.abs(v.length-lw.length)>lim) continue; const dd=osa(lw,v); if(dd<bd){ bd=dd; best=v; } }
+    return (best&&bd<=lim)?best:w; });
+}
+
 function context(q){
   const d=data; if(!d||!d.it) return {ctx:'',refs:[]};
   const Q=latin(q), refs=[];
@@ -434,7 +457,8 @@ function lookup(q){
     if(L.length) det.push(`■ ${mn} (client MRF register – not an MRF sheet in our follow-up)\nCompany ${L[0][1][1]} · date ${L[0][1][2]||''} · title ${L[0][1][7]||''}\nLines (${L.length}):`+L.slice(0,25).map(([k,m])=>`\n ${k} – ${m[3]||''} – ${m[4]} ${m[5]||''} – ${m[6]||''}`).join('')+(L.length>25?`\n … ${L.length-25} more lines`:''));
   }
   // list questions: "which EQ MRF is not approved", "approved IN MRFs for 1301", "MRFs waiting" …
-  if(!shown.size && /\bMRF/.test(U)){
+  const topicQ=/(mct|frame|рамк|проход|geçiş|tray|лоток|лотк|tava|cable|кабел|kablo|kabel|gland|termin|сальник|rakor|earth|ground|заземл|topraklama|light|lamp|светил|aydınlat|junction|\bjb\b|cabinet|шкаф|support|опор|destek|conduit|hose|рукав)/i.test(q) && /(1101|1110|1140|1201|1301|2101|2210|2301|2710|2910|3101|30930)/.test(U);
+  if(!shown.size && /\bMRF/.test(U) && !topicQ){
     const L0=q.toLowerCase();
     const want = /(not|n't|still not|не\s*одобр|неодобр|onaylanma|tasdiqlanma|स्वीकृत नहीं)/i.test(L0)&&/(approv|одобр|onay|tasdiq|स्वीकृत)/i.test(L0) ? 'NA'
       : /(wait|pending|ожида|bekle|kutil|प्रतीक्षा)/i.test(L0) ? 'R'
@@ -464,12 +488,12 @@ function lookup(q){
     const L0=q.toLowerCase(), Ux=U.replace(/\s+/g,'');
     const tn=(Ux.match(/(?:G2-?)?[AB]?(1101|1110|1140|1201|1301|2101|2210|2301|2710|2910|3101|30930)/)||[])[1];
     const TOP=[['MCT',/(mct|frame|рамк|проход|geçiş|gecis)/,'MCT',/MCT/],['TRAY',/(tray|лоток|лотк|tava|kanal)/,'TRAY',/^Tray/],['CABLE',/(cable|кабел|kablo|kabel)/,'CABLE',/^Cable/],
-      ['TERMINATION / GLANDS',/(gland|termin|ввод|сальник|rakor|kablo giriş|uç)/,'TERM',null],['EARTHING',/(earth|ground|заземл|topraklama)/,'EARTH',/^Earthing/],
+      ['TERMINATION / GLANDS',/(gland|termin|ввод|сальник|rakor|kablo giriş|uç)/,'TERM',null],['EARTHING',/(earth|ground|заземл|topraklama)/,'EARTH|EG01|EG02|EL-EG01|EL-EG02',/^Earthing/],
       ['LIGHTING / DEVICES',/(light|lamp|светил|device|aydınlat|cihaz)/,'DEVICE',/^(Lighting|Device)/],['JUNCTION BOX / EQUIPMENT',/(junction|\bjb\b|box|коробк|kutu|cabinet|шкаф|equipment)/,'EP4|TAG|JB',/^Box/],
       ['SUPPORTS',/(support|опор|destek|console|консол)/,null,/^Support/],['CONDUIT',/(conduit|труб|boru|hose|рукав)/,null,/^Conduit/]];
     const tp=TOP.find(t=>t[1].test(L0));
     if(tn&&tp){
-      const sh=R.filter(x=>String(x.to||x.s).includes(tn)&&tp[2]&&new RegExp('\\b('+tp[2]+')\\b').test(x.s));
+      const sh=R.filter(x=>String(x.to||x.s).includes(tn)&&tp[2]&&new RegExp('(^|\\s)('+tp[2]+')(\\s|$)').test(x.s));
       const GN={A:'approved',R:'waiting answer',G:'ready – give MRF No and send',X:'do not send / rejected'};
       const c={}; sh.forEach(x=>c[x.g]=(c[x.g]||0)+1);
       const head=`■ G2 title ${tn} – ${tp[0]}: MRF sheets ${sh.length}`+(sh.length?' – '+Object.entries(c).map(([k,v])=>(GN[k]||k)+' '+v).join(' · '):'')+
@@ -479,7 +503,7 @@ function lookup(q){
       if(tp[3]&&d.it){
         const ti=F.indexOf('type'), si=F.indexOf('status'), sh2=F.indexOf('short_CTQ'), id=F.indexOf('ident'), de=F.indexOf('desc_en');
         const ml=d.it.filter(r=>String(r[0]).includes(tn)&&tp[3].test(String(r[ti])));
-        if(ml.length){ const cs={}; ml.forEach(r=>{ const k=String(r[si]||'').split(' – ')[0].split(' → ')[0].replace(/^Short\b.*/,'Short → CTQ').replace(/^Unit differs.*/,'Unit differs (check unit)'); cs[k]=(cs[k]||0)+1; });
+        if(ml.length){ const cs={}; ml.forEach(r=>{ const k=String(r[si]||'').split(' – ')[0].split(' → ')[0].replace(/^Short\b.*/,'Short → CTQ').replace(/^Unit differs.*/,'Unit differs (check unit)').split(':')[0].replace(/, no MRF$/,''); cs[k]=(cs[k]||0)+1; });
           const short=ml.filter(r=>+r[sh2]>0);
           mat=`\nDrawing lines (${tp[0]}): ${ml.length} – `+Object.entries(cs).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v).join(' · ')+
             (short.length?`\nShort → CTQ (${short.length}):`+short.slice(0,12).map(r=>`\n  ${r[id]} – ${String(r[de]||'').slice(0,60)} – short ${r[sh2]}`).join('')+(short.length>12?`\n  … ${short.length-12} more`:''):'\nNo short lines.'); }
@@ -500,7 +524,7 @@ $('go').onclick=async()=>{
   try{ await loadData(); const ql=detectLang(v,lang);
     let en='';   // non-English question: get it in English first, then search the G2 data with both
     if(ql!=='en'){ try{ const t=await (await post('/tr',{text:v,lang:ql})).json(); en=(t&&t.en&&t.en!==v)?String(t.en):''; }catch(e){} }
-    const qq=en?v+' \n '+en:v; const c=context(qq);
+    const vf=fixTypos(v), ef=en?fixTypos(en):''; const qq=[vf,ef].filter(Boolean).join(' \n '); const c=context(qq);
     const r=await (await post('/ask',{name,lang:ql,text:v,en,ctx:c.ctx,pre:(P=lookup(qq)),src:{data:data.v||'',refs:P?c.refs.filter(r=>P.includes(String(r).replace(/^MRF sheet /,'').split(' (')[0])||/^Rule/.test(r)).concat(c.refs.filter(r=>/^MRF sheet/.test(r)&&P.includes(String(r).slice(10).split(' (')[0])).length?[]:[]):c.refs}})).json();
     if(r.error) alertBox(r.error); else { $('tx').value=''; $('tx').style.height=''; mineIds.add(r.id); }
   }catch(e){ alertBox(T('offline')); }
