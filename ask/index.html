@@ -416,8 +416,11 @@ $('go').onclick=async()=>{
   const v=$('tx').value.trim(); if(!v||busy) return;
   if(!name){ openSet(); return; }
   busy=true; $('go').disabled=true;
-  try{ await loadData(); const c=context(v);
-    const r=await (await post('/ask',{name,lang:detectLang(v,lang),text:v,ctx:c.ctx,pre:(P=lookup(v)),src:{data:data.v||'',refs:P?c.refs.filter(r=>P.includes(String(r).replace(/^MRF sheet /,'').split(' (')[0])||/^Rule/.test(r)).concat(c.refs.filter(r=>/^MRF sheet/.test(r)&&P.includes(String(r).slice(10).split(' (')[0])).length?[]:[]):c.refs}})).json();
+  try{ await loadData(); const ql=detectLang(v,lang);
+    let en='';   // non-English question: get it in English first, then search the G2 data with both
+    if(ql!=='en'){ try{ const t=await (await post('/tr',{text:v,lang:ql})).json(); en=(t&&t.en&&t.en!==v)?String(t.en):''; }catch(e){} }
+    const qq=en?v+' \n '+en:v; const c=context(qq);
+    const r=await (await post('/ask',{name,lang:ql,text:v,en,ctx:c.ctx,pre:(P=lookup(qq)),src:{data:data.v||'',refs:P?c.refs.filter(r=>P.includes(String(r).replace(/^MRF sheet /,'').split(' (')[0])||/^Rule/.test(r)).concat(c.refs.filter(r=>/^MRF sheet/.test(r)&&P.includes(String(r).slice(10).split(' (')[0])).length?[]:[]):c.refs}})).json();
     if(r.error) alertBox(r.error); else { $('tx').value=''; $('tx').style.height=''; mineIds.add(r.id); }
   }catch(e){ alertBox(T('offline')); }
   busy=false; $('go').disabled=false; refresh(true);

@@ -1,4 +1,4 @@
-// G2 Crew Ask server v2.5 (translations by Llama 70B) – deployed by Cloudflare Workers Builds from GitHub (ask_worker/)
+// G2 Crew Ask server v2.6 (02.12.2026: /tr pre-translation for the data search, AI-call budget per request) – v2.5 (translations by Llama 70B) – deployed by Cloudflare Workers Builds from GitHub (ask_worker/)
 // G2 Crew Ask worker v2.2 (01.12.2026) – free AI model fallback list
 // G2 Crew Ask – Cloudflare Worker (server part), v2 01.12.2026
 // One file for both modes:
@@ -15,10 +15,12 @@
 const CLAUDE = 'claude-haiku-5-5';
 const LLMS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast','@cf/meta/llama-3.1-8b-instruct-fp8','@cf/meta/llama-3.2-3b-instruct'];
 // tries each free model in turn (Cloudflare retires old models) – returns {text, model}
+let AIB=0;   // AI calls in this request – Cloudflare free plan allows 50 sub-requests per request
+const budget = () => { if(++AIB>32) throw new Error('ai budget'); };
 async function llm(env, messages, max_tokens){
   let last;
   for(const m of LLMS){
-    try{ const r=await env.AI.run(m,{messages,max_tokens});
+    try{ budget(); const r=await env.AI.run(m,{messages,max_tokens});
       let t=r&&r.response; if(t&&typeof t!=='string') t=JSON.stringify(t);
       if(!t&&r&&r.choices&&r.choices[0]) t=(r.choices[0].message||{}).content||r.choices[0].text;
       if(t) return {text:String(t), model:m}; last=new Error('empty '+m);
@@ -97,7 +99,7 @@ async function trLlm(env, text, from, to){
 async function trFree(env, text, from, to){
   if(!text || from===to || !env.AI) return text;
   try{ const [s,keep]=protect(text); let r=null;
-    try{ r=await env.AI.run(MT,{text:s,source_lang:from,target_lang:to}); }catch(e){ r=null; }
+    budget(); try{ r=await env.AI.run(MT,{text:s,source_lang:from,target_lang:to}); }catch(e){ r=null; }
     if(!r || !(r.translated_text||r.response)) r=await env.AI.run(MT,{text:s,source_lang:LANGS[from].toLowerCase(),target_lang:LANGS[to].toLowerCase()});
     const out=r&&(r.translated_text||r.response); if(!out) return text; const back=restore(out,keep);
     return keep.length && keep.some(k=>!back.includes(k)) ? back+'  ['+keep.join(', ')+']' : back; }catch(e){ return text; }
@@ -136,15 +138,16 @@ async function translateFor(env, list, lang){
     const fu = m => m.a && m.a.eng==='Follow-up data';   // exact data answers: labels are translated on the page
     const items = need.map((m,i)=>({i, q: m.lang===lang ? '' : m.en, a: (m.a && !fu(m)) ? (m.a.lang===lang ? '' : m.a.en) : ''})).filter(x=>x.q||x.a);
     const by = new Map();
-    for(let k=0;k<items.length && k<40;k+=8){
+    for(let k=0;k<items.length && k<24;k+=8){
       const part=items.slice(k,k+8);
       try{ const r=await llm(env,[{role:'system',content:TR_SYS},{role:'user',content:`Target language: ${LANGS[lang]}\n`+JSON.stringify(part)}],1800);
         const j=String(r.text).match(/\[[\s\S]*\]/); if(j) for(const o of JSON.parse(j[0])) if(o&&o.i!==undefined) by.set(o.i,o); }catch(e){}
     }
     let n=0;
     for(const [i,m] of need.entries()){ const o=by.get(i)||{}; m.tr=m.tr||{}; const t=m.tr[lang]||{};
-      if(t.q===undefined){ t.q = m.lang===lang ? m.orig : (o.q || (n<10 ? (n++, await trFree(env, m.en, 'en', lang)) : m.en)); }
-      if(m.a && !t.a){ t.a = m.a.lang===lang ? m.a.orig : (fu(m) ? m.a.en : (o.a || (n<10 ? (n++, await trFree(env, m.a.en, 'en', lang)) : m.a.en))); }
+      if(t.q===undefined){ t.q = m.lang===lang ? m.orig : (o.q || (n<4 ? (n++, await trFree(env, m.en, 'en', lang)) : undefined)); }
+      if(m.a && !t.a){ t.a = m.a.lang===lang ? m.a.orig : (fu(m) ? m.a.en : (o.a || (n<4 ? (n++, await trFree(env, m.a.en, 'en', lang)) : undefined))); }
+      if(t.q===undefined) delete t.q; if(t.a===undefined) delete t.a;   // not translated yet – next refresh does it
       m.tr[lang]=t; }
   }
   return need.length;
@@ -159,7 +162,17 @@ export default {
     const url = new URL(req.url); const ip = req.headers.get('CF-Connecting-IP')||'x';
     // POST only from the app page
     if(req.method==='POST' && !ORIGINS.includes(req.headers.get('Origin')||'')) return J(req,{error:'not allowed'},403);
+    AIB=0;
     try{
+      if(url.pathname==='/tr' && req.method==='POST'){   // question -> English, so the page can search its G2 data in English too
+        if(!rate('tr:'+ip, 60, 3600e3)) return J(req,{error:'slow down'},429);
+        const b=await req.json(); const text=clean(b.text,1000); const l=LANGS[b.lang]?b.lang:'en';
+        if(!text || l==='en') return J(req,{en:text});
+        let en=text;
+        if(env.ANTHROPIC_KEY){ try{ const r=await claude(env,'Translate to English for a construction site data search. Keep idents, packing lists, MRF numbers, tags and numbers exactly. Return ONLY JSON {"en":"<English>"}',text,600); en=clean(r.en,1000)||text; }catch(e){} }
+        else en=await trLlm(env,text,l,'en');
+        return J(req,{en});
+      }
       if(url.pathname==='/health') return J(req,{ok:true, mode:mode(env), time:Date.now()});
       if(url.pathname==='/diag'){
         const out={mode:mode(env), kv:!!env.CHAT, ai:!!env.AI, pin:!!env.ADMIN_PIN, key:!!env.ANTHROPIC_KEY};
@@ -172,7 +185,7 @@ export default {
       if(url.pathname==='/msgs' && req.method==='GET'){
         const lang = LANGS[url.searchParams.get('lang')] ? url.searchParams.get('lang') : 'en';
         const a = await load(env); const live = a.filter(m=>!m.del); const last = live.slice(-120);
-        if(await translateFor(env, last, lang)) await save(env, a);
+        try{ if(await translateFor(env, last, lang)) await save(env, a); }catch(e){}
         return J(req, {mode:mode(env), msgs:last.map(m=>pub(m,lang))});
       }
 
@@ -187,7 +200,7 @@ export default {
         const m = {id: now.toString(36)+Math.random().toString(36).slice(2,6), no:'Q-'+String(seq).padStart(4,'0'), t:now, name, lang:ulang, orig:text, en:text, st:'waiting', tr:{}, src};
         const pre = clean(b.pre, 4000);
         if(pre){   // exact details found in our follow-up data – show them, no AI guess
-          m.en = env.ANTHROPIC_KEY ? text : await trLlm(env, text, ulang, 'en');
+          m.en = env.ANTHROPIC_KEY ? text : ((ulang!=='en' && clean(b.en,1500)) || await trLlm(env, text, ulang, 'en'));
           m.a={by:'AI', eng:'Follow-up data', t:now, en:pre, orig:pre, lang:ulang, used:src.refs.slice(0,6)}; m.st='answered';
         } else if(env.ANTHROPIC_KEY){
           try{ const r = await claude(env, ASK_SYS, `Question from ${name} (chosen language: ${LANGS[ulang]}):\n${text}\n\nDATA:\n${ctx || '(no matching lines)'}`);
@@ -195,7 +208,7 @@ export default {
             if(r.answerable && r.a_en){ m.a={by:'AI', eng:'Claude', t:now, en:clean(r.a_en,2000), orig:clean(r.a_own,2000)||clean(r.a_en,2000), lang:m.lang, used:(Array.isArray(r.used)?r.used:[]).slice(0,10).map(x=>clean(x,80))}; m.st='answered'; }
           }catch(e){ m.err = String(e.message||e).slice(0,80); }
         } else if(!pre){
-          m.en = await trLlm(env, text, ulang, 'en');
+          m.en = (ulang!=='en' && clean(b.en,1500)) || await trLlm(env, text, ulang, 'en');
           const ans = await answerFree(env, m.en, ctx);
           if(ans){ const used = src.refs.filter(r=>ans.includes(String(r).split(' ')[0])); m.a={by:'AI', eng:'Workers AI', t:now, en:ans, orig:await trLlm(env, ans, 'en', ulang), lang:ulang, used}; m.st='answered'; }
         }
