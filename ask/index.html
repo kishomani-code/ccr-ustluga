@@ -459,6 +459,34 @@ function lookup(q){
       out.push(head+(sel.length?'':'.')+sel.slice().sort((a,b)=>(order[a.g]??5)-(order[b.g]??5)).slice(0,25).map(x=>`\n• ${x.s} – ${x.no||'no MRF number yet'}${x.dt?' ('+x.dt+')':''} – ${st(x)} – ${(x.L||[]).length} lines${x.mq!=null?' · approved '+x.mq+' · received '+(x.rcv||0):''}`).join('')+(sel.length>25?`\n… ${sel.length-25} more`:'')+(sel.length?'\nAsk with the sheet name or MRF number for full details.':''));
     }
   }
+  // topic questions: "1110 BX0 all MCT frame accepted?", "B1301 tray MRF status", "2210 cable short" – title + material topic
+  if(!shown.size && !det.length){
+    const L0=q.toLowerCase(), Ux=U.replace(/\s+/g,'');
+    const tn=(Ux.match(/(?:G2-?)?[AB]?(1101|1110|1140|1201|1301|2101|2210|2301|2710|2910|3101|30930)/)||[])[1];
+    const TOP=[['MCT',/(mct|frame|рамк|проход|geçiş|gecis)/,'MCT',/MCT/],['TRAY',/(tray|лоток|лотк|tava|kanal)/,'TRAY',/^Tray/],['CABLE',/(cable|кабел|kablo|kabel)/,'CABLE',/^Cable/],
+      ['TERMINATION / GLANDS',/(gland|termin|ввод|сальник|rakor|kablo giriş|uç)/,'TERM',null],['EARTHING',/(earth|ground|заземл|topraklama)/,'EARTH',/^Earthing/],
+      ['LIGHTING / DEVICES',/(light|lamp|светил|device|aydınlat|cihaz)/,'DEVICE',/^(Lighting|Device)/],['JUNCTION BOX / EQUIPMENT',/(junction|\bjb\b|box|коробк|kutu|cabinet|шкаф|equipment)/,'EP4|TAG|JB',/^Box/],
+      ['SUPPORTS',/(support|опор|destek|console|консол)/,null,/^Support/],['CONDUIT',/(conduit|труб|boru|hose|рукав)/,null,/^Conduit/]];
+    const tp=TOP.find(t=>t[1].test(L0));
+    if(tn&&tp){
+      const sh=R.filter(x=>String(x.to||x.s).includes(tn)&&tp[2]&&new RegExp('\\b('+tp[2]+')\\b').test(x.s));
+      const GN={A:'approved',R:'waiting answer',G:'ready – give MRF No and send',X:'do not send / rejected'};
+      const c={}; sh.forEach(x=>c[x.g]=(c[x.g]||0)+1);
+      const head=`■ G2 title ${tn} – ${tp[0]}: MRF sheets ${sh.length}`+(sh.length?' – '+Object.entries(c).map(([k,v])=>(GN[k]||k)+' '+v).join(' · '):'')+
+        (sh.length&&sh.every(x=>x.g==='A')?'\nAll '+tp[0]+' MRFs of this title are APPROVED.':(sh.length?'\nNot all approved – see the list.':''));
+      const lst=sh.map(x=>`\n• ${x.s} – ${x.no||'no MRF number yet'}${x.dt?' ('+x.dt+')':''} – ${st(x)} – ${(x.L||[]).length} lines`).join('');
+      let mat='';
+      if(tp[3]&&d.it){
+        const ti=F.indexOf('type'), si=F.indexOf('status'), sh2=F.indexOf('short_CTQ'), id=F.indexOf('ident'), de=F.indexOf('desc_en');
+        const ml=d.it.filter(r=>String(r[0]).includes(tn)&&tp[3].test(String(r[ti])));
+        if(ml.length){ const cs={}; ml.forEach(r=>{ const k=String(r[si]||'').split(' – ')[0].split(' → ')[0].replace(/^Short\b.*/,'Short → CTQ').replace(/^Unit differs.*/,'Unit differs (check unit)'); cs[k]=(cs[k]||0)+1; });
+          const short=ml.filter(r=>+r[sh2]>0);
+          mat=`\nDrawing lines (${tp[0]}): ${ml.length} – `+Object.entries(cs).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+v).join(' · ')+
+            (short.length?`\nShort → CTQ (${short.length}):`+short.slice(0,12).map(r=>`\n  ${r[id]} – ${String(r[de]||'').slice(0,60)} – short ${r[sh2]}`).join('')+(short.length>12?`\n  … ${short.length-12} more`:''):'\nNo short lines.'); }
+      }
+      if(sh.length||mat) det.push(head+lst+mat+'\nAsk with the sheet name or MRF number for the line details.');
+    }
+  }
   if(det.length) out.push(det.join('\n\n'));
   return out.join('\n').slice(0,3800);
 }
