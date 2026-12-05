@@ -219,7 +219,7 @@ function render(){
       a=`<div class="ab"><div class="al">${lab}<span>· ${tm(m.a.t)}</span></div><div class="at">${esc(m.a.eng==='Follow-up data'?flab(m.a.text,lang):m.a.text)}${m.a.eng!=='Follow-up data'&&m.a.orig&&m.a.orig!==m.a.text?`<span class="orig" data-o="${esc(m.a.orig)}">${esc(T('orig'))}</span>`:''}</div>${byP?'':srcLine(m)}</div>`;
     }
     const acts = admin ? `<div class="acts"><textarea placeholder="${esc(T('reply'))}…" data-r="${m.id}"></textarea>
-        <button class="btn sm" data-s="${m.id}">${esc(T('reply'))}</button>${m.a&&!byP&&!ok?`<button class="btn sm ok" data-c="${m.id}">✓ ${esc(T('confirm'))}</button>`:''}<button class="btn sm red" data-d="${m.id}">${esc(T('remove'))}</button></div>` : '';
+        <button class="btn sm" data-s="${m.id}">${esc(T('reply'))}</button><button class="btn sm" data-f="${m.id}" style="background:#0b6e4f">⟳ From data</button>${m.a&&!byP&&!ok?`<button class="btn sm ok" data-c="${m.id}">✓ ${esc(T('confirm'))}</button>`:''}<button class="btn sm red" data-d="${m.id}">${esc(T('remove'))}</button></div>` : '';
     return `<article class="tk ${w?'w':byP?'pa':'ans'}"><div class="th"><span class="no">#${esc(m.no||'')}</span>${chip}<span class="sp">${tm(m.t)} · ${esc(LANGS[m.lang]||m.lang)}</span></div>
       <div class="qb"><span class="who">${esc(m.name)}</span>${esc(m.q)}${showO?`<span class="orig" data-o="${esc(m.orig)}">${esc(T('orig'))}</span>`:''}</div>
       ${cardsFor(m.orig+' '+m.q+' '+(m.a?m.a.text+' '+(m.a.orig||''):''))}${a}${admin&&(w||tab!=='all'||(m.a&&!byP&&!ok))?acts:(admin?`<details style="padding:0 12px 8px"><summary class="orig">${esc(T('reply'))}</summary>${acts}</details>`:'')}</article>`;
@@ -230,6 +230,10 @@ document.addEventListener('click',async e=>{
   if(o){ const n=o.nextElementSibling; if(n&&n.classList.contains('og')) n.remove(); else o.insertAdjacentHTML('afterend',`<div class="og">${esc(o.dataset.o)}</div>`); return; }
   const s=e.target.closest('[data-s]'), c=e.target.closest('[data-c]'), d=e.target.closest('[data-d]');
   const call=async(p,b)=>{ try{ const r=await (await post(p,{token:tok,...b})).json(); if(r.error){ alertBox(r.error); if(/authori/.test(r.error)){ tok=''; LS('ask_tok',null); texts(); } } }catch(err){ alertBox(T('offline')); } refresh(true); };
+  const fd=e.target.closest('[data-f]');
+  if(fd){ fd.disabled=true; await loadData(); const m=msgs.find(x=>x.id===fd.dataset.f); const ta=document.querySelector(`textarea[data-r="${fd.dataset.f}"]`);
+    const q=fixTypos([m&&m.orig,m&&m.q].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' \n ')); const r=dataOk?lookup(q):'';
+    if(ta){ ta.value=r||(dataOk?'':'(data not loaded – check the connection and try again)'); ta.style.height='220px'; if(!r&&dataOk) alertBox('No exact match in the G2 data for this question'); } fd.disabled=false; return; }
   if(s){ const ta=document.querySelector(`textarea[data-r="${s.dataset.s}"]`); const v=ta.value.trim(); if(!v) return; s.disabled=true; await call('/reply',{id:s.dataset.s,text:v}); }
   if(c){ c.disabled=true; await call('/confirm',{id:c.dataset.c}); }
   if(d){ if(d.dataset.k!=='1'){ d.dataset.k='1'; d.textContent=T('sure'); return; } await call('/del',{id:d.dataset.d}); }
@@ -267,11 +271,17 @@ function cardsFor(text){
 }
 
 // ---------- data search on the phone: only matching lines go to the server, with their references ----------
-async function loadData(){ if(data) return data;
-  try{ data=await (await fetch('../find.json',{cache:'no-cache'})).json(); }catch(e){ data={it:[],pl:{},mr:{}}; }
-  try{ data.K=((await (await fetch('know.json',{cache:'no-cache'})).json()).k)||[]; }catch(e){ data.K=[]; }
-  try{ data.HO=await (await fetch('../g2ho.json',{cache:'no-cache'})).json(); }catch(e){ data.HO=null; }
-  try{ const m=await (await fetch('../mrfg2.json',{cache:'no-cache'})).json(); data.MR=m.M||[]; data.M=(m.M||[]).map(x=>({sheet:x.s,MRF:x.no,MRF_date:x.dt,status:x.st,answer:x.ans,answer_date:x.ad,note:x.cm,type:x.ty,title:x.to,drawing:x.sf,lines:(x.L||[]).length})); }catch(e){ data.M=[]; }
+// each data file is tried up to 3 times; a file that failed is asked again at the next question (never kept as "empty" for the whole visit)
+async function getJ(u){ for(let i=0;i<3;i++){ try{ const r=await fetch(u,{cache:'no-cache'}); if(r.ok) return await r.json(); }catch(e){} await new Promise(z=>setTimeout(z,700*(i+1))); } return null; }
+let dataOk=false;
+async function loadData(){ if(data&&dataOk) return data;
+  const d=data||{it:null,pl:{},mr:{}}; let ok=true;
+  if(!d.it){ const f=await getJ('../find.json'); if(f){ Object.assign(d,f); } else ok=false; }
+  if(!d.K){ const k=await getJ('know.json'); if(k) d.K=k.k||[]; }
+  if(d.HO===undefined||d.HO===null){ const h=await getJ('../g2ho.json'); d.HO=h||null; }
+  if(!d.MR){ const m=await getJ('../mrfg2.json'); if(m){ d.MR=m.M||[]; d.M=(m.M||[]).map(x=>({sheet:x.s,MRF:x.no,MRF_date:x.dt,status:x.st,answer:x.ans,answer_date:x.ad,note:x.cm,type:x.ty,title:x.to,drawing:x.sf,lines:(x.L||[]).length})); } else ok=false; }
+  if(!d.it) d.it=[]; if(!d.K) d.K=[]; if(!d.M) d.M=[];
+  data=d; dataOk=ok; if(!ok){ if(!d.it.length) d.it=null; }
   status(); return data; }
 const F=['title','drawing','rev','ident','type','desc_ru','desc_en','unit','drawing_qty','taken','reserved_for_RHI','on_our_MRF','still_needed','free_stock','can_take_new_MRF','short_CTQ','CTQ_ref','note','status','status_code','old_MRF','reserved_MRF','our_MRF','reserved_by_others','iwp','desc_tr'];
 // ---------- G2 summary: always sent to the AI, so general questions (how many, what is open, who, today …) can be answered ----------
