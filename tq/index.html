@@ -175,11 +175,11 @@ function search(q){
   main.innerHTML=(rc.length?'<div class="sect">My CTQ ('+rc.length+')</div>'+ctqRows(rc):'')+'<div class="sect">'+r.length+' TQ result'+(r.length===1?'':'s')+'</div>'+(rows(r.slice(0,60),q)||'<div class="empty">Nothing found.</div>')+(r.length>60?'<div class="empty">Showing 60 – type more words to narrow</div>':'');
 }
 function ctqAns(c){return c.tqs.some(function(q){var t=BY[q];return t&&t.st!=='Waiting answer'})}
-function ctqRows(a){return a.map(function(c){var n=notes[c.no]||{};var ts=c.tqs.map(function(q){return BY[q]}).filter(Boolean);var chg=ts.some(function(t){return t.hist&&t.hist.some(function(x){return x.c})});return '<button class="li" onclick="go(\'#/c/'+enc(c.no)+'\')"><div class="t"><span>'+esc(c.no)+(n.flag?' 📌':'')+(chg?' 🔔':'')+'</span><span class="badge '+(c.pri==='High'?'b-bad':c.pri==='Medium'?'b-wait':'b-na')+'">'+esc(c.pri)+'</span></div><div class="d">'+esc(c.sub)+'</div><div class="s">'+esc(c.cat)+' · '+esc(c.resp)+(ts.length?' · TQ: '+ts.map(function(t){return t.st}).join(', '):' · no TQ linked')+'</div></button>'}).join('')}
+function ctqRows(a){return a.map(function(c){var n=notes[c.no]||{};var ts=c.tqs.map(function(q){return BY[q]}).filter(Boolean);var chg=ts.some(function(t){return t.hist&&t.hist.some(function(x){return x.c})});return '<button class="li" onclick="go(\'#/c/'+enc(c.no)+'\')"><div class="t"><span>'+esc(c.no)+(n.flag?' 📌':'')+(chg?' 🔔':'')+'</span><span class="badge '+(c.pri==='High'?'b-bad':c.pri==='Medium'?'b-wait':'b-na')+'">'+esc(c.pri)+'</span></div><div class="d">'+esc(c.sub)+'</div><div class="s"><b>'+esc(c.st||'')+'</b></div><div class="s">'+esc(c.cat)+(c.resp?' · '+esc(c.resp):'')+(ts.length?' · TQ: '+ts.map(function(t){return t.st}).join(', '):' · no TQ linked')+'</div></button>'}).join('')}
 function ctqList(mode){
-  setHead('My CTQ',CT.length+' internal queries',true);
-  var f=CT.filter(function(c){return mode==='ans'?ctqAns(c):mode==='wait'?(c.tqs.length&&!ctqAns(c)):mode==='none'?!c.tqs.length:mode==='high'?c.pri==='High':true});
-  var ch=[['','All'],['ans','Client answered'],['wait','Waiting client'],['none','No TQ sent'],['high','High priority']];
+  setHead('My CTQ',CT.length+' site queries · CCR · D48 · G1 · G2'+(D.ctqd?' · '+D.ctqd:''),true);
+  var f=CT.filter(function(c){return mode==='ans'?ctqAns(c):mode==='wait'?(c.tqs.length&&!ctqAns(c)):mode==='none'?!c.tqs.length:mode==='high'?c.pri==='High':mode==='open'?!/^Closed/.test(c.st||''):mode==='closed'?/^Closed/.test(c.st||''):true});
+  var ch=[['','All'],['open','Open'],['closed','Closed'],['ans','Client answered'],['wait','Waiting client'],['none','No TQ sent'],['high','High priority']];
   main.innerHTML='<div class="chips">'+ch.map(function(x){return '<button class="chip '+((mode||'')===x[0]?'on':'')+'" onclick="go(\'#/c'+(x[0]?'/'+x[0]:'')+'\')">'+x[1]+'</button>'}).join('')+'</div>'+(ctqRows(f)||'<div class="empty">Nothing here.</div>');
 }
 function ctqDetail(no){
@@ -233,7 +233,7 @@ function route(){
   if(!D)return;var h=decodeURIComponent(location.hash||'#/'),m;window.scrollTo(0,0);
   if(m=/^#\/l\/(\w+)\/(.*)$/.exec(h))return list(m[1],m[2]);
   if(m=/^#\/t\/(.+)$/.exec(h))return detail(m[1]);
-  if(m=/^#\/c\/(ans|wait|none|high)$/.exec(h))return ctqList(m[1]);
+  if(m=/^#\/c\/(ans|wait|none|high|open|closed)$/.exec(h))return ctqList(m[1]);
   if(m=/^#\/c\/(.+)$/.exec(h))return ctqDetail(m[1]);
   if(h==='#/c')return ctqList('');
   if(h==='#/r')return reqs();if(h==='#/r/new')return reqNew();if(m=/^#\/r\/(.+)$/.exec(h))return reqDetail(m[1]);
