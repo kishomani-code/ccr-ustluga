@@ -189,6 +189,14 @@ def iwp_layout(rows):
     column after it moved one place right (ACCESS ID 34 -> 35, SITE_QTY 42 -> 43, fact 43 -> 44, company 46 -> 47 ...).
     The added column(s) are taken out again; an unknown layout stops the build so wrong figures are never published."""
     hdr = [[S(v).replace('\n', ' ').strip().upper() for v in r] for r in rows[:5]]
+    # 19.12.2026: the client file no longer has the empty first column, so "Mapping" moved from column 1 to 0 and every
+    # column up to the drawing number moved one place left - put the empty first column back, then take out IZOMETRI.
+    mp = next((j for h in hdr for j, v in enumerate(h) if v == 'MAPPING'), None)
+    if mp is not None and mp < 1:
+        log(f'  IWP status: "Mapping" in column {mp}, expected 1 - empty first column put back')
+        rows = [[None] * (1 - mp) + list(r) for r in rows]
+        hdr = [[None] * (1 - mp) + h for h in hdr]
+        hdr = [[S(v) for v in h] for h in hdr]
     acc = next((j for h in hdr for j, v in enumerate(h) if v == 'ACCESS ID'), None)
     if acc is None:
         raise ValueError('IWP status: header "ACCESS ID" not found in the first 5 rows - layout not recognised')
