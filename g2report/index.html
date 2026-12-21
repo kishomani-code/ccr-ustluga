@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G2 Site Progress Report</title>
+<style>
+:root{--b:#1F3864;--l:#DDEBF7;--g:#2e7d32;--r:#c62828;--bd:#cfd8e3}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f6f9;color:#1b1b1b;font-size:15px}
+header{background:var(--b);color:#fff;padding:10px 12px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px}
+header h1{font-size:17px;margin:0;flex:1}header .cartbtn{background:#fff;color:var(--b);border:0;border-radius:18px;padding:6px 12px;font-weight:bold}
+main{padding:10px;max-width:860px;margin:auto}
+.card{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:10px}
+label{display:block;font-size:12px;color:#555;margin:6px 0 3px}
+input,select{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;font-size:15px;background:#fff}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{border:1px solid var(--bd);background:#fff;border-radius:16px;padding:5px 10px;font-size:13px}
+.chip.on{background:var(--b);color:#fff;border-color:var(--b)}
+.item{border:1px solid var(--bd);border-radius:8px;padding:8px;margin:6px 0;background:#fff}
+.item .c{font-weight:bold;font-size:14px;word-break:break-word}.item .m{font-size:12px;color:#555;margin-top:3px}
+.item .act{display:flex;gap:6px;margin-top:6px}.item .act input{flex:1}.item.done{opacity:.55}
+button.add{background:var(--g);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:bold}
+button.main{width:100%;padding:12px;border:0;border-radius:10px;font-size:16px;font-weight:bold;margin-top:8px}
+.send{background:var(--b);color:#fff}.copy{background:var(--l);color:var(--b)}.clear{background:#fff;color:var(--r);border:1px solid var(--r)!important}
+.tag{display:inline-block;background:var(--l);color:var(--b);border-radius:4px;padding:1px 6px;font-size:12px;margin-right:4px}
+.warn{color:var(--r);font-size:12px}.muted{color:#666;font-size:12px}
+#cart{display:none}#cart.show{display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--bd);padding:6px 4px;text-align:left}
+.x{color:var(--r);border:0;background:none;font-size:18px}
+pre{white-space:pre-wrap;background:#f7f9fc;border:1px solid var(--bd);border-radius:8px;padding:8px;font-size:13px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:8px 14px;border-radius:18px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<header><h1>G2 Site Progress / İlerleme</h1><button class="cartbtn" id="cartBtn">Cart / Sepet (0)</button></header>
+<main>
+<div class="card">
+ <div class="row">
+  <div><label>Reported by / Raporlayan</label><input id="who" placeholder="Name / İsim"></div>
+  <div><label>Date / Tarih</label><input id="day" type="date"></div>
+ </div>
+</div>
+
+<div id="pick">
+<div class="card">
+ <label>1. Area (title) / Alan (titul)</label>
+ <input id="tq" placeholder="Search area: B2210, compressor, kompresör…">
+ <select id="tsel" size="1"></select>
+ <label>2. Drawing / Çizim</label>
+ <input id="dq" placeholder="Search drawing: EMSV, ATHP, GDSS…">
+ <select id="dsel"></select>
+ <label>3. Work type / İş tipi</label>
+ <div class="chips" id="wchips"></div>
+ <label>4. Size / tag / item – Ebat / etiket / malzeme</label>
+ <input id="iq" placeholder="e.g. 100*100, 300*100, JB-1001, Консоль…">
+ <div class="row" style="margin-top:6px"><label style="margin:0"><input type="checkbox" id="hideDone" checked style="width:auto"> Hide completed / Biteni gizle</label></div>
+</div>
+<div id="list"></div>
+<div class="muted" id="cnt"></div>
+</div>
+
+<div id="cart" class="card">
+ <h3 style="margin:4px 0 8px">Cart / Sepet</h3>
+ <table><thead><tr><th>Access ID</th><th>Item</th><th>Qty</th><th></th></tr></thead><tbody id="ctb"></tbody></table>
+ <label>Message / Mesaj</label>
+ <pre id="msg"></pre>
+ <button class="main send" id="sendBtn">Send to MAX group / MAX grubuna gönder</button>
+ <button class="main copy" id="copyBtn">Copy text / Metni kopyala</button>
+ <button class="main clear" id="clrBtn">Clear cart / Sepeti temizle</button>
+ <button class="main copy" id="backBtn">+ Add more / Daha ekle</button>
+ <p class="muted">If MAX does not open with the text: press Copy, open the group and paste. / MAX metinle açılmazsa: Kopyala, grubu aç ve yapıştır.</p>
+</div>
+<p class="muted" id="src"></p>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const MAX='https://max.ru/join/Uzm-MYH2SQPfdNrfbmVOu539Z5OC6ayzhDWzWiR20E0';
+let D,T=-1,DW=-1,W=new Set(),cart=[];
+const $=id=>document.getElementById(id);
+const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',1800)}
+function today(){const d=new Date();return d.toISOString().slice(0,10)}
+function fmtDate(s){const [y,m,d]=s.split('-');return d+'.'+m+'.'+y}
+const norm=s=>String(s).toLowerCase().replace(/[хx×]/g,'*').replace(/\s+/g,' ');
+fetch('g2rep.json').then(r=>r.json()).then(j=>{D=j;init()});
+function init(){
+ $('who').value=ls.get('g2who','');$('day').value=today();cart=ls.get('g2cart',[]);
+ $('who').oninput=()=>{ls.set('g2who',$('who').value);renderCart()};$('day').oninput=renderCart;
+ $('src').textContent='IWP data: '+D.src+' – G2 only, RHI scope. Cable laying / termination not included (report by tracker).';
+ fillTitles();$('tq').oninput=fillTitles;$('tsel').onchange=()=>{T=+$('tsel').value;DW=-1;fillDwgs();renderList()};
+ $('dq').oninput=fillDwgs;$('dsel').onchange=()=>{DW=+$('dsel').value;renderWorks();renderList()};
+ $('iq').oninput=renderList;$('hideDone').onchange=renderList;
+ $('cartBtn').onclick=()=>show(true);$('backBtn').onclick=()=>show(false);
+ $('clrBtn').onclick=()=>{if(confirm('Clear cart? / Sepet temizlensin mi?')){cart=[];save();renderCart()}};
+ $('copyBtn').onclick=copyMsg;$('sendBtn').onclick=sendMsg;
+ renderWorks();renderList();renderCart();
+}
+function fillTitles(){const q=norm($('tq').value);const s=$('tsel');s.innerHTML='<option value="-1">– all areas / tüm alanlar –</option>';
+ D.titles.forEach((t,i)=>{const txt=t[0]+' – '+t[1]+(t[2]?' / '+t[2]:'');if(!q||norm(txt).includes(q))s.add(new Option(txt,i))});
+ if(T>=0&&[...s.options].some(o=>+o.value===T))s.value=T;else{T=-1;if(q&&s.options.length===2){s.selectedIndex=1;T=+s.value}}fillDwgs();renderList()}
+function fillDwgs(){const q=norm($('dq').value);const s=$('dsel');s.innerHTML='<option value="-1">– all drawings / tüm çizimler –</option>';
+ const used=new Set(D.L.filter(l=>T<0||l[1]===T).map(l=>l[2]));
+ D.dwgs.forEach((d,i)=>{if(used.has(i)&&(!q||norm(d).includes(q)))s.add(new Option(d,i))});
+ if(DW>=0&&[...s.options].some(o=>+o.value===DW))s.value=DW;else{DW=-1;if(q&&s.options.length===2){s.selectedIndex=1;DW=+s.value}}renderWorks();renderList()}
+function base(){return D.L.filter(l=>(T<0||l[1]===T)&&(DW<0||l[2]===DW))}
+function renderWorks(){const c={};base().forEach(l=>c[l[3]]=(c[l[3]]||0)+1);const w=$('wchips');w.innerHTML='';
+ [...W].forEach(x=>{if(!(x in c))W.delete(x)});
+ Object.keys(c).sort((a,b)=>c[b]-c[a]).forEach(k=>{const b=document.createElement('button');b.className='chip'+(W.has(+k)?' on':'');b.textContent=D.works[k]+' ('+c[k]+')';
+  b.onclick=()=>{W.has(+k)?W.delete(+k):W.add(+k);renderWorks();renderList()};w.appendChild(b)})}
+function renderList(){if(!D)return;const q=norm($('iq').value).split(' ').filter(Boolean);const hide=$('hideDone').checked;
+ let r=base().filter(l=>(!W.size||W.has(l[3]))&&(!hide||l[9]>0));
+ if(q.length)r=r.filter(l=>{const s=norm(l[4]+' '+l[5]+' '+l[0]+' '+D.dwgs[l[2]]);return q.every(w=>s.includes(w))});
+ const n=r.length;r=r.slice(0,150);const box=$('list');box.innerHTML='';
+ if(T<0&&DW<0&&!q.length&&!W.size){box.innerHTML='<div class="card muted">Choose area, drawing or type a size / tag to start. / Başlamak için alan, çizim seçin veya ebat / etiket yazın.</div>';$('cnt').textContent='';return}
+ r.forEach(l=>{const d=document.createElement('div');d.className='item'+(l[9]<=0?' done':'');
+  d.innerHTML='<div class="c">'+esc(l[4])+'</div><div class="m"><span class="tag">ID '+l[0]+'</span>'+(l[5]&&l[5]!=='NO TAGGED'?'<span class="tag">'+esc(l[5])+'</span>':'')+esc(D.dwgs[l[2]].replace('GLE-',''))+' · '+esc(D.works[l[3]])+'<br>IWP '+l[7]+' '+l[6]+' · done/yapılan '+l[8]+' · <b>remaining/kalan '+l[9]+' '+l[6]+'</b></div>'+
+  '<div class="act"><input type="number" inputmode="decimal" min="0" step="any" placeholder="Qty / Miktar ('+esc(l[6])+')"><button class="add">Add / Ekle</button></div><div class="warn"></div>';
+  const inp=d.querySelector('input'),wr=d.querySelector('.warn');
+  d.querySelector('button').onclick=()=>{const v=parseFloat(String(inp.value).replace(',','.'));if(!(v>0)){wr.textContent='Enter qty / Miktar girin';return}
+   const inCart=cart.filter(c=>c.a===l[0]).reduce((s,c)=>s+c.q,0);
+   if(v+inCart>l[9]+1e-9){wr.textContent='More than IWP remaining ('+l[9]+' '+l[6]+') – check / IWP kalandan fazla – kontrol edin';return}
+   cart.push({a:l[0],q:v,u:l[6],c:l[4],t:l[5]==='NO TAGGED'?'':l[5],d:D.dwgs[l[2]]});save();renderCart();inp.value='';wr.textContent='';toast('Added / Eklendi: ID '+l[0]+' – '+v+' '+l[6])};
+  box.appendChild(d)});
+ $('cnt').textContent=n>150?('Showing 150 of '+n+' – refine search / aramayı daraltın'):(n+' lines / satır');}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function save(){ls.set('g2cart',cart)}
+function msgText(){const who=$('who').value.trim()||'—';const day=fmtDate($('day').value||today());
+ let s='G2 site progress / İlerleme\nReported by: '+who+'\nDate: '+day+'\n';
+ cart.forEach((c,i)=>{s+='\n'+(i+1)+') Access ID '+c.a+' – '+(+c.q.toFixed(3))+' '+c.u});return s}
+function renderCart(){$('cartBtn').textContent='Cart / Sepet ('+cart.length+')';const tb=$('ctb');tb.innerHTML='';
+ cart.forEach((c,i)=>{const tr=document.createElement('tr');tr.innerHTML='<td>'+c.a+'</td><td>'+esc(c.c)+(c.t?' <span class="muted">'+esc(c.t)+'</span>':'')+'<div class="muted">'+esc(c.d.replace('GLE-',''))+'</div></td><td>'+c.q+' '+esc(c.u)+'</td><td><button class="x">✕</button></td>';
+  tr.querySelector('.x').onclick=()=>{cart.splice(i,1);save();renderCart()};tb.appendChild(tr)});$('msg').textContent=msgText()}
+function show(c){$('cart').classList.toggle('show',c);$('pick').style.display=c?'none':'block';window.scrollTo(0,0)}
+function check(){if(!cart.length){toast('Cart empty / Sepet boş');return false}if(!$('who').value.trim()){toast('Enter your name / İsminizi girin');$('who').focus();return false}return true}
+async function copyMsg(){if(!check())return;try{await navigator.clipboard.writeText(msgText());toast('Copied / Kopyalandı')}catch(e){const t=document.createElement('textarea');t.value=msgText();document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();toast('Copied / Kopyalandı')}}
+async function sendMsg(){if(!check())return;const text=msgText();
+ try{await navigator.clipboard.writeText(text)}catch(e){}
+ if(navigator.share){try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}}
+ toast('Text copied – paste in MAX group / Metin kopyalandı – MAX grubuna yapıştırın');setTimeout(()=>location.href=MAX,900)}
+</script>
+</body>
+</html>
