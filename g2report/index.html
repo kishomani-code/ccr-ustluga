@@ -8,7 +8,7 @@
 :root{--b:#1F3864;--l:#DDEBF7;--g:#2e7d32;--r:#c62828;--bd:#cfd8e3}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f6f9;color:#1b1b1b;font-size:15px}
 header{background:var(--b);color:#fff;padding:10px 12px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px}
-header h1{font-size:17px;margin:0;flex:1}header .cartbtn{background:#fff;color:var(--b);border:0;border-radius:18px;padding:6px 12px;font-weight:bold}
+header h1{font-size:17px;margin:0;flex:1}header .lang button{background:transparent;color:#fff;border:1px solid #8aa0c8;border-radius:12px;padding:3px 7px;margin-left:3px;font-size:12px}header .lang button.on{background:#fff;color:var(--b)}header .cartbtn{background:#fff;color:var(--b);border:0;border-radius:18px;padding:6px 12px;font-weight:bold}
 main{padding:10px;max-width:860px;margin:auto}
 .card{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:10px}
 label{display:block;font-size:12px;color:#555;margin:6px 0 3px}
@@ -32,43 +32,43 @@ pre{white-space:pre-wrap;background:#f7f9fc;border:1px solid var(--bd);border-ra
 </style>
 </head>
 <body>
-<header><h1>G2 Site Progress / İlerleme</h1><button class="cartbtn" id="cartBtn">Cart / Sepet (0)</button></header>
+<header><h1 data-i="h1">G2 Site Progress</h1><span class="lang"><button data-l="en">EN</button><button data-l="ru">RU</button><button data-l="tr">TR</button></span><button class="cartbtn" id="cartBtn">Cart (0)</button></header>
 <main>
 <div class="card">
  <div class="row">
-  <div><label>Reported by / Raporlayan</label><input id="who" placeholder="Name / İsim"></div>
-  <div><label>Date / Tarih</label><input id="day" type="date"></div>
+  <div><label data-i="who">Reported by</label><input id="who"></div>
+  <div><label data-i="date">Date</label><input id="day" type="date"></div>
  </div>
 </div>
 
 <div id="pick">
 <div class="card">
- <label>1. Area (title) / Alan (titul)</label>
- <input id="tq" placeholder="Search area: B2210, compressor, kompresör…">
+ <label data-i="area">1. Area (title)</label>
+ <input id="tq">
  <select id="tsel" size="1"></select>
- <label>2. Drawing / Çizim</label>
- <input id="dq" placeholder="Search drawing: EMSV, ATHP, GDSS…">
+ <label data-i="dwg">2. Drawing</label>
+ <input id="dq">
  <select id="dsel"></select>
- <label>3. Work type / İş tipi</label>
+ <label data-i="work">3. Work type</label>
  <div class="chips" id="wchips"></div>
- <label>4. Size / tag / item – Ebat / etiket / malzeme</label>
- <input id="iq" placeholder="e.g. 100*100, 300*100, JB-1001, Консоль…">
- <div class="row" style="margin-top:6px"><label style="margin:0"><input type="checkbox" id="hideDone" checked style="width:auto"> Hide completed / Biteni gizle</label></div>
+ <label data-i="size">4. Size / tag / item</label>
+ <input id="iq">
+ <div class="row" style="margin-top:6px"><label style="margin:0"><input type="checkbox" id="hideDone" checked style="width:auto"> <span data-i="hide">Hide completed</span></label></div>
 </div>
 <div id="list"></div>
 <div class="muted" id="cnt"></div>
 </div>
 
 <div id="cart" class="card">
- <h3 style="margin:4px 0 8px">Cart / Sepet</h3>
- <table><thead><tr><th>Access ID</th><th>Item</th><th>Qty</th><th></th></tr></thead><tbody id="ctb"></tbody></table>
- <label>Message / Mesaj</label>
+ <h3 style="margin:4px 0 8px" data-i="cart">Cart</h3>
+ <table><thead><tr><th>Access ID</th><th data-i="item">Item</th><th data-i="qty">Qty</th><th></th></tr></thead><tbody id="ctb"></tbody></table>
+ <label data-i="msg">Message</label>
  <pre id="msg"></pre>
- <button class="main send" id="sendBtn">Send to MAX group / MAX grubuna gönder</button>
- <button class="main copy" id="copyBtn">Copy text / Metni kopyala</button>
- <button class="main clear" id="clrBtn">Clear cart / Sepeti temizle</button>
- <button class="main copy" id="backBtn">+ Add more / Daha ekle</button>
- <p class="muted">If MAX does not open with the text: press Copy, open the group and paste. / MAX metinle açılmazsa: Kopyala, grubu aç ve yapıştır.</p>
+ <button class="main send" id="sendBtn" data-i="send">Send to MAX group</button>
+ <button class="main copy" id="copyBtn" data-i="copy">Copy text</button>
+ <button class="main clear" id="clrBtn" data-i="clear">Clear cart</button>
+ <button class="main copy" id="backBtn" data-i="more">+ Add more</button>
+ <p class="muted" data-i="hint">If MAX does not open with the text: press Copy, open the group and paste.</p>
 </div>
 <p class="muted" id="src"></p>
 </main>
@@ -77,6 +77,18 @@ pre{white-space:pre-wrap;background:#f7f9fc;border:1px solid var(--bd);border-ra
 const MAX='https://max.ru/join/Uzm-MYH2SQPfdNrfbmVOu539Z5OC6ayzhDWzWiR20E0';
 let D,T=-1,DW=-1,W=new Set(),cart=[];
 const $=id=>document.getElementById(id);
+const TX={
+en:{h1:'G2 Site Progress',who:'Reported by',name:'Your name',date:'Date',area:'1. Area (title)',tq:'Search area: B2210, compressor…',dwg:'2. Drawing',dq:'Search drawing: EMSV, ATHP, GDSS…',work:'3. Work type',size:'4. Size / tag / item',iq:'e.g. 100*100, 300*100, JB-1001',hide:'Hide completed',cart:'Cart',item:'Item',qty:'Qty',msg:'Message',send:'Send to MAX group',copy:'Copy text',clear:'Clear cart',more:'+ Add more',hint:'If MAX does not open with the text: press Copy, open the group and paste.',allA:'– all areas –',allD:'– all drawings –',start:'Choose area, drawing or type a size / tag to start.',iwp:'IWP',done:'done',rem:'remaining',qph:'Qty',add:'Add',eq:'Enter qty',over:'More than IWP remaining',chk:'check',added:'Added',show:'Showing 150 of',refine:'refine search',lines:'lines',clrq:'Clear cart?',empty:'Cart is empty',nm:'Enter your name',copied:'Copied',paste:'Text copied – paste in MAX group',mh:'G2 site progress',mrep:'Reported by',mdate:'Date',src:'IWP data: Md_EL_IWP_Status 21.12.2026 (progress to 19.12.2026) – G2 only, RHI scope. Cable laying / termination not included (report by tracker).'},
+ru:{h1:'G2 Прогресс работ',who:'Отчитался',name:'Ваше имя',date:'Дата',area:'1. Титул (участок)',tq:'Поиск титула: B2210, компрессор…',dwg:'2. Чертёж',dq:'Поиск чертежа: EMSV, ATHP, GDSS…',work:'3. Вид работ',size:'4. Размер / тег / позиция',iq:'напр. 100*100, 300*100, JB-1001',hide:'Скрыть выполненные',cart:'Корзина',item:'Позиция',qty:'Кол-во',msg:'Сообщение',send:'Отправить в группу MAX',copy:'Копировать текст',clear:'Очистить корзину',more:'+ Добавить ещё',hint:'Если MAX не открылся с текстом: нажмите «Копировать», откройте группу и вставьте.',allA:'– все титулы –',allD:'– все чертежи –',start:'Выберите титул, чертёж или введите размер / тег.',iwp:'IWP',done:'выполнено',rem:'остаток',qph:'Кол-во',add:'Добавить',eq:'Введите кол-во',over:'Больше остатка по IWP',chk:'проверьте',added:'Добавлено',show:'Показано 150 из',refine:'уточните поиск',lines:'строк',clrq:'Очистить корзину?',empty:'Корзина пуста',nm:'Введите имя',copied:'Скопировано',paste:'Текст скопирован – вставьте в группу MAX',mh:'G2 прогресс работ',mrep:'Отчитался',mdate:'Дата',src:'Данные IWP: Md_EL_IWP_Status 21.12.2026 (прогресс до 19.12.2026) – только G2, объём RHI. Прокладка / расключение кабелей не включены (по трекеру).'},
+tr:{h1:'G2 Saha İlerlemesi',who:'Raporlayan',name:'İsminiz',date:'Tarih',area:'1. Alan (titul)',tq:'Alan ara: B2210, kompresör…',dwg:'2. Çizim',dq:'Çizim ara: EMSV, ATHP, GDSS…',work:'3. İş tipi',size:'4. Ebat / etiket / malzeme',iq:'örn. 100*100, 300*100, JB-1001',hide:'Bitenleri gizle',cart:'Sepet',item:'Malzeme',qty:'Miktar',msg:'Mesaj',send:'MAX grubuna gönder',copy:'Metni kopyala',clear:'Sepeti temizle',more:'+ Daha ekle',hint:'MAX metinle açılmazsa: Kopyala, grubu aç ve yapıştır.',allA:'– tüm alanlar –',allD:'– tüm çizimler –',start:'Başlamak için alan, çizim seçin veya ebat / etiket yazın.',iwp:'IWP',done:'yapılan',rem:'kalan',qph:'Miktar',add:'Ekle',eq:'Miktar girin',over:'IWP kalandan fazla',chk:'kontrol edin',added:'Eklendi',show:'150 / toplam',refine:'aramayı daraltın',lines:'satır',clrq:'Sepet temizlensin mi?',empty:'Sepet boş',nm:'İsminizi girin',copied:'Kopyalandı',paste:'Metin kopyalandı – MAX grubuna yapıştırın',mh:'G2 saha ilerlemesi',mrep:'Raporlayan',mdate:'Tarih',src:'IWP verisi: Md_EL_IWP_Status 21.12.2026 (ilerleme 19.12.2026’ya kadar) – sadece G2, RHI kapsamı. Kablo çekimi / bağlantı dahil değil (tracker ile).'}};
+const WK={'Junction Boxes, Panels, Cabinets - Instr.':['Клеммные коробки, шкафы КИП','Buat, pano, kabin (enstrüman)'],'Field Instruments':['Полевые КИП','Saha enstrümanları'],'Cable Conduits_Stainless Steel Tube':['Кабельные каналы / трубы','Kablo boruları / spiral'],'Small Steel Structures':['Мелкие металлоконструкции','Küçük çelik konstrüksiyon'],'Earthing (wire) / Заземление (провод)':['Заземление (провод)','Topraklama (kablo)'],'Terminal, Junction, Distribution Power Boxes':['Силовые коробки, щитки','Güç buatları, dağıtım kutuları'],'Earthing (strip) / Заземление (полоса)':['Заземление (полоса)','Topraklama (lama)'],'Backfilling':['Обратная засыпка','Geri dolgu'],'Bolted Connection':['Болтовое соединение','Cıvatalı bağlantı'],'Welded Connection':['Сварное соединение','Kaynaklı bağlantı'],'Installation of Lightning Receiver Mast':['Мачта молниеприёмника','Paratoner direği'],'Laying Signalling Tape in the Trench':['Сигнальная лента в траншее','Hendekte uyarı bandı'],'Cable Tray Materials':['Комплектующие лотков','Tava aksesuarları (dirsek, te)'],'Earthing and Lightning Termination':['Заземление – наконечники','Topraklama – pabuç'],'Cable Trays Cover':['Крышки лотков','Tava kapakları'],'Electrical Cable Trays':['Кабельные лотки','Kablo tavaları'],'Installation of Cable Plastic Manhole':['Пластиковый кабельный колодец','Plastik kablo rögarı'],'Grounding Bar Installation':['Шина заземления','Topraklama barası'],'Grounding bar installation':['Шина заземления','Topraklama barası'],'Main Electrical Equipment':['Основное электрооборудование','Ana elektrik ekipmanı'],'Frame Installation':['Рамы МСТ','MCT çerçeve montajı'],'Transit Module Installation':['Модули МСТ','MCT modül montajı'],'Counter Frame Installation':['Ответные рамы МСТ','MCT karşı çerçeve'],'Tubing Installation':['Импульсные трубки','Tubing montajı'],'Mechanical Group':['Механическая группа','Mekanik grup'],'Insertion of the Grounding Strip into the Building':['Ввод полосы заземления в здание','Topraklama lamasının binaya girişi'],'Installation of Lightning Test Point and Box':['Контрольная точка молниезащиты','Paratoner test kutusu'],'Fire-Resistant Foam':['Огнестойкая пена','Yangına dayanıklı köpük'],'Universal Flame Retardant Cable Penetration':['Огнестойкая кабельная проходка','Yangın geçirmez kablo geçişi'],'Telecom Outlet Installation':['Телеком розетки','Telekom prizi'],'Male or Female Connector':['Разъём','Konnektör'],'Male or female connector':['Разъём','Konnektör'],'Lighting Poles':['Опоры освещения','Aydınlatma direkleri']};
+let LG=(()=>{try{return localStorage.getItem('g2lang')||'en'}catch(e){return 'en'}})();
+const tx=k=>(TX[LG]||TX.en)[k]||TX.en[k];
+const wk=n=>LG==='en'?n.replace(/ \/ [А-я].*$/,''):((WK[n]||[])[LG==='ru'?0:1]||n);
+function applyLang(){document.documentElement.lang=LG;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=tx(e.dataset.i));
+ $('who').placeholder=tx('name');$('tq').placeholder=tx('tq');$('dq').placeholder=tx('dq');$('iq').placeholder=tx('iq');$('src').textContent=tx('src');
+ document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===LG));if(D){fillTitles();renderCart()}}
+
 const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',1800)}
 function today(){const d=new Date();return d.toISOString().slice(0,10)}
@@ -86,57 +98,57 @@ fetch('g2rep.json').then(r=>r.json()).then(j=>{D=j;init()});
 function init(){
  $('who').value=ls.get('g2who','');$('day').value=today();cart=ls.get('g2cart',[]);
  $('who').oninput=()=>{ls.set('g2who',$('who').value);renderCart()};$('day').oninput=renderCart;
- $('src').textContent='IWP data: '+D.src+' – G2 only, RHI scope. Cable laying / termination not included (report by tracker).';
+ document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{LG=b.dataset.l;try{localStorage.setItem('g2lang',LG)}catch(e){};applyLang()});
  fillTitles();$('tq').oninput=fillTitles;$('tsel').onchange=()=>{T=+$('tsel').value;DW=-1;fillDwgs();renderList()};
  $('dq').oninput=fillDwgs;$('dsel').onchange=()=>{DW=+$('dsel').value;renderWorks();renderList()};
  $('iq').oninput=renderList;$('hideDone').onchange=renderList;
  $('cartBtn').onclick=()=>show(true);$('backBtn').onclick=()=>show(false);
- $('clrBtn').onclick=()=>{if(confirm('Clear cart? / Sepet temizlensin mi?')){cart=[];save();renderCart()}};
+ $('clrBtn').onclick=()=>{if(confirm(tx('clrq'))){cart=[];save();renderCart()}};
  $('copyBtn').onclick=copyMsg;$('sendBtn').onclick=sendMsg;
- renderWorks();renderList();renderCart();
+ applyLang();renderWorks();renderList();renderCart();
 }
-function fillTitles(){const q=norm($('tq').value);const s=$('tsel');s.innerHTML='<option value="-1">– all areas / tüm alanlar –</option>';
- D.titles.forEach((t,i)=>{const txt=t[0]+' – '+t[1]+(t[2]?' / '+t[2]:'');if(!q||norm(txt).includes(q))s.add(new Option(txt,i))});
+function fillTitles(){const q=norm($('tq').value);const s=$('tsel');s.innerHTML='<option value="-1">'+tx('allA')+'</option>';
+ D.titles.forEach((t,i)=>{const nm=t[LG==='ru'?2:LG==='tr'?3:1]||t[1]||'';const txt=t[0]+(nm?' – '+nm:'');const srch=t.join(' ');if(!q||norm(srch).includes(q))s.add(new Option(txt,i))});
  if(T>=0&&[...s.options].some(o=>+o.value===T))s.value=T;else{T=-1;if(q&&s.options.length===2){s.selectedIndex=1;T=+s.value}}fillDwgs();renderList()}
-function fillDwgs(){const q=norm($('dq').value);const s=$('dsel');s.innerHTML='<option value="-1">– all drawings / tüm çizimler –</option>';
+function fillDwgs(){const q=norm($('dq').value);const s=$('dsel');s.innerHTML='<option value="-1">'+tx('allD')+'</option>';
  const used=new Set(D.L.filter(l=>T<0||l[1]===T).map(l=>l[2]));
  D.dwgs.forEach((d,i)=>{if(used.has(i)&&(!q||norm(d).includes(q)))s.add(new Option(d,i))});
  if(DW>=0&&[...s.options].some(o=>+o.value===DW))s.value=DW;else{DW=-1;if(q&&s.options.length===2){s.selectedIndex=1;DW=+s.value}}renderWorks();renderList()}
 function base(){return D.L.filter(l=>(T<0||l[1]===T)&&(DW<0||l[2]===DW))}
 function renderWorks(){const c={};base().forEach(l=>c[l[3]]=(c[l[3]]||0)+1);const w=$('wchips');w.innerHTML='';
  [...W].forEach(x=>{if(!(x in c))W.delete(x)});
- Object.keys(c).sort((a,b)=>c[b]-c[a]).forEach(k=>{const b=document.createElement('button');b.className='chip'+(W.has(+k)?' on':'');b.textContent=D.works[k]+' ('+c[k]+')';
+ Object.keys(c).sort((a,b)=>c[b]-c[a]).forEach(k=>{const b=document.createElement('button');b.className='chip'+(W.has(+k)?' on':'');b.textContent=wk(D.works[k])+' ('+c[k]+')';
   b.onclick=()=>{W.has(+k)?W.delete(+k):W.add(+k);renderWorks();renderList()};w.appendChild(b)})}
 function renderList(){if(!D)return;const q=norm($('iq').value).split(' ').filter(Boolean);const hide=$('hideDone').checked;
  let r=base().filter(l=>(!W.size||W.has(l[3]))&&(!hide||l[9]>0));
  if(q.length)r=r.filter(l=>{const s=norm(l[4]+' '+l[5]+' '+l[0]+' '+D.dwgs[l[2]]);return q.every(w=>s.includes(w))});
  const n=r.length;r=r.slice(0,150);const box=$('list');box.innerHTML='';
- if(T<0&&DW<0&&!q.length&&!W.size){box.innerHTML='<div class="card muted">Choose area, drawing or type a size / tag to start. / Başlamak için alan, çizim seçin veya ebat / etiket yazın.</div>';$('cnt').textContent='';return}
+ if(T<0&&DW<0&&!q.length&&!W.size){box.innerHTML='<div class="card muted">'+tx('start')+'</div>';$('cnt').textContent='';return}
  r.forEach(l=>{const d=document.createElement('div');d.className='item'+(l[9]<=0?' done':'');
-  d.innerHTML='<div class="c">'+esc(l[4])+'</div><div class="m"><span class="tag">ID '+l[0]+'</span>'+(l[5]&&l[5]!=='NO TAGGED'?'<span class="tag">'+esc(l[5])+'</span>':'')+esc(D.dwgs[l[2]].replace('GLE-',''))+' · '+esc(D.works[l[3]])+'<br>IWP '+l[7]+' '+l[6]+' · done/yapılan '+l[8]+' · <b>remaining/kalan '+l[9]+' '+l[6]+'</b></div>'+
-  '<div class="act"><input type="number" inputmode="decimal" min="0" step="any" placeholder="Qty / Miktar ('+esc(l[6])+')"><button class="add">Add / Ekle</button></div><div class="warn"></div>';
+  d.innerHTML='<div class="c">'+esc(l[4])+'</div><div class="m"><span class="tag">ID '+l[0]+'</span>'+(l[5]&&l[5]!=='NO TAGGED'?'<span class="tag">'+esc(l[5])+'</span>':'')+esc(D.dwgs[l[2]].replace('GLE-',''))+' · '+esc(wk(D.works[l[3]]))+'<br>'+tx('iwp')+' '+l[7]+' '+l[6]+' · '+tx('done')+' '+l[8]+' · <b>'+tx('rem')+' '+l[9]+' '+l[6]+'</b></div>'+
+  '<div class="act"><input type="number" inputmode="decimal" min="0" step="any" placeholder="'+tx('qph')+' ('+esc(l[6])+')"><button class="add">'+tx('add')+'</button></div><div class="warn"></div>';
   const inp=d.querySelector('input'),wr=d.querySelector('.warn');
-  d.querySelector('button').onclick=()=>{const v=parseFloat(String(inp.value).replace(',','.'));if(!(v>0)){wr.textContent='Enter qty / Miktar girin';return}
+  d.querySelector('button').onclick=()=>{const v=parseFloat(String(inp.value).replace(',','.'));if(!(v>0)){wr.textContent=tx('eq');return}
    const inCart=cart.filter(c=>c.a===l[0]).reduce((s,c)=>s+c.q,0);
-   if(v+inCart>l[9]+1e-9){wr.textContent='More than IWP remaining ('+l[9]+' '+l[6]+') – check / IWP kalandan fazla – kontrol edin';return}
-   cart.push({a:l[0],q:v,u:l[6],c:l[4],t:l[5]==='NO TAGGED'?'':l[5],d:D.dwgs[l[2]]});save();renderCart();inp.value='';wr.textContent='';toast('Added / Eklendi: ID '+l[0]+' – '+v+' '+l[6])};
+   if(v+inCart>l[9]+1e-9){wr.textContent=tx('over')+' ('+l[9]+' '+l[6]+') – '+tx('chk');return}
+   cart.push({a:l[0],q:v,u:l[6],c:l[4],t:l[5]==='NO TAGGED'?'':l[5],d:D.dwgs[l[2]]});save();renderCart();inp.value='';wr.textContent='';toast(tx('added')+': ID '+l[0]+' – '+v+' '+l[6])};
   box.appendChild(d)});
- $('cnt').textContent=n>150?('Showing 150 of '+n+' – refine search / aramayı daraltın'):(n+' lines / satır');}
+ $('cnt').textContent=n>150?(tx('show')+' '+n+' – '+tx('refine')):(n+' '+tx('lines'));}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function save(){ls.set('g2cart',cart)}
 function msgText(){const who=$('who').value.trim()||'—';const day=fmtDate($('day').value||today());
- let s='G2 site progress / İlerleme\nReported by: '+who+'\nDate: '+day+'\n';
+ let s=tx('mh')+'\n'+tx('mrep')+': '+who+'\n'+tx('mdate')+': '+day+'\n';
  cart.forEach((c,i)=>{s+='\n'+(i+1)+') Access ID '+c.a+' – '+(+c.q.toFixed(3))+' '+c.u});return s}
-function renderCart(){$('cartBtn').textContent='Cart / Sepet ('+cart.length+')';const tb=$('ctb');tb.innerHTML='';
+function renderCart(){$('cartBtn').textContent=tx('cart')+' ('+cart.length+')';const tb=$('ctb');tb.innerHTML='';
  cart.forEach((c,i)=>{const tr=document.createElement('tr');tr.innerHTML='<td>'+c.a+'</td><td>'+esc(c.c)+(c.t?' <span class="muted">'+esc(c.t)+'</span>':'')+'<div class="muted">'+esc(c.d.replace('GLE-',''))+'</div></td><td>'+c.q+' '+esc(c.u)+'</td><td><button class="x">✕</button></td>';
   tr.querySelector('.x').onclick=()=>{cart.splice(i,1);save();renderCart()};tb.appendChild(tr)});$('msg').textContent=msgText()}
 function show(c){$('cart').classList.toggle('show',c);$('pick').style.display=c?'none':'block';window.scrollTo(0,0)}
-function check(){if(!cart.length){toast('Cart empty / Sepet boş');return false}if(!$('who').value.trim()){toast('Enter your name / İsminizi girin');$('who').focus();return false}return true}
-async function copyMsg(){if(!check())return;try{await navigator.clipboard.writeText(msgText());toast('Copied / Kopyalandı')}catch(e){const t=document.createElement('textarea');t.value=msgText();document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();toast('Copied / Kopyalandı')}}
+function check(){if(!cart.length){toast(tx('empty'));return false}if(!$('who').value.trim()){toast(tx('nm'));$('who').focus();return false}return true}
+async function copyMsg(){if(!check())return;try{await navigator.clipboard.writeText(msgText());toast(tx('copied'))}catch(e){const t=document.createElement('textarea');t.value=msgText();document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();toast(tx('copied'))}}
 async function sendMsg(){if(!check())return;const text=msgText();
  try{await navigator.clipboard.writeText(text)}catch(e){}
  if(navigator.share){try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}}
- toast('Text copied – paste in MAX group / Metin kopyalandı – MAX grubuna yapıştırın');setTimeout(()=>location.href=MAX,900)}
+ toast(tx('paste'));setTimeout(()=>location.href=MAX,900)}
 </script>
 </body>
 </html>
