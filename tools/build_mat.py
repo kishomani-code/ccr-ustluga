@@ -25,17 +25,25 @@ A = collections.defaultdict(lambda: {'rcv': 0, 'bal': 0, 'res': 0, 'cons': 0, 'm
 hi = None
 for i, r in enumerate(rows()):
     if hi is None:
-        if r and any(str(x).strip() == 'Ident' for x in r if x is not None): hi = i
+        if r and any(str(x).strip() == 'Ident' for x in r if x is not None):
+            hi = i; H = [str(x).strip() if x is not None else '' for x in r]
+            # 23.12.2026: true stock = second balance set (StockBalance2 / ReservedMRF2, unit UnitKey2); the first set is not maintained
+            C = {k: next((H.index(n) for n in names if n in H), d) for k, names, d in (
+                ('id', ['Ident'], 5), ('q', ['Qty2', 'Qty'], 16), ('b', ['StockBalance2', 'StockBalance'], 20), ('r', ['ReservedMRF2', 'ReservedMRF'], 21),
+                ('c', ['Consumption2', 'Сonsumption2', 'Consumption', 'Сonsumption'], 22), ('u', ['UnitKey2', 'UnitKey'], 15), ('wh', ['PlaceofUnloading'], 19),
+                ('en', ['DescriptionENG'], 10), ('ru', ['DescriptionRU'], 11), ('pl', ['Packinglist/1'], 1))}
+            C['m'] = 37 + (C['id'] - 5); print('columns', C)
         continue
-    if len(r) < 38: continue
-    idn = str(r[5] or '').strip()
+    if len(r) <= max(C.values()): continue
+    idn = str(r[C['id']] or '').strip()
     if idn not in WANT: continue
     o = A[idn]
-    o['rcv'] += num(r[16]); o['bal'] += num(r[20]); o['res'] += num(r[21]); o['cons'] += num(r[22])
-    if num(r[21]) > 0 and r[37]: o['mrf'].add(str(r[37]).strip())
-    if num(r[20]) > 0 and r[19]: o['wh'].add(str(r[19]).strip())
-    if r[1]: o['pl'].add(str(r[1]).strip())
-    o['en'] = o['en'] or str(r[10] or '')[:160]; o['ru'] = o['ru'] or str(r[11] or '')[:160]; o['u'] = o['u'] or str(r[15] or '')
+    o['rcv'] += num(r[C['q']]); o['bal'] += num(r[C['b']]); o['res'] += num(r[C['r']]); o['cons'] += num(r[C['c']])
+    if num(r[C['r']]) > 0 and r[C['m']]: o['mrf'].add(str(r[C['m']]).strip())
+    if num(r[C['b']]) > 0 and r[C['wh']]: o['wh'].add(str(r[C['wh']]).strip())
+    if r[C['pl']]: o['pl'].add(str(r[C['pl']]).strip())
+    o['en'] = o['en'] or str(r[C['en']] or '')[:160]; o['ru'] = o['ru'] or str(r[C['ru']] or '')[:160]; o['u'] = o['u'] or str(r[C['u']] or '').strip()
 out = {k: {**{x: v[x] for x in ('rcv', 'bal', 'res', 'cons', 'en', 'ru', 'u')}, 'mrf': sorted(v['mrf'])[:6], 'wh': sorted(v['wh'])[:4], 'pl': sorted(v['pl'])[:6]} for k, v in A.items()}
-json.dump({'date': os.environ.get('MATDATE') or dt.datetime.now().strftime('%d.%m.%Y'), 'src': os.path.basename(f), 'm': out, 'sf': SF}, open(a.out, 'w'), ensure_ascii=False, separators=(',', ':'))
+fd = re.search(r'(\d\d\.\d\d\.\d{4})', os.path.basename(f))
+json.dump({'date': os.environ.get('MATDATE') or (fd and fd.group(1)) or dt.datetime.now().strftime('%d.%m.%Y'), 'src': os.path.basename(f), 'm': out, 'sf': SF}, open(a.out, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(f'materials follow-up {os.path.basename(f)}: {len(out)} idents with stock / MRF -> {a.out}')
