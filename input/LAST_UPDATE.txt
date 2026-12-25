@@ -1,42 +1,35 @@
-Last update: 23.12.2026 22:58 MSK
+Last update: 25.12.2026 19:00 MSK
 Md_EL_IWP_Status.xlsb
-22.12.2026_EP-3_EI_Materials_FollowUp.xlsb
-Cable_RAWP_Inspection_Progress_R102.xlsb
-EI_Equipment_Control_R85.xlsb
-532RHI_GPP-LST-Technical_Query_Register_2026.12.23.xlsx
-Master_Punch_List_21.12.2026.xlsx
+EI_Equipment_Control_R86.xlsb
+Cable_RAWP_Inspection_Progress_R103.xlsb
 Md_Cable_Tracker_L3.xlsb
-Cable_Tray_Physical_Progress_R37.xlsb
 ===== CCR =====
 site: ccr ('G0-D1810BX0', 'G0-D1801FX0')
-carry-forward source: data.json (data 21.12.2026)
+carry-forward source: data.json (data 23.12.2026)
 iwp    : Md_EL_IWP_Status.xlsb
 cables : Md_Cable_Tracker_L3.xlsb
 rhi    : -- not found, carried forward
-master : Master_Punch_List_21.12.2026.xlsx
-equip  : EI_Equipment_Control_R85.xlsb
-rawp   : Cable_RAWP_Inspection_Progress_R102.xlsb
+master : -- not found, carried forward
+equip  : EI_Equipment_Control_R86.xlsb
+rawp   : Cable_RAWP_Inspection_Progress_R103.xlsb
 docs   : -- not found, carried forward
-ptq    : 532RHI_GPP-LST-Technical_Query_Register_2026.12.23.xlsx
+ptq    : -- not found, carried forward
 ctq    : -- not found, carried forward
   IWP status: "Mapping" in column 0, expected 1 - empty first column put back
   IWP status: added column(s) [6] (IZOMETRI NUMBER) taken out - layout back to ACCESS ID in column 34
-  read Md_EL_IWP_Status.xlsb [EL_IWP_Status]: 293711 rows, 109s
-  read Md_Cable_Tracker_L3.xlsb [Единый кабельный журнал]: 59946 rows, 30s
-  read Master_Punch_List_21.12.2026.xlsx [Log of Mechanical Progress]: 88888 rows, 15s
-  read EI_Equipment_Control_R85.xlsb [E&I_Equipment]: 53672 rows, 40s
-  read Cable_RAWP_Inspection_Progress_R102.xlsb [Cable_list]: 23600 rows, 4s
-  read 532RHI_GPP-LST-Technical_Query_Register_2026.12.23.xlsx [TQ Registry]: 8445 rows, 3s
+  read Md_EL_IWP_Status.xlsb [EL_IWP_Status]: 298972 rows, 127s
+  read Md_Cable_Tracker_L3.xlsb [Единый кабельный журнал]: 59946 rows, 34s
+  read EI_Equipment_Control_R86.xlsb [E&I_Equipment]: 53672 rows, 45s
+  read Cable_RAWP_Inspection_Progress_R103.xlsb [Cable_list]: 23600 rows, 4s
 other-area cables with IWP Access ID from another title: 94
 note: equipment control: 4344 CCR RFI records, 4344 IWP items got RFI status in notes
 note: cable tracker: 4236 cables updated, 0 new cables added (From/To kept for existing)
 note: RAWP: 3185 cables got laying/termination RFI info
 note: panels: 0 new cable links
-note: punch: 9439 master (client) rows + 2672 RHI internal rows (RHI kept from app)
-note: standard references removed from text: 450
+note: standard references removed from text: 0
 
 section        base   new   diff
-items         13560  13644    +84
+items         13560  13657    +97
 cables         4171   4296   +125
 panels          415    415     +0
 punch.rows     8130  12111  +3981
@@ -51,38 +44,35 @@ tq.ctq           45     60    +15
 tq.ptq          287    322    +35
 rv                7      7     +0
 
-OK: wrote data.json (14,325,028 bytes), meta {'date': '23.12.2026', 'src': 'IWP status · Md cable tracker · Master punch 21.12.2026 · E&I equipment control R85 · Cable RAWP R102 · TQ register 23.12.2026 · RHI internal punch · Documents register · CTQ register 19.12.2026', 'ver': '2026-12-23-1901'}
+OK: wrote data.json (14,326,731 bytes), meta {'date': '25.12.2026', 'src': 'IWP status · Md cable tracker · E&I equipment control R86 · Cable RAWP R103 · Master punch 21.12.2026 · TQ register 23.12.2026 · RHI internal punch · Documents register · CTQ register 19.12.2026', 'ver': '2026-12-25-1500'}
 ===== D48 =====
 site: d48 ('G0-D4810BX0', 'G0-D4801FX0')
-carry-forward source: data_d48.json (data 21.12.2026)
+carry-forward source: data_d48.json (data 23.12.2026)
 iwp    : Md_EL_IWP_Status.xlsb
 cables : Md_Cable_Tracker_L3.xlsb
 rhi    : -- not found, carried forward
-master : Master_Punch_List_21.12.2026.xlsx
-equip  : EI_Equipment_Control_R85.xlsb
-rawp   : Cable_RAWP_Inspection_Progress_R102.xlsb
+master : -- not found, carried forward
+equip  : EI_Equipment_Control_R86.xlsb
+rawp   : Cable_RAWP_Inspection_Progress_R103.xlsb
 docs   : -- not found, carried forward
-ptq    : 532RHI_GPP-LST-Technical_Query_Register_2026.12.23.xlsx
+ptq    : -- not found, carried forward
 ctq    : -- not found, carried forward
   IWP status: "Mapping" in column 0, expected 1 - empty first column put back
   IWP status: added column(s) [6] (IZOMETRI NUMBER) taken out - layout back to ACCESS ID in column 34
-  read Md_EL_IWP_Status.xlsb [EL_IWP_Status]: 293711 rows, 109s
-  read Md_Cable_Tracker_L3.xlsb [Единый кабельный журнал]: 59946 rows, 30s
-  read Master_Punch_List_21.12.2026.xlsx [Log of Mechanical Progress]: 88888 rows, 15s
-  read EI_Equipment_Control_R85.xlsb [E&I_Equipment]: 53672 rows, 41s
-  read Cable_RAWP_Inspection_Progress_R102.xlsb [Cable_list]: 23600 rows, 3s
-  read 532RHI_GPP-LST-Technical_Query_Register_2026.12.23.xlsx [TQ Registry]: 8445 rows, 2s
+  read Md_EL_IWP_Status.xlsb [EL_IWP_Status]: 298972 rows, 128s
+  read Md_Cable_Tracker_L3.xlsb [Единый кабельный журнал]: 59946 rows, 34s
+  read EI_Equipment_Control_R86.xlsb [E&I_Equipment]: 53672 rows, 45s
+  read Cable_RAWP_Inspection_Progress_R103.xlsb [Cable_list]: 23600 rows, 4s
 other-area cables with IWP Access ID from another title: 1113
-note: equipment control: 1587 CCR RFI records, 1582 IWP items got RFI status in notes
+note: equipment control: 1587 CCR RFI records, 1579 IWP items got RFI status in notes
 note: cable tracker: 3474 cables updated, 0 new cables added (From/To kept for existing)
 note: RAWP: 2897 cables got laying/termination RFI info
 note: panels: 0 new cable links
-note: punch: 4341 master (client) rows + 1856 RHI internal rows (RHI kept from app)
 note: block diagrams: 21 systems
-note: standard references removed from text: 58
+note: standard references removed from text: 1
 
 section        base   new   diff
-items             0   7165  +7165
+items             0   7180  +7180
 cables            0   3489  +3489
 panels            0    978   +978
 punch.rows        0   6197  +6197
@@ -97,38 +87,35 @@ tq.ctq            0     15    +15
 tq.ptq            0    311   +311
 rv                0      0     +0
 
-OK: wrote data_d48.json (8,750,623 bytes), meta {'date': '23.12.2026', 'src': 'IWP status · Md cable tracker · Master punch 21.12.2026 · E&I equipment control R85 · Cable RAWP R102 · TQ register 23.12.2026 · RHI internal punch · Documents register · CTQ register 19.12.2026', 'ver': '2026-12-23-1904'}
+OK: wrote data_d48.json (8,753,080 bytes), meta {'date': '25.12.2026', 'src': 'IWP status · Md cable tracker · E&I equipment control R86 · Cable RAWP R103 · Master punch 21.12.2026 · TQ register 23.12.2026 · RHI internal punch · Documents register · CTQ register 19.12.2026', 'ver': '2026-12-25-1503'}
 ===== 1801 =====
 site: 1801 ('G0-D1801FX0',)
-carry-forward source: data_1801.json (data 21.12.2026)
+carry-forward source: data_1801.json (data 23.12.2026)
 iwp    : Md_EL_IWP_Status.xlsb
 cables : Md_Cable_Tracker_L3.xlsb
 rhi    : -- not found, carried forward
-master : Master_Punch_List_21.12.2026.xlsx
-equip  : EI_Equipment_Control_R85.xlsb
-rawp   : Cable_RAWP_Inspection_Progress_R102.xlsb
+master : -- not found, carried forward
+equip  : EI_Equipment_Control_R86.xlsb
+rawp   : Cable_RAWP_Inspection_Progress_R103.xlsb
 docs   : -- not found, carried forward
-ptq    : 532RHI_GPP-LST-Technical_Query_Register_2026.12.23.xlsx
+ptq    : -- not found, carried forward
 ctq    : -- not found, carried forward
   IWP status: "Mapping" in column 0, expected 1 - empty first column put back
   IWP status: added column(s) [6] (IZOMETRI NUMBER) taken out - layout back to ACCESS ID in column 34
-  read Md_EL_IWP_Status.xlsb [EL_IWP_Status]: 293711 rows, 107s
-  read Md_Cable_Tracker_L3.xlsb [Единый кабельный журнал]: 59946 rows, 29s
-  read Master_Punch_List_21.12.2026.xlsx [Log of Mechanical Progress]: 88888 rows, 15s
-  read EI_Equipment_Control_R85.xlsb [E&I_Equipment]: 53672 rows, 40s
-  read Cable_RAWP_Inspection_Progress_R102.xlsb [Cable_list]: 23600 rows, 3s
-  read 532RHI_GPP-LST-Technical_Query_Register_2026.12.23.xlsx [TQ Registry]: 8445 rows, 3s
+  read Md_EL_IWP_Status.xlsb [EL_IWP_Status]: 298972 rows, 128s
+  read Md_Cable_Tracker_L3.xlsb [Единый кабельный журнал]: 59946 rows, 34s
+  read EI_Equipment_Control_R86.xlsb [E&I_Equipment]: 53672 rows, 45s
+  read Cable_RAWP_Inspection_Progress_R103.xlsb [Cable_list]: 23600 rows, 4s
 other-area cables with IWP Access ID from another title: 5
 note: equipment control: 1046 CCR RFI records, 1046 IWP items got RFI status in notes
 note: cable tracker: 620 cables updated, 0 new cables added (From/To kept for existing)
 note: RAWP: 192 cables got laying/termination RFI info
 note: panels: 0 new cable links
-note: punch: 652 master (client) rows + 274 RHI internal rows (RHI kept from app)
 note: block diagrams: 2 systems
-note: standard references removed from text: 4
+note: standard references removed from text: 0
 
 section        base   new   diff
-items             0   2395  +2395
+items             0   2402  +2402
 cables            0    622   +622
 panels            0    615   +615
 punch.rows        0    926   +926
@@ -143,38 +130,35 @@ tq.ctq            0      0     +0
 tq.ptq            0     32    +32
 rv                0      0     +0
 
-OK: wrote data_1801.json (1,414,267 bytes), meta {'date': '23.12.2026', 'src': 'IWP status · Md cable tracker · Master punch 21.12.2026 · E&I equipment control R85 · Cable RAWP R102 · TQ register 23.12.2026 · RHI internal punch · Documents register', 'ver': '2026-12-23-1907'}
+OK: wrote data_1801.json (1,415,232 bytes), meta {'date': '25.12.2026', 'src': 'IWP status · Md cable tracker · E&I equipment control R86 · Cable RAWP R103 · Master punch 21.12.2026 · TQ register 23.12.2026 · RHI internal punch · Documents register', 'ver': '2026-12-25-1507'}
 ===== 8810 =====
 site: 8810 ('G0-D8810BX0', 'G0-D8801FX0')
-carry-forward source: data_8810.json (data 21.12.2026)
+carry-forward source: data_8810.json (data 23.12.2026)
 iwp    : Md_EL_IWP_Status.xlsb
 cables : Md_Cable_Tracker_L3.xlsb
 rhi    : -- not found, carried forward
-master : Master_Punch_List_21.12.2026.xlsx
-equip  : EI_Equipment_Control_R85.xlsb
-rawp   : Cable_RAWP_Inspection_Progress_R102.xlsb
+master : -- not found, carried forward
+equip  : EI_Equipment_Control_R86.xlsb
+rawp   : Cable_RAWP_Inspection_Progress_R103.xlsb
 docs   : -- not found, carried forward
-ptq    : 532RHI_GPP-LST-Technical_Query_Register_2026.12.23.xlsx
+ptq    : -- not found, carried forward
 ctq    : -- not found, carried forward
   IWP status: "Mapping" in column 0, expected 1 - empty first column put back
   IWP status: added column(s) [6] (IZOMETRI NUMBER) taken out - layout back to ACCESS ID in column 34
-  read Md_EL_IWP_Status.xlsb [EL_IWP_Status]: 293711 rows, 107s
-  read Md_Cable_Tracker_L3.xlsb [Единый кабельный журнал]: 59946 rows, 29s
-  read Master_Punch_List_21.12.2026.xlsx [Log of Mechanical Progress]: 88888 rows, 15s
-  read EI_Equipment_Control_R85.xlsb [E&I_Equipment]: 53672 rows, 40s
-  read Cable_RAWP_Inspection_Progress_R102.xlsb [Cable_list]: 23600 rows, 3s
-  read 532RHI_GPP-LST-Technical_Query_Register_2026.12.23.xlsx [TQ Registry]: 8445 rows, 2s
+  read Md_EL_IWP_Status.xlsb [EL_IWP_Status]: 298972 rows, 127s
+  read Md_Cable_Tracker_L3.xlsb [Единый кабельный журнал]: 59946 rows, 34s
+  read EI_Equipment_Control_R86.xlsb [E&I_Equipment]: 53672 rows, 45s
+  read Cable_RAWP_Inspection_Progress_R103.xlsb [Cable_list]: 23600 rows, 4s
 other-area cables with IWP Access ID from another title: 150
-note: equipment control: 172 CCR RFI records, 200 IWP items got RFI status in notes
+note: equipment control: 172 CCR RFI records, 194 IWP items got RFI status in notes
 note: cable tracker: 617 cables updated, 0 new cables added (From/To kept for existing)
 note: RAWP: 578 cables got laying/termination RFI info
 note: panels: 0 new cable links
-note: punch: 1433 master (client) rows + 713 RHI internal rows (RHI kept from app)
 note: block diagrams: 14 systems
-note: standard references removed from text: 35
+note: standard references removed from text: 0
 
 section        base   new   diff
-items             0   1887  +1887
+items             0   1893  +1893
 cables            0    620   +620
 panels            0    163   +163
 punch.rows        0   2146  +2146
@@ -189,38 +173,35 @@ tq.ctq            0      1     +1
 tq.ptq            0    177   +177
 rv                0      0     +0
 
-OK: wrote data_8810.json (1,997,159 bytes), meta {'date': '23.12.2026', 'src': 'IWP status · Md cable tracker · Master punch 21.12.2026 · E&I equipment control R85 · Cable RAWP R102 · TQ register 23.12.2026 · RHI internal punch · Documents register · CTQ register 19.12.2026', 'ver': '2026-12-23-1911'}
+OK: wrote data_8810.json (1,997,795 bytes), meta {'date': '25.12.2026', 'src': 'IWP status · Md cable tracker · E&I equipment control R86 · Cable RAWP R103 · Master punch 21.12.2026 · TQ register 23.12.2026 · RHI internal punch · Documents register · CTQ register 19.12.2026', 'ver': '2026-12-25-1510'}
 ===== COLD =====
 site: cold ('G0-A10200X0', 'G0-D10250X0', 'G1-A30210X0')
-carry-forward source: data_cold.json (data 21.12.2026)
+carry-forward source: data_cold.json (data 23.12.2026)
 iwp    : Md_EL_IWP_Status.xlsb
 cables : Md_Cable_Tracker_L3.xlsb
 rhi    : -- not found, carried forward
-master : Master_Punch_List_21.12.2026.xlsx
-equip  : EI_Equipment_Control_R85.xlsb
-rawp   : Cable_RAWP_Inspection_Progress_R102.xlsb
+master : -- not found, carried forward
+equip  : EI_Equipment_Control_R86.xlsb
+rawp   : Cable_RAWP_Inspection_Progress_R103.xlsb
 docs   : -- not found, carried forward
-ptq    : 532RHI_GPP-LST-Technical_Query_Register_2026.12.23.xlsx
+ptq    : -- not found, carried forward
 ctq    : -- not found, carried forward
   IWP status: "Mapping" in column 0, expected 1 - empty first column put back
   IWP status: added column(s) [6] (IZOMETRI NUMBER) taken out - layout back to ACCESS ID in column 34
-  read Md_EL_IWP_Status.xlsb [EL_IWP_Status]: 293711 rows, 108s
-  read Md_Cable_Tracker_L3.xlsb [Единый кабельный журнал]: 59946 rows, 29s
-  read Master_Punch_List_21.12.2026.xlsx [Log of Mechanical Progress]: 88888 rows, 15s
-  read EI_Equipment_Control_R85.xlsb [E&I_Equipment]: 53672 rows, 40s
-  read Cable_RAWP_Inspection_Progress_R102.xlsb [Cable_list]: 23600 rows, 3s
-  read 532RHI_GPP-LST-Technical_Query_Register_2026.12.23.xlsx [TQ Registry]: 8445 rows, 2s
+  read Md_EL_IWP_Status.xlsb [EL_IWP_Status]: 298972 rows, 128s
+  read Md_Cable_Tracker_L3.xlsb [Единый кабельный журнал]: 59946 rows, 34s
+  read EI_Equipment_Control_R86.xlsb [E&I_Equipment]: 53672 rows, 45s
+  read Cable_RAWP_Inspection_Progress_R103.xlsb [Cable_list]: 23600 rows, 4s
 other-area cables with IWP Access ID from another title: 0
 note: equipment control: 359 CCR RFI records, 359 IWP items got RFI status in notes
 note: cable tracker: 9804 cables updated, 0 new cables added (From/To kept for existing)
 note: RAWP: 368 cables got laying/termination RFI info
 note: panels: 0 new cable links
-note: punch: 0 master (client) rows + 518 RHI internal rows (RHI kept from app)
 note: block diagrams: 2 systems
 note: standard references removed from text: 0
 
 section        base   new   diff
-items             0  27195 +27195
+items             0  27198 +27198
 cables            0   9804  +9804
 panels            0   1569  +1569
 punch.rows        0    518   +518
@@ -235,70 +216,68 @@ tq.ctq            0      0     +0
 tq.ptq            0     93    +93
 rv                0      0     +0
 
-OK: wrote data_cold.json (10,781,128 bytes), meta {'date': '23.12.2026', 'src': 'IWP status · Md cable tracker · Master punch 21.12.2026 · E&I equipment control R85 · Cable RAWP R102 · TQ register 23.12.2026 · RHI internal punch · Documents register', 'ver': '2026-12-23-1914'}
+OK: wrote data_cold.json (10,782,136 bytes), meta {'date': '25.12.2026', 'src': 'IWP status · Md cable tracker · E&I equipment control R86 · Cable RAWP R103 · Master punch 21.12.2026 · TQ register 23.12.2026 · RHI internal punch · Documents register', 'ver': '2026-12-25-1514'}
 ===== AREAS =====
 iwp      input/Md_EL_IWP_Status.xlsb
 cables   input/Md_Cable_Tracker_L3.xlsb
 rhi      -- not found --
-master   input/Master_Punch_List_21.12.2026.xlsx
+master   -- not found --
   IWP status: "Mapping" in column 0, expected 1 - empty first column put back
   IWP status: added column(s) [6] (IZOMETRI NUMBER) taken out - layout back to ACCESS ID in column 34
-  read Md_EL_IWP_Status.xlsb [EL_IWP_Status]: 293712 rows, 107s
-  read Md_Cable_Tracker_L3.xlsb [Единый кабельный журнал]: 59946 rows, 29s
-  read Master_Punch_List_21.12.2026.xlsx [Log of Mechanical Progress]: 88888 rows, 15s
-166 areas · 50824 cables · 293199 IWP lines · 58007 client punch (RHI) · 0 RHI punch · 5128 drums · 89.3 MB
+  read Md_EL_IWP_Status.xlsb [EL_IWP_Status]: 298973 rows, 128s
+  read Md_Cable_Tracker_L3.xlsb [Единый кабельный журнал]: 59946 rows, 34s
+166 areas · 50824 cables · 298460 IWP lines · 0 client punch (RHI) · 0 RHI punch · 5128 drums · 71.6 MB
 ===== OTHER AREA PROJECTS =====
 ===== G0-A10110X0
-OK: wrote /home/runner/work/ccr-ustluga/ccr-ustluga/ax/G0-A10110X0.json (121,680 bytes), meta {'date': '23.12.2026', 'src': 'IWP status · Md cable tracker · Master punch 21.12.2026 · E&I equipment control R85 · Cable RAWP R102 · TQ register 23.12.2026', 'ver': '2026-12-23-1920'}
+OK: wrote /home/runner/work/ccr-ustluga/ccr-ustluga/ax/G0-A10110X0.json (116,714 bytes), meta {'date': '25.12.2026', 'src': 'IWP status · Md cable tracker · E&I equipment control R86 · Cable RAWP R103', 'ver': '2026-12-25-1520'}
 ===== G0-A10120X0
-OK: wrote /home/runner/work/ccr-ustluga/ccr-ustluga/ax/G0-A10120X0.json (383,229 bytes), meta {'date': '23.12.2026', 'src': 'IWP status · Md cable tracker · Master punch 21.12.2026 · E&I equipment control R85 · Cable RAWP R102 · TQ register 23.12.2026', 'ver': '2026-12-23-1923'}
+OK: wrote /home/runner/work/ccr-ustluga/ccr-ustluga/ax/G0-A10120X0.json (379,980 bytes), meta {'date': '25.12.2026', 'src': 'IWP status · Md cable tracker · E&I equipment control R86 · Cable RAWP R103', 'ver': '2026-12-25-1524'}
 ===== G0-A10130X0
-OK: wrote /home/runner/work/ccr-ustluga/ccr-ustluga/ax/G0-A10130X0.json (67,081 bytes), meta {'date': '23.12.2026', 'src': 'IWP status · Md cable tracker · Master punch 21.12.2026 · E&I equipment control R85 · Cable RAWP R102 · TQ register 23.12.2026', 'ver': '2026-12-23-1927'}
+OK: wrote /home/runner/work/ccr-ustluga/ccr-ustluga/ax/G0-A10130X0.json (63,412 bytes), meta {'date': '25.12.2026', 'src': 'IWP status · Md cable tracker · E&I equipment control R86 · Cable RAWP R103', 'ver': '2026-12-25-1527'}
 ===== G0-A10150X0
-OK: wrote /home/runner/work/ccr-ustluga/ccr-ustluga/ax/G0-A10150X0.json (86,283 bytes), meta {'date': '23.12.2026', 'src': 'IWP status · Md cable tracker · Master punch 21.12.2026 · E&I equipment control R85 · Cable RAWP R102 · TQ register 23.12.2026', 'ver': '2026-12-23-1930'}
+OK: wrote /home/runner/work/ccr-ustluga/ccr-ustluga/ax/G0-A10150X0.json (85,303 bytes), meta {'date': '25.12.2026', 'src': 'IWP status · Md cable tracker · E&I equipment control R86 · Cable RAWP R103', 'ver': '2026-12-25-1531'}
 ===== G0-A10300X0
-OK: wrote /home/runner/work/ccr-ustluga/ccr-ustluga/ax/G0-A10300X0.json (808,842 bytes), meta {'date': '23.12.2026', 'src': 'IWP status · Md cable tracker · Master punch 21.12.2026 · E&I equipment control R85 · Cable RAWP R102 · TQ register 23.12.2026', 'ver': '2026-12-23-1933'}
+OK: wrote /home/runner/work/ccr-ustluga/ccr-ustluga/ax/G0-A10300X0.json (721,091 bytes), meta {'date': '25.12.2026', 'src': 'IWP status · Md cable tracker · E&I equipment control R86 · Cable RAWP R103', 'ver': '2026-12-25-1535'}
 ===== G0-A10920X0
-OK: wrote /home/runner/work/ccr-ustluga/ccr-ustluga/ax/G0-A10920X0.json (136,267 bytes), meta {'date': '23.12.2026', 'src': 'IWP status · Md cable tracker · Master punch 21.12.2026 · E&I equipment control R85 · Cable RAWP R102 · TQ register 23.12.2026', 'ver': '2026-12-23-1937'}
+OK: wrote /home/runner/work/ccr-ustluga/ccr-ustluga/ax/G0-A10920X0.json (130,569 bytes), meta {'date': '25.12.2026', 'src': 'IWP status · Md cable tracker · E&I equipment control R86 · Cable RAWP R103', 'ver': '2026-12-25-1538'}
 ===== G0-A10930X0
-OK: wrote /home/runner/work/ccr-ustluga/ccr-ustluga/ax/G0-A10930X0.json (687,445 bytes), meta {'date': '23.12.2026', 'src': 'IWP status · Md cable tracker · Master punch 21.12.2026 · E&I equipment control R85 · Cable RAWP R102 · TQ register 23.12.2026', 'ver': '2026-12-23-1940'}
+OK: wrote /home/runner/work/ccr-ustluga/ccr-ustluga/ax/G0-A10930X0.json (600,565 bytes), meta {'date': '25.12.2026', 'src': 'IWP status · Md cable tracker · E&I equipment control R86 · Cable RAWP R103', 'ver': '2026-12-25-1542'}
 ===== G0-D8810RX0
-OK: wrote /home/runner/work/ccr-ustluga/ccr-ustluga/ax/G0-D8810RX0.json (266,880 bytes), meta {'date': '23.12.2026', 'src': 'IWP status · Md cable tracker · Master punch 21.12.2026 · E&I equipment control R85 · Cable RAWP R102 · TQ register 23.12.2026', 'ver': '2026-12-23-1943'}
+OK: wrote /home/runner/work/ccr-ustluga/ccr-ustluga/ax/G0-D8810RX0.json (139,278 bytes), meta {'date': '25.12.2026', 'src': 'IWP status · Md cable tracker · E&I equipment control R86 · Cable RAWP R103', 'ver': '2026-12-25-1545'}
 ===== G0-Z00300X0
-OK: wrote /home/runner/work/ccr-ustluga/ccr-ustluga/ax/G0-Z00300X0.json (169,574 bytes), meta {'date': '23.12.2026', 'src': 'IWP status · Md cable tracker · Master punch 21.12.2026 · E&I equipment control R85 · Cable RAWP R102 · TQ register 23.12.2026', 'ver': '2026-12-23-1947'}
+OK: wrote /home/runner/work/ccr-ustluga/ccr-ustluga/ax/G0-Z00300X0.json (155,734 bytes), meta {'date': '25.12.2026', 'src': 'IWP status · Md cable tracker · E&I equipment control R86 · Cable RAWP R103', 'ver': '2026-12-25-1549'}
 ===== G0-Z00730X0
-OK: wrote /home/runner/work/ccr-ustluga/ccr-ustluga/ax/G0-Z00730X0.json (595,502 bytes), meta {'date': '23.12.2026', 'src': 'IWP status · Md cable tracker · Master punch 21.12.2026 · E&I equipment control R85 · Cable RAWP R102 · TQ register 23.12.2026', 'ver': '2026-12-23-1950'}
+OK: wrote /home/runner/work/ccr-ustluga/ccr-ustluga/ax/G0-Z00730X0.json (573,017 bytes), meta {'date': '25.12.2026', 'src': 'IWP status · Md cable tracker · E&I equipment control R86 · Cable RAWP R103', 'ver': '2026-12-25-1552'}
 OTHER AREA projects built: 10 ['G0-A10110X0', 'G0-A10120X0', 'G0-A10130X0', 'G0-A10150X0', 'G0-A10300X0', 'G0-A10920X0', 'G0-A10930X0', 'G0-D8810RX0', 'G0-Z00300X0', 'G0-Z00730X0']
 scope: column SORUMLU not found in the tracker - scope.json unchanged
-week: IWP daily columns 30.11.2026 … 03.01.2027, 6504 lines with reported quantity, last entry 21.12.2026
-week: cable tray file Cable_Tray_Physical_Progress_R37.xlsb: 231 titles, 318 title-days in the last 35 days
-week -> week.json 265869 bytes
+week: IWP daily columns 30.11.2026 … 03.01.2027, 7097 lines with reported quantity, last entry 23.12.2026
+week: no cable tray physical progress file in input - tray part unchanged
+week -> week.json 286343 bytes
 ===== RFI / SUBSYSTEMS =====
 IWP status: Md_EL_IWP_Status.xlsb
-RAWP: Cable_RAWP_Inspection_Progress_R102.xlsb
-Equipment: EI_Equipment_Control_R85.xlsb
+RAWP: Cable_RAWP_Inspection_Progress_R103.xlsb
+Equipment: EI_Equipment_Control_R86.xlsb
   IWP status: "Mapping" in column 0, expected 1 - empty first column put back
   IWP status: added column(s) [6] (IZOMETRI NUMBER) taken out - layout back to ACCESS ID in column 34
-  read Md_EL_IWP_Status.xlsb [EL_IWP_Status]: 293711 rows, 106s
-  read Cable_RAWP_Inspection_Progress_R102.xlsb [Cable_list]: 23600 rows, 3s
-  read EI_Equipment_Control_R85.xlsb [E&I_Equipment]: 53672 rows, 40s
-  read Md_Cable_Tracker_L3.xlsb [Единый кабельный журнал]: 59946 rows, 29s
-ccr: 0 cables with RHI RFI in tracker · 1205 subsystems · 9577 IWP lines · 3928 cables with RFI · 4446 equipment rows -> ./rfi_ccr.json (2,350,369 bytes)
-d48: 16 cables with RHI RFI in tracker · 999 subsystems · 4734 IWP lines · 3315 cables with RFI · 1745 equipment rows -> ./rfi_d48.json (1,399,690 bytes)
-cold: 0 cables with RHI RFI in tracker · 3043 subsystems · 25663 IWP lines · 2482 cables with RFI · 2234 equipment rows -> ./rfi_cold.json (1,464,180 bytes)
+  read Md_EL_IWP_Status.xlsb [EL_IWP_Status]: 298972 rows, 128s
+  read Cable_RAWP_Inspection_Progress_R103.xlsb [Cable_list]: 23600 rows, 4s
+  read EI_Equipment_Control_R86.xlsb [E&I_Equipment]: 53672 rows, 46s
+  read Md_Cable_Tracker_L3.xlsb [Единый кабельный журнал]: 59946 rows, 34s
+ccr: 0 cables with RHI RFI in tracker · 1205 subsystems · 9577 IWP lines · 3928 cables with RFI · 4446 equipment rows -> ./rfi_ccr.json (2,349,962 bytes)
+d48: 16 cables with RHI RFI in tracker · 999 subsystems · 4734 IWP lines · 3315 cables with RFI · 1745 equipment rows -> ./rfi_d48.json (1,399,776 bytes)
+cold: 0 cables with RHI RFI in tracker · 3043 subsystems · 25663 IWP lines · 2482 cables with RFI · 2234 equipment rows -> ./rfi_cold.json (1,464,334 bytes)
 1801: 0 cables with RHI RFI in tracker · 40 subsystems · 2243 IWP lines · 438 cables with RFI · 1070 equipment rows -> ./rfi_1801.json (385,703 bytes)
-8810: 0 cables with RHI RFI in tracker · 263 subsystems · 998 IWP lines · 640 cables with RFI · 369 equipment rows -> ./rfi_8810.json (281,217 bytes)
+8810: 0 cables with RHI RFI in tracker · 263 subsystems · 998 IWP lines · 640 cables with RFI · 369 equipment rows -> ./rfi_8810.json (281,219 bytes)
 ===== CABLE TRACKER APP =====
-  read Md_Cable_Tracker_L3.xlsb [Единый кабельный журнал]: 59946 rows, 30s
-tracker app: 59941 cables, 5183 drums -> tracker/data.json (13,966,494 bytes, gzip 1,097,583)
+  read Md_Cable_Tracker_L3.xlsb [Единый кабельный журнал]: 59946 rows, 34s
+tracker app: 59941 cables, 5183 drums -> tracker/data.json (13,969,712 bytes, gzip 1,098,482)
 ===== TQ APP =====
-570 TQs; 1946 drawing refs; 570 with PDF; 10 changed vs previous; 60 CTQ
+no TQ register in input - TQ app data unchanged
 ===== ALEKSY PUNCH FOLLOW-UP =====
 Aleksy punch file: not found – ak.json kept, reported list refreshed
 ===== NCR REGISTER =====
 no NCR register in input - ncr.json unchanged
 ===== MATERIALS FOLLOW-UP (stock / MRF) =====
-columns {'id': 5, 'q': 48, 'b': 49, 'r': 50, 'c': 51, 'u': 47, 'wh': 19, 'en': 10, 'ru': 11, 'pl': 1, 'm': 37}
-materials follow-up 22.12.2026_EP-3_EI_Materials_FollowUp.xlsb: 66 idents with stock / MRF -> mat.json
+no Materials FollowUp in input - mat.json unchanged
 ===== QC TEAM =====
-qc.json: 23.12.2026 · QC punches 788 (open 127) · RHI to close 187 · ask client 0 · old client punch to report 210 · QC check 0 · QC with RFI accepted 31 · rows 1549 · 335 kB
+qc.json: 25.12.2026 · QC punches 788 (open 127) · RHI to close 187 · ask client 0 · old client punch to report 210 · QC check 0 · QC with RFI accepted 31 · rows 1549 · 334 kB
